@@ -60,7 +60,8 @@
             android:text="@string/crea_task"
             android:textColor="@color/main_theme_dark"
             android:layout_marginLeft="30dp"
-            android:textSize="16sp"/>
+            android:textSize="16sp"
+            android:id="@+id/creaTask"/>
 
     </LinearLayout>
 

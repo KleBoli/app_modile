@@ -86,6 +86,11 @@ class MainActivity : AppCompatActivity() {
                 searchFriendtoAdd()
             }
 
+            val createTask: TextView = bottomSheetView.findViewById<TextView>(R.id.creaTask)
+            createTask.setOnClickListener {
+                createTask()
+            }
+
             bottomSheetDialog.show()
         }
 
@@ -138,10 +143,10 @@ class MainActivity : AppCompatActivity() {
             labelEmailBurger.text = email
 
             // Fetch the username from Firebase
-            /*val fb = FirebaseUtil()
+            val fb = FirebaseUtil()
             fb.findUsernameMittente(email) { username ->
                 labelUsernameBurger.text = username
-            }*/
+            }
         } else {
             labelEmailBurger.text = "No email found"
             labelUsernameBurger.text = "Guest"
@@ -206,5 +211,40 @@ class MainActivity : AppCompatActivity() {
 
         // Show the dialog
         addUserDialog.show()
+    }
+
+    fun createTask(){
+        // Inflate the new user view
+        val createNewTaskView = LayoutInflater.from(this).inflate(R.layout.make_task, null)
+
+        // Create a Dialog for the new user view
+        val createNewTaskDialog = Dialog(this)
+        createNewTaskDialog.setContentView(createNewTaskView)
+
+        // Set the dialog to appear in the center of the screen
+        createNewTaskDialog.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+        createNewTaskDialog.window?.setGravity(Gravity.CENTER)
+
+        // Apply the custom animation to the dialog
+        createNewTaskDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
+
+
+        /*val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
+        addUserButton.setOnClickListener{
+            val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
+            var istanza : SendFriendReq = SendFriendReq()
+            istanza.addUser(this, usernameFieldAdd)
+        }*/
+        // Handle any actions or buttons in the addNewUserView
+        /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
+        closeButton.setOnClickListener {
+            addUserDialog.dismiss() // Close the dialog
+        }*/
+
+        // Show the dialog
+        createNewTaskDialog.show()
     }
 }

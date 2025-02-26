@@ -53,4 +53,10 @@
     <string name="burger_menu_profile">Profilo</string>
     <string name="burger_menu_request">Richieste d\'amicizia</string>
     <string name="burger_menu_settigns">Impostazioni</string>
+
+    <string name="make_task_title">Titolo della task</string>
+    <string name="date_expire_task_title">Data di scadenza</string>
+    <string name="create_button_task">Crea task</string>
+    <string name="assegna_task">Assegna task</string>
+    <string name="time_expire_task_title">Ora scadenza</string>
 </resources>
