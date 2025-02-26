@@ -83,40 +83,7 @@ class MainActivity : AppCompatActivity() {
 
             val addUser: TextView = bottomSheetView.findViewById<TextView>(R.id.addUser)
             addUser.setOnClickListener {
-                // Inflate the new user view
-                val addNewUserView = LayoutInflater.from(this).inflate(R.layout.add_user, null)
-
-                // Create a Dialog for the new user view
-                val addUserDialog = Dialog(this)
-                addUserDialog.setContentView(addNewUserView)
-
-                // Set the dialog to appear in the center of the screen
-                addUserDialog.window?.setLayout(
-                    WindowManager.LayoutParams.MATCH_PARENT,
-                    WindowManager.LayoutParams.WRAP_CONTENT
-                )
-                addUserDialog.window?.setGravity(Gravity.CENTER)
-
-                // Apply the custom animation to the dialog
-                addUserDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
-
-
-                val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
-                addUserButton.setOnClickListener{
-                    val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
-                    var istanza : SendFriendReq = SendFriendReq()
-                    istanza.addUser(this, usernameFieldAdd)
-                }
-                // Handle any actions or buttons in the addNewUserView
-                /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
-                closeButton.setOnClickListener {
-                    addUserDialog.dismiss() // Close the dialog
-                }*/
-
-                // Show the dialog
-                addUserDialog.show()
-
-
+                searchFriendtoAdd()
             }
 
             bottomSheetDialog.show()
@@ -204,5 +171,40 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .commit()
+    }
+
+    fun searchFriendtoAdd(){
+        // Inflate the new user view
+        val addNewUserView = LayoutInflater.from(this).inflate(R.layout.add_user, null)
+
+        // Create a Dialog for the new user view
+        val addUserDialog = Dialog(this)
+        addUserDialog.setContentView(addNewUserView)
+
+        // Set the dialog to appear in the center of the screen
+        addUserDialog.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+        addUserDialog.window?.setGravity(Gravity.CENTER)
+
+        // Apply the custom animation to the dialog
+        addUserDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
+
+
+        val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
+        addUserButton.setOnClickListener{
+            val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
+            var istanza : SendFriendReq = SendFriendReq()
+            istanza.addUser(this, usernameFieldAdd)
+        }
+        // Handle any actions or buttons in the addNewUserView
+        /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
+        closeButton.setOnClickListener {
+            addUserDialog.dismiss() // Close the dialog
+        }*/
+
+        // Show the dialog
+        addUserDialog.show()
     }
 }
