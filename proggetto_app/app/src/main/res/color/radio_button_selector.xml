@@ -1,0 +1,6 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Colore quando il radio button è selezionato -->
+    <item android:color="@color/main_theme_light" android:state_checked="true"/>
+    <!-- Colore quando il radio button non è selezionato -->
+    <item android:color="@color/main_theme_light_background"/>
+</selector>

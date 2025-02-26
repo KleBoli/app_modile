@@ -1,0 +1,17 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_home"
+        android:title="@string/burger_menu_home" />
+    <item
+        android:id="@+id/menu_profile"
+        android:title="@string/burger_menu_profile" />
+    <item
+        android:id="@+id/menu_requests"
+        android:title="@string/burger_menu_request" />
+    <item
+        android:id="@+id/menu_settings"
+        android:title="@string/burger_menu_settigns" />
+    <item
+        android:id="@+id/menu_logout"
+        android:title="@string/burger_menu_logout" />
+</menu>

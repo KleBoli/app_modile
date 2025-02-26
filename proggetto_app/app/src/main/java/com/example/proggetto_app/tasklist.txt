@@ -1,0 +1,21 @@
+-- login FATTO
+
+-- crea account FATTO
+
+-- chat tra uteneti
+
+-- immagine profilo
+
+--fab button grafica FATTO
+
+--recupera password
+
+--bottom layout activities
+
+--fare chat
+
+--aggiungere utente
+
+--lista caregiver
+
+--email utente e username menu a tendina

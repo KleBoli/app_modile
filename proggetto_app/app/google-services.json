@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "93338092951",
+    "project_id": "caregiver-66fa6",
+    "storage_bucket": "caregiver-66fa6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:93338092951:android:45fbd004d68dfd0daa30d2",
+        "android_client_info": {
+          "package_name": "com.example.progetto_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVSqcwThYG_ZOaNgR-k3OCpX0oB1PaoAs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:93338092951:android:9e3f2e9c147223e7aa30d2",
+        "android_client_info": {
+          "package_name": "com.example.proggetto_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVSqcwThYG_ZOaNgR-k3OCpX0oB1PaoAs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

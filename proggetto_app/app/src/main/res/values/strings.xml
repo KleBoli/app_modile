@@ -1,0 +1,56 @@
+<resources>
+    <string name="app_name">proggetto_app</string>
+    <string name="action_settings">Settings</string>
+    <!-- Strings used for fragments for navigation -->
+    <string name="first_fragment_label">First Fragment</string>
+    <string name="second_fragment_label">Second Fragment</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+
+    <string name="password">Inserire password</string>
+    <string name="login">Accedi</string>
+    <string name="recupera_pass">Recupera password</string>
+    <string name="register">Registrati</string>
+
+    <string name="lorem_ipsum">
+     Hello world
+    </string>
+    <string name="nome">Nome</string>
+    <string name="inserisci_il_nome">Inserisci il nome</string>
+    <string name="cognome">Cognome</string>
+    <string name="username">Username</string>
+    <string name="inserisci_il_cognome">Inserisci il cognome</string>
+    <string name="inserisci_lo_username">Inserisci lo username</string>
+    <string name="email">Email</string>
+    <string name="inserisci_l_email">Inserisci l\'email</string>
+    <string name="numero_di_telefono">Numero di telefono</string>
+    <string name="inserisci_il_numero_di_telefono">Inserisci il numero di telefono</string>
+    <string name="profile_image">Seleziona immaggine profilo</string>
+    <string name="pick_image">Immagine profilo</string>
+
+    <string name="tab_chat">CHAT</string>
+    <string name="tab_view_task">VIEW TASK</string>
+    <string name="tab_score">SCORE</string>
+    <string name="copyright">Developed by Paolo Camedda &amp; Klejdi Tahiri</string>
+    <string name="titolo">Progetto Caregiver</string>
+    <string name="Caregiver">Caregiver</string>
+    <string name="Utente">Utente</string>
+    <string name="categoria">Scegli la Categoria</string>
+
+
+    <string name="crea_task">Crea task</string>
+    <string name="modifica_task">Modifica task</string>
+    <string name="aggiungi_utente">Aggiungi utente</string>
+    <string name="cerca_utente">Cerca utente</string>
+    <string name="menu">Menù</string>
+    <string name="search_hint_mine">Search by Username…</string>
+
+    <string name="nav_header_title">Username utente</string>
+    <string name="nav_header_subtitle">Email utente</string>
+    
+    <string name="burger_menu_home">Home</string>
+    <string name="burger_menu_logout">Esci</string>
+    <string name="burger_menu_profile">Profilo</string>
+    <string name="burger_menu_request">Richieste d\'amicizia</string>
+    <string name="burger_menu_settigns">Impostazioni</string>
+</resources>

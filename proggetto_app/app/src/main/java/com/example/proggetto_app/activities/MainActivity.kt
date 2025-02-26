@@ -1,0 +1,208 @@
+package com.example.proggetto_app.activities
+
+import FriendRequestAdapter
+import FriendRequestsFragment
+import PageAdapter
+import android.app.Dialog
+import android.content.Context
+import android.os.Bundle
+
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.PopupMenu
+import android.widget.TextView
+import android.widget.Toast
+
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
+import androidx.core.view.GravityCompat
+import androidx.drawerlayout.widget.DrawerLayout
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.FragmentNavigator
+import androidx.viewpager.widget.ViewPager
+import com.example.proggetto_app.R
+import com.example.proggetto_app.activities.db.SendFriendReq
+import com.example.proggetto_app.utils.FirebaseUtil
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.navigation.NavigationView
+import com.google.android.material.tabs.TabLayout
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var burgerMenu : ImageButton
+    private lateinit var drawerLayout : DrawerLayout;
+    private lateinit var labelUsernameBurger: TextView
+    private lateinit var labelEmailBurger: TextView
+    private var isBurgerMenuInitialized = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        val viewPager = findViewById<ViewPager>(R.id.viewPager)
+        viewPager.adapter = PageAdapter(supportFragmentManager, this)
+
+        val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
+        tabLayout.setupWithViewPager(viewPager)
+
+        val fabButton : FloatingActionButton = findViewById<FloatingActionButton>(R.id.fab_button)
+
+        // Find the DrawerLayout and the ImageButton
+        drawerLayout = findViewById(R.id.drawer_layout)
+        burgerMenu = findViewById(R.id.burgerMenu)
+
+        // Set up the burger menu to open the drawer
+        burgerMenu.setOnClickListener {
+            // Open the drawer when the burger menu is clicked
+            drawerLayout.openDrawer(GravityCompat.START)
+            // Initialize email and username only once
+            if (!isBurgerMenuInitialized) {
+                setEmailUsernameBurgerMenu(this)
+                isBurgerMenuInitialized = true
+            }
+            openBurgerMenu()
+        }
+        fabButton.setOnClickListener {
+            val bottomSheetView = LayoutInflater.from(this).inflate(R.layout.bottomsheetlayout, null)
+            val bottomSheetDialog = BottomSheetDialog(this)
+            bottomSheetDialog.setContentView(bottomSheetView)
+
+            // Apply custom animation to the bottom sheet
+            bottomSheetDialog.window?.setWindowAnimations(R.style.BottomSheetAnimation)
+
+            // Handle cancel button click
+            val cancelButton = bottomSheetView.findViewById<ImageView>(R.id.cancelButton)
+            cancelButton.setOnClickListener {
+                bottomSheetDialog.dismiss()
+            }
+
+            val addUser: TextView = bottomSheetView.findViewById<TextView>(R.id.addUser)
+            addUser.setOnClickListener {
+                // Inflate the new user view
+                val addNewUserView = LayoutInflater.from(this).inflate(R.layout.add_user, null)
+
+                // Create a Dialog for the new user view
+                val addUserDialog = Dialog(this)
+                addUserDialog.setContentView(addNewUserView)
+
+                // Set the dialog to appear in the center of the screen
+                addUserDialog.window?.setLayout(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.WRAP_CONTENT
+                )
+                addUserDialog.window?.setGravity(Gravity.CENTER)
+
+                // Apply the custom animation to the dialog
+                addUserDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
+
+
+                val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
+                addUserButton.setOnClickListener{
+                    val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
+                    var istanza : SendFriendReq = SendFriendReq()
+                    istanza.addUser(this, usernameFieldAdd)
+                }
+                // Handle any actions or buttons in the addNewUserView
+                /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
+                closeButton.setOnClickListener {
+                    addUserDialog.dismiss() // Close the dialog
+                }*/
+
+                // Show the dialog
+                addUserDialog.show()
+
+
+            }
+
+            bottomSheetDialog.show()
+        }
+
+
+
+
+    }
+
+    fun openBurgerMenu() {
+        val navigationView: NavigationView = findViewById(R.id.nav_view)
+        // Gestisci i clic sugli elementi del menu
+        navigationView.setNavigationItemSelectedListener { menuItem ->
+            when (menuItem.itemId) {
+                R.id.menu_home -> {
+                    // Azione per Home
+                    Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
+                }
+                R.id.menu_profile -> {
+                    // Azione per Profile
+                    Toast.makeText(this, "Profile Clicked", Toast.LENGTH_SHORT).show()
+                }
+                R.id.menu_settings -> {
+                    // Azione per Settings
+                    Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show()
+                }
+                R.id.menu_logout -> {
+                    // Azione per Logout
+                    Toast.makeText(this, "Logout Clicked", Toast.LENGTH_SHORT).show()
+                }
+                R.id.menu_requests ->{
+                    Toast.makeText(this, "Friend Request  Clicked", Toast.LENGTH_SHORT).show()
+                    val friendRequestFragment = FriendRequestsFragment()
+                    openFragment(friendRequestFragment)
+                }
+            }
+            drawerLayout.closeDrawer(GravityCompat.START)
+            true
+        }
+    }
+
+    fun setEmailUsernameBurgerMenu(context : Context){
+        labelUsernameBurger = findViewById<TextView>(R.id.usernameBurgerMenu)
+        labelEmailBurger = findViewById<TextView>(R.id.emailBurgerMenu)
+
+        val sharedPreferences = context.getSharedPreferences("UserPrefs", MODE_PRIVATE)
+        val email = sharedPreferences.getString("userEmail", null)
+
+        if (email != null) {
+            // Update the email TextView
+            labelEmailBurger.text = email
+
+            // Fetch the username from Firebase
+            /*val fb = FirebaseUtil()
+            fb.findUsernameMittente(email) { username ->
+                labelUsernameBurger.text = username
+            }*/
+        } else {
+            labelEmailBurger.text = "No email found"
+            labelUsernameBurger.text = "Guest"
+        }
+    }
+
+    // Gestisci il clic sul burger menu
+    override fun onSupportNavigateUp(): Boolean {
+        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+            drawerLayout.closeDrawer(GravityCompat.START)
+        } else {
+            drawerLayout.openDrawer(GravityCompat.START)
+        }
+        return true
+    }
+
+    // Chiudi il drawer quando premi il tasto indietro
+    override fun onBackPressed() {
+        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+            drawerLayout.closeDrawer(GravityCompat.START)
+        } else {
+            super.onBackPressed()
+        }
+    }
+
+    fun openFragment(fragment: Fragment){
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, fragment)
+            .commit()
+    }
+}
