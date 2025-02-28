@@ -13,9 +13,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.UUID
 import kotlin.collections.List
+import kotlin.collections.hashMapOf
 
 class SendFriendReq  {
     private lateinit var db: FirebaseFirestore
+
 
     fun addUser(context: Context, usernameField: EditText) {
         val userNameSearched = usernameField.text.toString().trim()
@@ -63,12 +65,14 @@ class SendFriendReq  {
         db = FirebaseFirestore.getInstance()
 
         db.collection("richiesteAmicizia")
-            .whereEqualTo("mittente", username)
+            .whereEqualTo("destinatario", username)
             .get()
             .addOnSuccessListener { result ->
                 for (document in result) {
-                    val destinatario = document.getString("destinatario") ?: ""
-                    listaRichieste.add(FriendRequest(destinatario))
+                    val mittente = document.getString("mittente") ?: ""
+                    val ora = document.getString("ora")
+                    val ID = document.getString("ID").toString()
+                    listaRichieste.add(FriendRequest(mittente, ora.toString(), ID))
                 }
                 Log.w("richieste", "lettura andata bene delle richieste")
                 Log.w("listaRic", "lista backend $listaRichieste")
@@ -79,6 +83,19 @@ class SendFriendReq  {
                 Log.w("richieste", "Error lettura lista richieste", e)
                 // Pass an empty list in case of failure
                 callback(emptyList())
+            }
+    }
+
+    fun rejectFriendReq(ID: String){
+        db = FirebaseFirestore.getInstance()
+        db.collection("richiesteAmicizia")
+            .document(ID)
+            .delete()
+            .addOnSuccessListener { result ->
+                Log.w("rejectReq", "rifiuto con successo")
+            }
+            .addOnFailureListener { e ->
+                Log.w("richieste", "Error lettura lista richieste", e)
             }
     }
 

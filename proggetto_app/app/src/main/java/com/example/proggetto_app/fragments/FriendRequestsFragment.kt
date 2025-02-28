@@ -37,10 +37,13 @@ class FriendRequestsFragment : Fragment() {
         recyclerView = view.findViewById<RecyclerView>(R.id.friendReqestRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
+        adapter = FriendRequestAdapter(friendRequests, object : FriendRequestAdapter.OnRejectClickListener {
+            override fun onRejectClick(friendRequest: FriendRequest) {
+                val fr = SendFriendReq()
+                fr.rejectFriendReq(friendRequest.ID)
+            }
+        })
 
-
-        // Crea l'Adapter e lo assegna al RecyclerView
-        adapter = FriendRequestAdapter(friendRequests)
         recyclerView.adapter = adapter
         getList()
 

@@ -8,13 +8,20 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.models.FriendRequest
 
 class FriendRequestAdapter(
-    private val friendRequests: List<FriendRequest>
+    private val friendRequests: MutableList<FriendRequest>,
+    private val onRejectClickListener: OnRejectClickListener
 ) : RecyclerView.Adapter<FriendRequestAdapter.FriendRequestViewHolder>() {
+
+    interface OnRejectClickListener {
+        fun onRejectClick(friendRequest: FriendRequest)
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FriendRequestViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_friend_request, parent, false)
         return FriendRequestViewHolder(view)
+
+
     }
 
     override fun onBindViewHolder(holder: FriendRequestViewHolder, position: Int) {
@@ -24,11 +31,32 @@ class FriendRequestAdapter(
 
     override fun getItemCount(): Int = friendRequests.size
 
+    fun removeItem(position: Int) {
+        friendRequests.removeAt(position) // Remove the item from the list
+        notifyItemRemoved(position) // Notify the adapter that the item was removed
+        notifyItemRangeChanged(position, friendRequests.size) // Notify the adapter of any changes in the list
+    }
+
     inner class FriendRequestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val friendNameTextView: TextView = itemView.findViewById(R.id.friendNameTextView)
+        private val oraTextView: TextView = itemView.findViewById(R.id.oraRichiestaMandata)
+        private val IDTextView: TextView = itemView.findViewById(R.id.idFreindReq)
+        val rejectButton = itemView.findViewById<Button>(R.id.rejectButton)
 
         fun bind(request: FriendRequest) {
             friendNameTextView.text = request.friendName
+            oraTextView.text = request.ora
+            IDTextView.text = request.ID
+
+            rejectButton.setOnClickListener {
+                val position = adapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    removeItem(position)
+                    onRejectClickListener.onRejectClick(request)
+                }
+            }
         }
     }
+
+
 }
