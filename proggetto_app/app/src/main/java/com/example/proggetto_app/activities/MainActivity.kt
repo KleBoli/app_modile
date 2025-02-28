@@ -1,277 +1,274 @@
-package com.example.proggetto_app.activities
+    package com.example.proggetto_app.activities
 
-import FriendRequestAdapter
-import FriendRequestsFragment
-import PageAdapter
-import android.app.Dialog
-import android.content.Context
-import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.util.Log
+    import FriendRequestsFragment
+    import PageAdapter
+    import android.app.Dialog
+    import android.content.Context
+    import android.os.Bundle
+    import android.util.Log
 
-import android.view.Gravity
-import android.view.LayoutInflater
-import android.view.MenuItem
-import android.view.WindowManager
-import android.widget.Button
-import android.widget.EditText
-import android.widget.ImageButton
-import android.widget.ImageView
-import android.widget.PopupMenu
-import android.widget.TextView
-import android.widget.Toast
+    import android.view.Gravity
+    import android.view.LayoutInflater
+    import android.view.MenuItem
+    import android.view.View
+    import android.view.WindowManager
+    import android.widget.Button
+    import android.widget.EditText
+    import android.widget.ImageButton
+    import android.widget.ImageView
+    import android.widget.TableRow
+    import android.widget.TextView
+    import android.widget.Toast
 
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
-import androidx.core.view.GravityCompat
-import androidx.drawerlayout.widget.DrawerLayout
-import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.FragmentNavigator
-import androidx.viewpager.widget.ViewPager
-import com.example.proggetto_app.R
-import com.example.proggetto_app.activities.db.SendFriendReq
-import com.example.proggetto_app.utils.FirebaseUtil
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.google.android.material.navigation.NavigationView
-import com.google.android.material.tabs.TabLayout
+    import androidx.appcompat.app.AppCompatActivity
+    import androidx.core.view.GravityCompat
+    import androidx.drawerlayout.widget.DrawerLayout
+    import androidx.fragment.app.Fragment
+    import androidx.viewpager.widget.ViewPager
+    import com.example.proggetto_app.R
+    import com.example.proggetto_app.models.db.SendFriendReq
+    import com.example.proggetto_app.utils.FirebaseUtil
+    import com.google.android.material.bottomsheet.BottomSheetDialog
+    import com.google.android.material.floatingactionbutton.FloatingActionButton
+    import com.google.android.material.navigation.NavigationView
+    import com.google.android.material.tabs.TabLayout
 
 
-class MainActivity : AppCompatActivity() {
-    private lateinit var burgerMenu : ImageButton
-    private lateinit var drawerLayout : DrawerLayout;
-    private lateinit var labelUsernameBurger: TextView
-    private lateinit var labelEmailBurger: TextView
-    private var isBurgerMenuInitialized = false
+    class MainActivity : AppCompatActivity() {
+        private lateinit var burgerMenu : ImageButton
+        private lateinit var drawerLayout : DrawerLayout;
+        private lateinit var labelUsernameBurger: TextView
+        private lateinit var labelEmailBurger: TextView
+        private var isBurgerMenuInitialized = false
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        override fun onCreate(savedInstanceState: Bundle?) {
+            super.onCreate(savedInstanceState)
+            setContentView(R.layout.activity_main)
 
-        val viewPager = findViewById<ViewPager>(R.id.viewPager)
-        viewPager.adapter = PageAdapter(supportFragmentManager, this)
+            val viewPager = findViewById<ViewPager>(R.id.viewPager)
+            viewPager.adapter = PageAdapter(supportFragmentManager, this)
 
-        val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
-        tabLayout.setupWithViewPager(viewPager)
+            val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
+            tabLayout.setupWithViewPager(viewPager)
 
-        val fabButton : FloatingActionButton = findViewById<FloatingActionButton>(R.id.fab_button)
+            val fabButton : FloatingActionButton = findViewById<FloatingActionButton>(R.id.fab_button)
 
-        // Find the DrawerLayout and the ImageButton
-        drawerLayout = findViewById(R.id.drawer_layout)
-        burgerMenu = findViewById(R.id.burgerMenu)
+            // Find the DrawerLayout and the ImageButton
+            drawerLayout = findViewById(R.id.drawer_layout)
+            burgerMenu = findViewById(R.id.burgerMenu)
 
-        // Set up the burger menu to open the drawer
-        burgerMenu.setOnClickListener {
-            val navigationView: NavigationView = findViewById(R.id.nav_view)
-            // Open the drawer when the burger menu is clicked
-            drawerLayout.openDrawer(GravityCompat.START)
-            // Initialize email and username only once
-            if (!isBurgerMenuInitialized) {
-                setEmailUsernameBurgerMenu(this)
-                isBurgerMenuInitialized = true
-            }
-            openBurgerMenu(navigationView)
-        }
-        fabButton.setOnClickListener {
-            val bottomSheetView = LayoutInflater.from(this).inflate(R.layout.bottomsheetlayout, null)
-            val bottomSheetDialog = BottomSheetDialog(this)
-            bottomSheetDialog.setContentView(bottomSheetView)
-
-            // Apply custom animation to the bottom sheet
-            bottomSheetDialog.window?.setWindowAnimations(R.style.BottomSheetAnimation)
-
-            // Handle cancel button click
-            val cancelButton = bottomSheetView.findViewById<ImageView>(R.id.cancelButton)
-            cancelButton.setOnClickListener {
-                bottomSheetDialog.dismiss()
-            }
-
-            val addUser: TextView = bottomSheetView.findViewById<TextView>(R.id.addUser)
-            addUser.setOnClickListener {
-                searchFriendtoAdd()
-            }
-
-            val createTask: TextView = bottomSheetView.findViewById<TextView>(R.id.creaTask)
-            createTask.setOnClickListener {
-                createTask()
-            }
-            bottomSheetDialog.show()
-        }
-    }
-
-
-    fun openBurgerMenu(navigationView: NavigationView) {
-        navigationView.setNavigationItemSelectedListener { menuItem ->
-            when (menuItem.itemId) {
-                R.id.menu_home -> {
-                    Log.d("MenuDebug", "Home Clicked")
-                    Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
+            // Set up the burger menu to open the drawer
+            burgerMenu.setOnClickListener {
+                val navigationView: NavigationView = findViewById(R.id.nav_view)
+                // Open the drawer when the burger menu is clicked
+                drawerLayout.openDrawer(GravityCompat.START)
+                // Initialize email and username only once
+                if (!isBurgerMenuInitialized) {
+                    setEmailUsernameBurgerMenu(this)
+                    isBurgerMenuInitialized = true
                 }
-                R.id.menu_profile -> {
-                    Log.d("MenuDebug", "Profile Clicked")
-                    Toast.makeText(this, "Profile Clicked", Toast.LENGTH_SHORT).show()
-                }
-                R.id.menu_settings -> {
-                    Log.d("MenuDebug", "Settings Clicked")
-                    Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show()
-                }
-                R.id.menu_logout -> {
-                    Log.d("MenuDebug", "Logout Clicked")
-                    Toast.makeText(this, "Logout Clicked", Toast.LENGTH_SHORT).show()
-                }
-                R.id.menu_requests -> {
-                    Log.d("MenuDebug", "Friend Request Clicked")
-                    Toast.makeText(this, "Friend Request Clicked", Toast.LENGTH_SHORT).show()
-                    val friendRequestFragment = FriendRequestsFragment()
-                    openFragment(friendRequestFragment)
-                }
+                openBurgerMenu(navigationView)
             }
-            // Chiudi il drawer dopo aver gestito l'azione
-            drawerLayout.closeDrawer(GravityCompat.START)
-            true // Restituisce true per segnare l'azione come gestita
+            fabButton.setOnClickListener {
+                val bottomSheetView = LayoutInflater.from(this).inflate(R.layout.bottomsheetlayout, null)
+                val bottomSheetDialog = BottomSheetDialog(this)
+                bottomSheetDialog.setContentView(bottomSheetView)
+
+                // Apply custom animation to the bottom sheet
+                bottomSheetDialog.window?.setWindowAnimations(R.style.BottomSheetAnimation)
+
+                // Handle cancel button click
+                val cancelButton = bottomSheetView.findViewById<ImageView>(R.id.cancelButton)
+                cancelButton.setOnClickListener {
+                    bottomSheetDialog.dismiss()
+                }
+
+                val addUser: TextView = bottomSheetView.findViewById<TextView>(R.id.addUser)
+                addUser.setOnClickListener {
+                    searchFriendtoAdd()
+                }
+
+                val createTask: TextView = bottomSheetView.findViewById<TextView>(R.id.creaTask)
+                createTask.setOnClickListener {
+                    createTask()
+                }
+                bottomSheetDialog.show()
+            }
+        }
+
+
+        fun openBurgerMenu(navigationView: NavigationView) {
+            navigationView.setNavigationItemSelectedListener { menuItem ->
+                when (menuItem.itemId) {
+                    R.id.menu_home -> {
+                        Log.d("MenuDebug", "Home Clicked")
+                        Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
+                    }
+                    R.id.menu_profile -> {
+                        Log.d("MenuDebug", "Profile Clicked")
+                        Toast.makeText(this, "Profile Clicked", Toast.LENGTH_SHORT).show()
+                    }
+                    R.id.menu_settings -> {
+                        Log.d("MenuDebug", "Settings Clicked")
+                        Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show()
+                    }
+                    R.id.menu_logout -> {
+                        Log.d("MenuDebug", "Logout Clicked")
+                        Toast.makeText(this, "Logout Clicked", Toast.LENGTH_SHORT).show()
+                    }
+                    R.id.menu_requests -> {
+                        Log.d("MenuDebug", "Friend Request Clicked")
+                        Toast.makeText(this, "Friend Request Clicked", Toast.LENGTH_SHORT).show()
+                        val friendRequestFragment = FriendRequestsFragment()
+                        openFragment(friendRequestFragment, hideActivityLayout = true)
+                    }
+                }
+                drawerLayout.closeDrawer(GravityCompat.START)
+                true // Restituisce true per segnare l'azione come gestita
+            }
+        }
+
+        fun setEmailUsernameBurgerMenu(context : Context){
+            labelUsernameBurger = findViewById<TextView>(R.id.usernameBurgerMenu)
+            labelEmailBurger = findViewById<TextView>(R.id.emailBurgerMenu)
+
+            val sharedPreferences = context.getSharedPreferences("UserPrefs", MODE_PRIVATE)
+            val email = sharedPreferences.getString("userEmail", null)
+
+            if (email != null) {
+                // Update the email TextView
+                labelEmailBurger.text = email
+
+                // Fetch the username from Firebase
+                val fb = FirebaseUtil()
+                fb.findUsernameMittente(email) { username ->
+                    labelUsernameBurger.text = username
+                }
+            } else {
+                labelEmailBurger.text = "No email found"
+                labelUsernameBurger.text = "Guest"
+            }
+        }
+
+
+
+
+        override fun onBackPressed() {
+            if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                drawerLayout.closeDrawer(GravityCompat.START)
+            } else {
+                // Check if the current fragment is FriendRequestsFragment
+                val currentFragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
+                if (currentFragment is FriendRequestsFragment) {
+                    // Restore visibility of the views when navigating back
+                    setVisibility(false)  // Restore views
+                }
+                super.onBackPressed() // Proceed with normal back press
+            }
+        }
+
+
+        fun openFragment(fragment: Fragment, hideActivityLayout: Boolean = false) {
+            // Hide the Activity layout if needed
+            if (hideActivityLayout) {
+                setVisibility(true)
+            } else {
+                setVisibility(false)
+            }
+
+            // Add the fragment transaction
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .addToBackStack(null)  // Add to back stack to handle back navigation
+                .commit()
+        }
+
+        public fun setVisibility(hideActivityLayout: Boolean){
+            if (hideActivityLayout){
+                // Hide DrawerLayout, TabLayout, ViewPager, and FloatingActionButton
+                //drawerLayout.visibility = View.GONE
+                findViewById<TableRow>(R.id.tableRow).visibility = View.GONE
+                findViewById<TabLayout>(R.id.tabLayout).visibility = View.GONE
+                findViewById<ViewPager>(R.id.viewPager).visibility = View.GONE
+                findViewById<FloatingActionButton>(R.id.fab_button).visibility = View.GONE
+            }else{
+                // Restore visibility of the views
+                drawerLayout.visibility = View.VISIBLE
+                findViewById<TableRow>(R.id.tableRow).visibility = View.VISIBLE
+                findViewById<TabLayout>(R.id.tabLayout).visibility = View.VISIBLE
+                findViewById<ViewPager>(R.id.viewPager).visibility = View.VISIBLE
+                findViewById<FloatingActionButton>(R.id.fab_button).visibility = View.VISIBLE
+            }
+        }
+
+
+        fun searchFriendtoAdd(){
+            // Inflate the new user view
+            val addNewUserView = LayoutInflater.from(this).inflate(R.layout.add_user, null)
+
+            // Create a Dialog for the new user view
+            val addUserDialog = Dialog(this)
+            addUserDialog.setContentView(addNewUserView)
+
+            // Set the dialog to appear in the center of the screen
+            addUserDialog.window?.setLayout(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.WRAP_CONTENT
+            )
+            addUserDialog.window?.setGravity(Gravity.CENTER)
+
+            // Apply the custom animation to the dialog
+            addUserDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
+
+
+            val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
+            addUserButton.setOnClickListener{
+                val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
+                var istanza : SendFriendReq = SendFriendReq()
+                istanza.addUser(this, usernameFieldAdd)
+            }
+            // Handle any actions or buttons in the addNewUserView
+            /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
+            closeButton.setOnClickListener {
+                addUserDialog.dismiss() // Close the dialog
+            }*/
+
+            // Show the dialog
+            addUserDialog.show()
+        }
+
+        fun createTask(){
+            // Inflate the new user view
+            val createNewTaskView = LayoutInflater.from(this).inflate(R.layout.make_task, null)
+
+            // Create a Dialog for the new user view
+            val createNewTaskDialog = Dialog(this)
+            createNewTaskDialog.setContentView(createNewTaskView)
+
+            // Set the dialog to appear in the center of the screen
+            createNewTaskDialog.window?.setLayout(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.WRAP_CONTENT
+            )
+            createNewTaskDialog.window?.setGravity(Gravity.CENTER)
+
+            // Apply the custom animation to the dialog
+            createNewTaskDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
+
+
+            /*val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
+            addUserButton.setOnClickListener{
+                val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
+                var istanza : SendFriendReq = SendFriendReq()
+                istanza.addUser(this, usernameFieldAdd)
+            }*/
+            // Handle any actions or buttons in the addNewUserView
+            /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
+            closeButton.setOnClickListener {
+                addUserDialog.dismiss() // Close the dialog
+            }*/
+
+            // Show the dialog
+            createNewTaskDialog.show()
         }
     }
-
-    fun setEmailUsernameBurgerMenu(context : Context){
-        labelUsernameBurger = findViewById<TextView>(R.id.usernameBurgerMenu)
-        labelEmailBurger = findViewById<TextView>(R.id.emailBurgerMenu)
-
-        val sharedPreferences = context.getSharedPreferences("UserPrefs", MODE_PRIVATE)
-        val email = sharedPreferences.getString("userEmail", null)
-
-        if (email != null) {
-            // Update the email TextView
-            labelEmailBurger.text = email
-
-            // Fetch the username from Firebase
-            val fb = FirebaseUtil()
-            fb.findUsernameMittente(email) { username ->
-                labelUsernameBurger.text = username
-            }
-        } else {
-            labelEmailBurger.text = "No email found"
-            labelUsernameBurger.text = "Guest"
-        }
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            R.id.menu_home -> {
-                Log.d("MenuDebug", "Home Clicked")
-                Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
-            }
-
-            R.id.menu_profile -> {
-                Log.d("MenuDebug", "Profile Clicked")
-                Toast.makeText(this, "Profile Clicked", Toast.LENGTH_SHORT).show()
-            }
-
-            R.id.menu_settings -> {
-                Log.d("MenuDebug", "Settings Clicked")
-                Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show()
-            }
-
-            R.id.menu_logout -> {
-                Log.d("MenuDebug", "Logout Clicked")
-                Toast.makeText(this, "Logout Clicked", Toast.LENGTH_SHORT).show()
-            }
-
-            R.id.menu_requests -> {
-                Log.d("MenuDebug", "Friend Request Clicked")
-                Toast.makeText(this, "Friend Request Clicked", Toast.LENGTH_SHORT).show()
-                val friendRequestFragment = FriendRequestsFragment()
-                openFragment(friendRequestFragment)
-            }
-
-            else -> super.onOptionsItemSelected(item)
-        } as Boolean
-    }
-
-
-
-    // Chiudi il drawer quando premi il tasto indietro
-    override fun onBackPressed() {
-        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            drawerLayout.closeDrawer(GravityCompat.START)
-        } else {
-            super.onBackPressed()
-        }
-    }
-
-    fun openFragment(fragment: Fragment){
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, fragment)
-            .commit()
-    }
-
-    fun searchFriendtoAdd(){
-        // Inflate the new user view
-        val addNewUserView = LayoutInflater.from(this).inflate(R.layout.add_user, null)
-
-        // Create a Dialog for the new user view
-        val addUserDialog = Dialog(this)
-        addUserDialog.setContentView(addNewUserView)
-
-        // Set the dialog to appear in the center of the screen
-        addUserDialog.window?.setLayout(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.WRAP_CONTENT
-        )
-        addUserDialog.window?.setGravity(Gravity.CENTER)
-
-        // Apply the custom animation to the dialog
-        addUserDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
-
-
-        val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
-        addUserButton.setOnClickListener{
-            val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
-            var istanza : SendFriendReq = SendFriendReq()
-            istanza.addUser(this, usernameFieldAdd)
-        }
-        // Handle any actions or buttons in the addNewUserView
-        /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
-        closeButton.setOnClickListener {
-            addUserDialog.dismiss() // Close the dialog
-        }*/
-
-        // Show the dialog
-        addUserDialog.show()
-    }
-
-    fun createTask(){
-        // Inflate the new user view
-        val createNewTaskView = LayoutInflater.from(this).inflate(R.layout.make_task, null)
-
-        // Create a Dialog for the new user view
-        val createNewTaskDialog = Dialog(this)
-        createNewTaskDialog.setContentView(createNewTaskView)
-
-        // Set the dialog to appear in the center of the screen
-        createNewTaskDialog.window?.setLayout(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.WRAP_CONTENT
-        )
-        createNewTaskDialog.window?.setGravity(Gravity.CENTER)
-
-        // Apply the custom animation to the dialog
-        createNewTaskDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
-
-
-        /*val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
-        addUserButton.setOnClickListener{
-            val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
-            var istanza : SendFriendReq = SendFriendReq()
-            istanza.addUser(this, usernameFieldAdd)
-        }*/
-        // Handle any actions or buttons in the addNewUserView
-        /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
-        closeButton.setOnClickListener {
-            addUserDialog.dismiss() // Close the dialog
-        }*/
-
-        // Show the dialog
-        createNewTaskDialog.show()
-    }
-}

@@ -1,5 +1,7 @@
 package com.example.proggetto_app.utils
 
+import android.content.Context
+import android.content.Context.MODE_PRIVATE
 import android.util.Log
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
@@ -7,8 +9,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.ktx.firestore
-import com.google.firebase.ktx.Firebase
 
 import java.text.SimpleDateFormat
 
@@ -109,5 +109,10 @@ class FirebaseUtil {
             }
     }
 
+
+    fun getMailAfterLogin(context: Context): String {
+        val sharedPreferences = context.getSharedPreferences("UserPrefs", Context.MODE_PRIVATE)
+        return sharedPreferences.getString("userEmail", "").toString()
+    }
 
 }

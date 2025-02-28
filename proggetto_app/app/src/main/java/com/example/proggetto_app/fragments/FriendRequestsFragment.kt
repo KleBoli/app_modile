@@ -1,7 +1,10 @@
+import android.annotation.SuppressLint
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -9,8 +12,16 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.models.FriendRequest
 import com.example.proggetto_app.R
 
+import com.example.proggetto_app.activities.MainActivity
+import com.example.proggetto_app.models.db.SendFriendReq
+import com.example.proggetto_app.utils.FirebaseUtil
+import kotlin.collections.mutableListOf
+
 class FriendRequestsFragment : Fragment() {
 
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var adapter: FriendRequestAdapter
+    private var friendRequests = mutableListOf<FriendRequest>()
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -23,17 +34,50 @@ class FriendRequestsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         // Configura il RecyclerView
-        val recyclerView = view.findViewById<RecyclerView>(R.id.friendReqestRecyclerView)
+        recyclerView = view.findViewById<RecyclerView>(R.id.friendReqestRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        // Crea una lista di dati di esempio
-        val friendRequests = listOf(
-            FriendRequest("Mario Rossi"),
-            FriendRequest("Luigi Bianchi")
-        )
+
 
         // Crea l'Adapter e lo assegna al RecyclerView
-        val adapter = FriendRequestAdapter(friendRequests)
+        adapter = FriendRequestAdapter(friendRequests)
         recyclerView.adapter = adapter
+        getList()
+
+        val buttonIndietro = view.findViewById<Button>(R.id.buttonIndietroRichieste)
+        buttonIndietro.setOnClickListener {
+            // Handle button click here
+            onButtonClicked()
+        }
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private fun getList() {
+        val fb = FirebaseUtil()
+        val fr = SendFriendReq()
+        val email = fb.getMailAfterLogin(requireContext())  // Get the email of the logged-in user
+        Log.w("globalMail", "Mail $email")
+
+        // Retrieve the username for the current email
+        fb.findUsernameMittente(email) { username ->
+            fr.friendReqList(username.toString()) { friendRequests ->
+                // Update the list and notify the adapter
+                if (friendRequests.isNotEmpty()) {
+                    this.friendRequests.clear()  // Clear the current list
+                    this.friendRequests.addAll(friendRequests)  // Add the fetched requests
+                    adapter.notifyDataSetChanged()  // Notify the adapter to refresh the RecyclerView
+                } else {
+                    Log.d("richiesta", "request not found")
+                }
+            }
+        }
+    }
+
+    private fun onButtonClicked() {
+        if (isAdded && !isDetached) {
+            parentFragmentManager.popBackStack()
+            // Restore UI elements like DrawerLayout, TabLayout, etc.
+            (activity as? MainActivity)?.setVisibility(false)
+        }
     }
 }

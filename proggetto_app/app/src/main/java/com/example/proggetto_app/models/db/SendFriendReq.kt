@@ -1,20 +1,18 @@
-package com.example.proggetto_app.activities.db
+package com.example.proggetto_app.models.db
 
-import android.content.ContentValues.TAG
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.util.Log
 import android.widget.EditText
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import com.example.proggetto_app.R
+import com.example.proggetto_app.models.FriendRequest
 
-import com.example.proggetto_app.activities.login.LoginActivity
 import com.example.proggetto_app.utils.FirebaseUtil
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.UUID
+import kotlin.collections.List
 
 class SendFriendReq  {
     private lateinit var db: FirebaseFirestore
@@ -57,6 +55,31 @@ class SendFriendReq  {
             Log.d("EmailUser", "No email found in SharedPreferences.")
             Toast.makeText(context, "No email found in session", Toast.LENGTH_SHORT).show()
         }
+    }
+
+
+    fun friendReqList(username: String, callback: (List<FriendRequest>) -> Unit) {
+        val listaRichieste = mutableListOf<FriendRequest>()
+        db = FirebaseFirestore.getInstance()
+
+        db.collection("richiesteAmicizia")
+            .whereEqualTo("mittente", username)
+            .get()
+            .addOnSuccessListener { result ->
+                for (document in result) {
+                    val destinatario = document.getString("destinatario") ?: ""
+                    listaRichieste.add(FriendRequest(destinatario))
+                }
+                Log.w("richieste", "lettura andata bene delle richieste")
+                Log.w("listaRic", "lista backend $listaRichieste")
+                // Pass the list to the callback
+                callback(listaRichieste)
+            }
+            .addOnFailureListener { e ->
+                Log.w("richieste", "Error lettura lista richieste", e)
+                // Pass an empty list in case of failure
+                callback(emptyList())
+            }
     }
 
 }

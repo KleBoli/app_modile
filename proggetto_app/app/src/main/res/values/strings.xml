@@ -44,6 +44,8 @@
     <string name="cerca_utente">Cerca utente</string>
     <string name="menu">Menù</string>
     <string name="search_hint_mine">Search by Username…</string>
+    <string name="richieste_amiciza">Richieste amicizia</string>
+    <string name="indietro">Indietro</string>
 
     <string name="nav_header_title">Username utente</string>
     <string name="nav_header_subtitle">Email utente</string>
