@@ -2,9 +2,7 @@ import org.gradle.kotlin.dsl.libs
 
 plugins {
     id("com.android.application")
-
     alias(libs.plugins.kotlin.android)
-
     id("com.google.gms.google-services")
 }
 

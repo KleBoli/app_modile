@@ -6,9 +6,13 @@ import PageAdapter
 import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.MenuItem
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
@@ -32,6 +36,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.navigation.NavigationView
 import com.google.android.material.tabs.TabLayout
+
 
 class MainActivity : AppCompatActivity() {
     private lateinit var burgerMenu : ImageButton
@@ -58,6 +63,7 @@ class MainActivity : AppCompatActivity() {
 
         // Set up the burger menu to open the drawer
         burgerMenu.setOnClickListener {
+            val navigationView: NavigationView = findViewById(R.id.nav_view)
             // Open the drawer when the burger menu is clicked
             drawerLayout.openDrawer(GravityCompat.START)
             // Initialize email and username only once
@@ -65,7 +71,7 @@ class MainActivity : AppCompatActivity() {
                 setEmailUsernameBurgerMenu(this)
                 isBurgerMenuInitialized = true
             }
-            openBurgerMenu()
+            openBurgerMenu(navigationView)
         }
         fabButton.setOnClickListener {
             val bottomSheetView = LayoutInflater.from(this).inflate(R.layout.bottomsheetlayout, null)
@@ -90,44 +96,40 @@ class MainActivity : AppCompatActivity() {
             createTask.setOnClickListener {
                 createTask()
             }
-
             bottomSheetDialog.show()
         }
-
-
-
-
     }
 
-    fun openBurgerMenu() {
-        val navigationView: NavigationView = findViewById(R.id.nav_view)
-        // Gestisci i clic sugli elementi del menu
+
+    fun openBurgerMenu(navigationView: NavigationView) {
         navigationView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
                 R.id.menu_home -> {
-                    // Azione per Home
+                    Log.d("MenuDebug", "Home Clicked")
                     Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
                 }
                 R.id.menu_profile -> {
-                    // Azione per Profile
+                    Log.d("MenuDebug", "Profile Clicked")
                     Toast.makeText(this, "Profile Clicked", Toast.LENGTH_SHORT).show()
                 }
                 R.id.menu_settings -> {
-                    // Azione per Settings
+                    Log.d("MenuDebug", "Settings Clicked")
                     Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show()
                 }
                 R.id.menu_logout -> {
-                    // Azione per Logout
+                    Log.d("MenuDebug", "Logout Clicked")
                     Toast.makeText(this, "Logout Clicked", Toast.LENGTH_SHORT).show()
                 }
-                R.id.menu_requests ->{
-                    Toast.makeText(this, "Friend Request  Clicked", Toast.LENGTH_SHORT).show()
+                R.id.menu_requests -> {
+                    Log.d("MenuDebug", "Friend Request Clicked")
+                    Toast.makeText(this, "Friend Request Clicked", Toast.LENGTH_SHORT).show()
                     val friendRequestFragment = FriendRequestsFragment()
                     openFragment(friendRequestFragment)
                 }
             }
+            // Chiudi il drawer dopo aver gestito l'azione
             drawerLayout.closeDrawer(GravityCompat.START)
-            true
+            true // Restituisce true per segnare l'azione come gestita
         }
     }
 
@@ -153,15 +155,40 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // Gestisci il clic sul burger menu
-    override fun onSupportNavigateUp(): Boolean {
-        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-            drawerLayout.closeDrawer(GravityCompat.START)
-        } else {
-            drawerLayout.openDrawer(GravityCompat.START)
-        }
-        return true
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.menu_home -> {
+                Log.d("MenuDebug", "Home Clicked")
+                Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
+            }
+
+            R.id.menu_profile -> {
+                Log.d("MenuDebug", "Profile Clicked")
+                Toast.makeText(this, "Profile Clicked", Toast.LENGTH_SHORT).show()
+            }
+
+            R.id.menu_settings -> {
+                Log.d("MenuDebug", "Settings Clicked")
+                Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show()
+            }
+
+            R.id.menu_logout -> {
+                Log.d("MenuDebug", "Logout Clicked")
+                Toast.makeText(this, "Logout Clicked", Toast.LENGTH_SHORT).show()
+            }
+
+            R.id.menu_requests -> {
+                Log.d("MenuDebug", "Friend Request Clicked")
+                Toast.makeText(this, "Friend Request Clicked", Toast.LENGTH_SHORT).show()
+                val friendRequestFragment = FriendRequestsFragment()
+                openFragment(friendRequestFragment)
+            }
+
+            else -> super.onOptionsItemSelected(item)
+        } as Boolean
     }
+
+
 
     // Chiudi il drawer quando premi il tasto indietro
     override fun onBackPressed() {
