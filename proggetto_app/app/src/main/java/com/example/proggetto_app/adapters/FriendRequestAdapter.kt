@@ -9,11 +9,16 @@ import com.example.proggetto_app.models.FriendRequest
 
 class FriendRequestAdapter(
     private val friendRequests: MutableList<FriendRequest>,
-    private val onRejectClickListener: OnRejectClickListener
+    private val onRejectClickListener: OnRejectClickListener,
+    private val onAcceptClickListener: OnAcceptClickListener
 ) : RecyclerView.Adapter<FriendRequestAdapter.FriendRequestViewHolder>() {
 
     interface OnRejectClickListener {
         fun onRejectClick(friendRequest: FriendRequest)
+    }
+
+    interface OnAcceptClickListener{
+        fun onAcceptClick(friendRequest: FriendRequest)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FriendRequestViewHolder {
@@ -42,9 +47,10 @@ class FriendRequestAdapter(
         private val oraTextView: TextView = itemView.findViewById(R.id.oraRichiestaMandata)
         private val IDTextView: TextView = itemView.findViewById(R.id.idFreindReq)
         val rejectButton = itemView.findViewById<Button>(R.id.rejectButton)
+        val acceptButton = itemView.findViewById<Button>(R.id.acceptButton)
 
         fun bind(request: FriendRequest) {
-            friendNameTextView.text = request.friendName
+            friendNameTextView.text = request.friendNameSender
             oraTextView.text = request.ora
             IDTextView.text = request.ID
 
@@ -53,6 +59,14 @@ class FriendRequestAdapter(
                 if (position != RecyclerView.NO_POSITION) {
                     removeItem(position)
                     onRejectClickListener.onRejectClick(request)
+                }
+            }
+
+            acceptButton.setOnClickListener{
+                val position = adapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    removeItem(position)
+                    onAcceptClickListener.onAcceptClick(request)
                 }
             }
         }

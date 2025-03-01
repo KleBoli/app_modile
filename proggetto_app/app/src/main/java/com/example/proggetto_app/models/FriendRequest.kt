@@ -3,7 +3,8 @@ package com.example.proggetto_app.models
 import com.google.firebase.Timestamp
 
 data class FriendRequest(
-    val friendName: String,
+    val friendNameSender: String,
+    val friendNameReceiver: String,
     val ora: String,
     val ID: String
 )

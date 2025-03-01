@@ -115,4 +115,25 @@ class FirebaseUtil {
         return sharedPreferences.getString("userEmail", "").toString()
     }
 
+    fun getTypeUser(email: String, callback: (String?) -> Unit){
+        var db = FirebaseFirestore.getInstance()
+        db.collection("users")
+            .whereEqualTo("email", email)
+            .get()
+            .addOnSuccessListener { result ->
+                if (result.isEmpty) {
+                    callback(null)
+                } else {
+                    for (document in result) {
+                        val tipo = document.getString("tipo")
+                        callback(tipo)
+                    }
+                }
+            }
+            .addOnFailureListener { exception ->
+                Log.w("Reading", "Error getting documents.", exception)
+                callback(null)
+            }
+    }
+
 }

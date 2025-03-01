@@ -69,10 +69,11 @@ class SendFriendReq  {
             .get()
             .addOnSuccessListener { result ->
                 for (document in result) {
+                    val destinatario = document.getString("destinatario") ?: ""
                     val mittente = document.getString("mittente") ?: ""
                     val ora = document.getString("ora")
                     val ID = document.getString("ID").toString()
-                    listaRichieste.add(FriendRequest(mittente, ora.toString(), ID))
+                    listaRichieste.add(FriendRequest(mittente, destinatario,ora.toString(), ID))
                 }
                 Log.w("richieste", "lettura andata bene delle richieste")
                 Log.w("listaRic", "lista backend $listaRichieste")
@@ -86,7 +87,8 @@ class SendFriendReq  {
             }
     }
 
-    fun rejectFriendReq(ID: String){
+
+    fun cancelEntry(ID: String){
         db = FirebaseFirestore.getInstance()
         db.collection("richiesteAmicizia")
             .document(ID)
@@ -97,6 +99,26 @@ class SendFriendReq  {
             .addOnFailureListener { e ->
                 Log.w("richieste", "Error lettura lista richieste", e)
             }
+    }
+
+    fun acceptFriendReq(utente1: String, utente2: String) {
+        val db = FirebaseFirestore.getInstance()
+        val user1Ref = db.collection("users").document(utente1)
+        val user2Ref = db.collection("users").document(utente2)
+        val user1FriendsRef = user1Ref.collection("listaAmici")
+        val user2FriendsRef = user2Ref.collection("listaAmici")
+
+        val batch = db.batch()
+
+        batch.set(user1FriendsRef.document(utente2), hashMapOf("username" to utente2))
+        batch.set(user2FriendsRef.document(utente1), hashMapOf("username" to utente1))
+        batch.commit().addOnSuccessListener {
+            // Successfully accepted the friend request
+            Log.d("Friendreq", "Friend request accepted successfully.")
+        }.addOnFailureListener { e ->
+            // Handle the failure case
+            println("Error accepting friend request: ${e.localizedMessage}")
+        }
     }
 
 }

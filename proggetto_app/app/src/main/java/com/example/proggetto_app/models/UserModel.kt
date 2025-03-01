@@ -1,14 +1,9 @@
 package com.example.proggetto_app.models
 
 import com.google.firebase.Timestamp
+import java.io.Serializable
 
 data class UserModel(
-    var phone: String = "",
-    var username: String = "",
-    var createdTimestamp: Timestamp = Timestamp.now(),
-    var userId: String = "",
-    var fcmToken: String? = null
-) {
-    // No-argument constructor for Firebase deserialization
-    constructor() : this("", "", Timestamp.now(), "", null)
-}
+    var email: String,
+    var tipo: String
+) : Serializable

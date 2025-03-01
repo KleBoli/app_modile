@@ -17,7 +17,7 @@ import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 
 
-lateinit var emailPublic : String
+
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var emailInput: EditText
@@ -73,7 +73,7 @@ class LoginActivity : AppCompatActivity() {
 
 
         //kleiditahiri@gmail.com
-
+        var datiUtente: UserModel? = null
         // Try to sign in using Firebase Authentication
         auth.signInWithEmailAndPassword(email, passwordBox)
             .addOnSuccessListener {
@@ -83,9 +83,19 @@ class LoginActivity : AppCompatActivity() {
                 editor.apply()
                 Log.d("LoginDebug", "Login successful")
                 Toast.makeText(this, "Login avvenuto con successo", Toast.LENGTH_SHORT).show()
-                val intent = Intent(this, MainActivity::class.java)
-                startActivity(intent)
-                finish()
+                val fb = FirebaseUtil()
+                fb.getTypeUser(email) { tipo ->
+                    // Store user model in SharedPreferences or pass it directly
+                    val userPrefs = getSharedPreferences("UserPrefs", MODE_PRIVATE)
+                    val userEditor = userPrefs.edit()
+                    userEditor.putString("userType", tipo.toString())
+                    userEditor.apply()
+
+                    // Proceed to MainActivity
+                    val intent = Intent(this, MainActivity::class.java)
+                    startActivity(intent)
+                    finish()
+                }
             }
             .addOnFailureListener { exception ->
                 // Log the error message

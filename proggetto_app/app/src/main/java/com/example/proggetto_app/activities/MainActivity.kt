@@ -4,6 +4,7 @@
     import PageAdapter
     import android.app.Dialog
     import android.content.Context
+    import android.content.Intent
     import android.os.Bundle
     import android.util.Log
 
@@ -16,6 +17,7 @@
     import android.widget.EditText
     import android.widget.ImageButton
     import android.widget.ImageView
+    import android.widget.LinearLayout
     import android.widget.TableRow
     import android.widget.TextView
     import android.widget.Toast
@@ -26,6 +28,8 @@
     import androidx.fragment.app.Fragment
     import androidx.viewpager.widget.ViewPager
     import com.example.proggetto_app.R
+    import com.example.proggetto_app.activities.login.LoginActivity
+    import com.example.proggetto_app.models.UserModel
     import com.example.proggetto_app.models.db.SendFriendReq
     import com.example.proggetto_app.utils.FirebaseUtil
     import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -73,10 +77,16 @@
                 val bottomSheetView = LayoutInflater.from(this).inflate(R.layout.bottomsheetlayout, null)
                 val bottomSheetDialog = BottomSheetDialog(this)
                 bottomSheetDialog.setContentView(bottomSheetView)
-
+                val sharedPreferences = getSharedPreferences("UserPrefs", MODE_PRIVATE)
+                val userType = sharedPreferences.getString("userType", "default")
                 // Apply custom animation to the bottom sheet
                 bottomSheetDialog.window?.setWindowAnimations(R.style.BottomSheetAnimation)
-
+                if (userType == "Utente"){
+                    val layoutModificaTask: LinearLayout = bottomSheetView.findViewById(R.id.layoutModificaTask)
+                    val layoutCreaTask: LinearLayout = bottomSheetView.findViewById(R.id.layoutCreaTask)
+                    layoutModificaTask.visibility = View.GONE
+                    layoutCreaTask.visibility = View.GONE
+                }
                 // Handle cancel button click
                 val cancelButton = bottomSheetView.findViewById<ImageView>(R.id.cancelButton)
                 cancelButton.setOnClickListener {
@@ -113,8 +123,10 @@
                         Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show()
                     }
                     R.id.menu_logout -> {
-                        Log.d("MenuDebug", "Logout Clicked")
                         Toast.makeText(this, "Logout Clicked", Toast.LENGTH_SHORT).show()
+                        val intent = Intent(this, LoginActivity::class.java)
+                        startActivity(intent)
+                        finish()
                     }
                     R.id.menu_requests -> {
                         Log.d("MenuDebug", "Friend Request Clicked")
@@ -262,11 +274,12 @@
                 var istanza : SendFriendReq = SendFriendReq()
                 istanza.addUser(this, usernameFieldAdd)
             }*/
-            // Handle any actions or buttons in the addNewUserView
-            /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
+
+
+            val closeButton = createNewTaskView.findViewById<Button>(R.id.button_indietro_maketask)
             closeButton.setOnClickListener {
-                addUserDialog.dismiss() // Close the dialog
-            }*/
+                createNewTaskDialog.dismiss() // Close the dialog
+            }
 
             // Show the dialog
             createNewTaskDialog.show()

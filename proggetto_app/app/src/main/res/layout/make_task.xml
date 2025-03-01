@@ -32,6 +32,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:layout_gravity="center_horizontal"
+                android:gravity="center"
                 android:padding="20dp">
 
                 <TextView
@@ -93,6 +94,16 @@
                     android:backgroundTint="@color/main_theme_light"
                     android:layout_marginTop="20dp"
                     app:cornerRadius="20dp"/>
+
+                <Button
+                    style="?android:attr/buttonBarButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/indietro"
+                    android:theme="@style/AppTheme"
+                    android:backgroundTint="@color/main_theme_light"
+                    android:textColor="@color/main_theme_light"
+                    android:id="@+id/button_indietro_maketask" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
