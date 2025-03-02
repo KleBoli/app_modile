@@ -35,19 +35,20 @@ class SendFriendReq  {
                         "mittente" to usernameMittente,
                         "ora" to dateFormatted
                     )
+                    getUtenteType(usernameMittente){ type ->
+                        if (type == "Caregiver"){
+                            writeFriendReqOnDB(entry, context)
+                        }else if (type == "Utente"){
+                            checkifCaregiverIsAssigned(usernameMittente, context){ isCaregiverAssigned ->
+                                if (isCaregiverAssigned){
+                                    Toast.makeText(context, "Possiedi già un Caregiver toglilo dalla tua lista", Toast.LENGTH_SHORT).show()
+                                }else{
+                                    writeFriendReqOnDB(entry, context)
+                                }
+                            }
+                        }
 
-                    db = FirebaseFirestore.getInstance()
-                    db.collection("richiesteAmicizia")
-                        .document(entry["ID"].toString())
-                        .set(entry)
-                        .addOnSuccessListener { documentReference ->
-                            Log.d("TAG", "DocumentSnapshot added with custom ID: ${entry["ID"]}")
-                            Toast.makeText(context, "Friend request sent successfully", Toast.LENGTH_SHORT).show()
-                        }
-                        .addOnFailureListener { e ->
-                            Log.w("TAG", "Error adding document", e)
-                            Toast.makeText(context, "Failed to send friend request. Please try again.", Toast.LENGTH_SHORT).show()
-                        }
+                    }
                 } else {
                     Log.d("Entry", "Error: Unable to fetch mittente")
                     Toast.makeText(context, "Failed to fetch user information", Toast.LENGTH_SHORT).show()
@@ -57,6 +58,21 @@ class SendFriendReq  {
             Log.d("EmailUser", "No email found in SharedPreferences.")
             Toast.makeText(context, "No email found in session", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    fun writeFriendReqOnDB(entry: HashMap<String, String>, context: Context){
+        db = FirebaseFirestore.getInstance()
+        db.collection("richiesteAmicizia")
+            .document(entry["ID"].toString())
+            .set(entry)
+            .addOnSuccessListener { documentReference ->
+                Log.d("TAG", "DocumentSnapshot added with custom ID: ${entry["ID"]}")
+                Toast.makeText(context, "Friend request sent successfully", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { e ->
+                Log.w("TAG", "Error adding document", e)
+                Toast.makeText(context, "Failed to send friend request. Please try again.", Toast.LENGTH_SHORT).show()
+            }
     }
 
 
@@ -105,20 +121,97 @@ class SendFriendReq  {
         val db = FirebaseFirestore.getInstance()
         val user1Ref = db.collection("users").document(utente1)
         val user2Ref = db.collection("users").document(utente2)
-        val user1FriendsRef = user1Ref.collection("listaAmici")
-        val user2FriendsRef = user2Ref.collection("listaAmici")
 
-        val batch = db.batch()
+        // Ottieni il tipo di utente1
+        getUtenteType(utente1) { tipoUser1 ->
+            // Ottieni il tipo di utente2
+            getUtenteType(utente2) { tipoUser2 ->
+                // Dopo aver ottenuto entrambi i tipi, esegui l'operazione di accettazione
+                if (tipoUser1 != null && tipoUser2 != null) {
+                    val user1FriendsRef = user1Ref.collection("listaAmici")
+                    val user2FriendsRef = user2Ref.collection("listaAmici")
 
-        batch.set(user1FriendsRef.document(utente2), hashMapOf("username" to utente2))
-        batch.set(user2FriendsRef.document(utente1), hashMapOf("username" to utente1))
-        batch.commit().addOnSuccessListener {
-            // Successfully accepted the friend request
-            Log.d("Friendreq", "Friend request accepted successfully.")
-        }.addOnFailureListener { e ->
-            // Handle the failure case
-            println("Error accepting friend request: ${e.localizedMessage}")
+                    val batch = db.batch()
+
+                    // Aggiungi i due utenti alla lista degli amici di ciascuno
+                    batch.set(user1FriendsRef.document(utente2), hashMapOf("username" to utente2, "tipo" to tipoUser2))
+                    batch.set(user2FriendsRef.document(utente1), hashMapOf("username" to utente1, "tipo" to tipoUser1))
+
+                    // Commit della batch
+                    batch.commit().addOnSuccessListener {
+                        Log.d("Friendreq", "Friend request accepted successfully.")
+                    }.addOnFailureListener { e ->
+                        println("Error accepting friend request: ${e.localizedMessage}")
+                    }
+                } else {
+                    println("Errore nell'ottenere i tipi degli utenti.")
+                }
+            }
         }
     }
+
+    fun getUtenteType(utente: String, callback: (String?) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        db.collection("users")
+            .whereEqualTo("username", utente)
+            .get()
+            .addOnSuccessListener { result ->
+                var tipo: String? = null
+                for (document in result) {
+                    tipo = document.getString("tipo")
+                }
+                // Restituisci il risultato attraverso il callback
+                callback(tipo)
+            }
+            .addOnFailureListener { e ->
+                // In caso di errore, passiamo null al callback
+                callback(null)
+            }
+    }
+
+
+    fun checkifCaregiverIsAssigned(utente: String, context: Context, callback: (Boolean) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        db.collection("users")
+            .whereEqualTo("username", utente)
+            .get()
+            .addOnSuccessListener { result ->
+                // If the user exists, get the listaAmici collection for that user
+                if (!result.isEmpty) {
+                    val userDocument = result.documents.first()
+                    val listaAmiciRef = userDocument.reference.collection("listaAmici")
+
+                    // Now, check the listaAmici collection for any "Caregiver"
+                    listaAmiciRef.get()
+                        .addOnSuccessListener { listaAmici ->
+                            var caregiverFound = false
+
+                            // Check each document in listaAmici
+                            for (document in listaAmici) {
+                                val tipo = document.getString("tipo")
+                                if (tipo == "Caregiver") {
+                                    caregiverFound = true
+                                    break // Exit the loop once we find a caregiver
+                                }
+                            }
+                            // Return the result via the callback
+                            callback(caregiverFound)
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(context, "Utente non trovato", Toast.LENGTH_SHORT).show()
+                            callback(false) // If there's an error, assume no caregiver is found
+                        }
+                } else {
+                    Toast.makeText(context, "Utente non trovato", Toast.LENGTH_SHORT).show()
+                    callback(false) // User does not exist
+                }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(context, "Errore lettura documento", Toast.LENGTH_SHORT).show()
+                callback(false)
+            }
+    }
+
+
 
 }
