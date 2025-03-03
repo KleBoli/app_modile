@@ -102,7 +102,7 @@
         <ImageView
             android:layout_width="30dp"
             android:layout_height="match_parent"
-            android:src="@drawable/person"/>
+            android:src="@drawable/baseline_add_reaction_24"/>
 
         <TextView
             android:layout_width="wrap_content"
