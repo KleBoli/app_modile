@@ -114,10 +114,6 @@
                         Log.d("MenuDebug", "Home Clicked")
                         Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
                     }
-                    R.id.menu_profile -> {
-                        Log.d("MenuDebug", "Profile Clicked")
-                        Toast.makeText(this, "Profile Clicked", Toast.LENGTH_SHORT).show()
-                    }
                     R.id.menu_settings -> {
                         Log.d("MenuDebug", "Settings Clicked")
                         Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show()

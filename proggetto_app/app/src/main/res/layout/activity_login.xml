@@ -55,17 +55,17 @@
     android:layout_width="match_parent"
     android:layout_height="100dp"
     android:gravity="center"
-    android:orientation="horizontal"
+    android:orientation="vertical"
     android:layout_weight="20">
 
     <Button
-        style="?android:attr/buttonBarButtonStyle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="140sp"
+        android:layout_height="60sp"
         android:text="@string/login"
         android:theme="@style/AppTheme"
         android:backgroundTint="@color/main_theme_light"
-        android:textColor="@color/main_theme_light"
+        android:textSize="18sp"
+        android:textColor="@color/white"
         android:id="@+id/button_login" />
 
     <Button

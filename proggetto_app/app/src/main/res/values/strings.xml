@@ -30,7 +30,7 @@
 
     <string name="tab_chat">CHAT</string>
     <string name="tab_view_task">VIEW TASK</string>
-    <string name="tab_score">SCORE</string>
+    <string name="tab_profile">PROFILE</string>
     <string name="copyright">Developed by Paolo Camedda &amp; Klejdi Tahiri</string>
     <string name="titolo">Progetto Caregiver</string>
     <string name="Caregiver">Caregiver</string>

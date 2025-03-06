@@ -3,9 +3,6 @@
         android:id="@+id/menu_home"
         android:title="@string/burger_menu_home" />
     <item
-        android:id="@+id/menu_profile"
-        android:title="@string/burger_menu_profile" />
-    <item
         android:id="@+id/menu_requests"
         android:title="@string/burger_menu_request" />
     <item

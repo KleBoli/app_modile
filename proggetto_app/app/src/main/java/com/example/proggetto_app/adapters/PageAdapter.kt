@@ -32,7 +32,7 @@ class PageAdapter(fm:FragmentManager, val context: Context) : FragmentPagerAdapt
         return when (position) {
             0 -> context.getString(R.string.tab_chat)
             1 -> context.getString(R.string.tab_view_task)
-            2 -> context.getString(R.string.tab_score)
+            2 -> context.getString(R.string.tab_profile)
             else -> null
         }
     }
