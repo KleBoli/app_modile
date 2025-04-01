@@ -13,6 +13,7 @@ import com.example.proggetto_app.models.FriendRequest
 import com.example.proggetto_app.R
 
 import com.example.proggetto_app.activities.MainActivity
+import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.db.SendFriendReq
 import com.example.proggetto_app.utils.FirebaseUtil
 import kotlin.collections.mutableListOf
@@ -67,11 +68,12 @@ class FriendRequestsFragment : Fragment() {
     private fun getList() {
         val fb = FirebaseUtil()
         val fr = SendFriendReq()
-        val email = fb.getMailAfterLogin(requireContext())  // Get the email of the logged-in user
+        val sm = SessionManager(requireContext())
+        val email = sm.getUserEmail()
         Log.w("globalMail", "Mail $email")
 
         // Retrieve the username for the current email
-        fb.findUsernameMittente(email) { username ->
+        fb.findUsernameMittente(email.toString()) { username ->
             fr.friendReqList(username.toString()) { friendRequests ->
                 // Update the list and notify the adapter
                 if (friendRequests.isNotEmpty()) {

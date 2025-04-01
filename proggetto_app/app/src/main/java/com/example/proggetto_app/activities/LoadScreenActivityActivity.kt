@@ -4,25 +4,36 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.login.LoginActivity
 
+class LoadScreenActivity : AppCompatActivity() {
+    private lateinit var sessionManager: SessionManager
 
-class LoadScreenActivityActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.load_screen_activity)
-        // Simulate some loading task and then navigate to MainActivity
+
+        sessionManager = SessionManager(this)
+
         Handler(Looper.getMainLooper()).postDelayed({
-            val intent = Intent(this, LoginActivity::class.java)
-            startActivity(intent)
-            finish()  // Close the current activity to prevent going back to it
-        }, 2000)  // 2 seconds delay
+            checkSessionAndNavigate()
+        }, 2000)
+    }
+
+    private fun checkSessionAndNavigate() {
+        if (sessionManager.isValidSession()) {
+            // Session is valid, go to MainActivity
+            Log.d("LoadScreen", "Valid session found, email: ${sessionManager.getUserEmail()}")
+            startActivity(Intent(this, MainActivity::class.java))
+        } else {
+            // No valid session, go to LoginActivity
+            Log.d("LoadScreen", "No valid session found")
+            startActivity(Intent(this, LoginActivity::class.java))
+        }
+        finish()
     }
 }

@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
+import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.UserModel
 import com.example.proggetto_app.utils.FirebaseUtil
 import com.google.firebase.Timestamp
@@ -25,6 +26,7 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var buttonLogin: Button
 
     private lateinit var auth: FirebaseAuth
+    private lateinit var sessionManager: SessionManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,6 +36,7 @@ class LoginActivity : AppCompatActivity() {
         emailInput = findViewById<EditText>(R.id.login_email)
         passwordInput = findViewById<EditText>(R.id.login_password)
         auth = FirebaseAuth.getInstance()
+        sessionManager = SessionManager(this)
         buttonLogin.setOnClickListener {
             verificaCredenziali()
         }
@@ -77,30 +80,26 @@ class LoginActivity : AppCompatActivity() {
         // Try to sign in using Firebase Authentication
         auth.signInWithEmailAndPassword(email, passwordBox)
             .addOnSuccessListener {
-                val sharedPreferences = getSharedPreferences("UserPrefs", MODE_PRIVATE)
-                val editor = sharedPreferences.edit()
-                editor.putString("userEmail", email) // Save the email
-                editor.apply()
-                Log.d("LoginDebug", "Login successful")
-                Toast.makeText(this, "Login avvenuto con successo", Toast.LENGTH_SHORT).show()
+                // Save all session data
+                sessionManager.setLoggedIn(true)
+                sessionManager.setUserEmail(email)
                 val fb = FirebaseUtil()
                 fb.getTypeUser(email) { tipo ->
-                    // Store user model in SharedPreferences or pass it directly
-                    val userPrefs = getSharedPreferences("UserPrefs", MODE_PRIVATE)
-                    val userEditor = userPrefs.edit()
-                    userEditor.putString("userType", tipo.toString())
-                    userEditor.apply()
+                    sessionManager.setUserType(tipo.toString())
 
-                    // Proceed to MainActivity
-                    val intent = Intent(this, MainActivity::class.java)
-                    startActivity(intent)
-                    finish()
+                    // Also fetch and store the username
+                    fb.findUsernameMittente(email) { username ->
+                        username?.let { sessionManager.setUsername(it) }
+
+                        Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show()
+                        val intent = Intent(this, MainActivity::class.java)
+                        startActivity(intent)
+                        finish()
+                    }
                 }
             }
             .addOnFailureListener { exception ->
-                // Log the error message
-                Log.e("LoginDebug", "Login failed: ${exception.localizedMessage}")
-                Toast.makeText(baseContext, exception.localizedMessage, Toast.LENGTH_SHORT).show()
+                Toast.makeText(baseContext, "Login failed: ${exception.localizedMessage}", Toast.LENGTH_SHORT).show()
             }
     }
 }

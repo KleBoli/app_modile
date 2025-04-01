@@ -44,9 +44,17 @@
         private lateinit var labelUsernameBurger: TextView
         private lateinit var labelEmailBurger: TextView
         private var isBurgerMenuInitialized = false
+        private lateinit var sessionManager: SessionManager
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
+
+            sessionManager = SessionManager(this)
+            if (!sessionManager.isValidSession()) {
+                redirectToLogin()
+                return
+            }
+
             setContentView(R.layout.activity_main)
 
             val viewPager = findViewById<ViewPager>(R.id.viewPager)
@@ -60,6 +68,10 @@
             // Find the DrawerLayout and the ImageButton
             drawerLayout = findViewById(R.id.drawer_layout)
             burgerMenu = findViewById(R.id.burgerMenu)
+
+
+            sessionManager = SessionManager(this)
+
 
             // Set up the burger menu to open the drawer
             burgerMenu.setOnClickListener {
@@ -110,6 +122,10 @@
         fun openBurgerMenu(navigationView: NavigationView) {
             navigationView.setNavigationItemSelectedListener { menuItem ->
                 when (menuItem.itemId) {
+                    R.id.menu_profile -> {
+                        Log.d("MenuDebug", "Profile Clicked")
+                        Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
+                    }
                     R.id.menu_home -> {
                         Log.d("MenuDebug", "Home Clicked")
                         Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
@@ -120,9 +136,7 @@
                     }
                     R.id.menu_logout -> {
                         Toast.makeText(this, "Logout Clicked", Toast.LENGTH_SHORT).show()
-                        val intent = Intent(this, LoginActivity::class.java)
-                        startActivity(intent)
-                        finish()
+                        logout()
                     }
                     R.id.menu_requests -> {
                         Log.d("MenuDebug", "Friend Request Clicked")
@@ -279,5 +293,21 @@
 
             // Show the dialog
             createNewTaskDialog.show()
+        }
+
+        // Handle the logout logic
+        fun logout() {
+            sessionManager.clearSession()
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+            finish()
+        }
+
+        private fun redirectToLogin() {
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+            finish()
         }
     }

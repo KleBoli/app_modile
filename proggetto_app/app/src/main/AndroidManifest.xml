@@ -25,7 +25,7 @@
         android:supportsRtl="true">
 
         <activity
-            android:name=".activities.LoadScreenActivityActivity"
+            android:name=".activities.LoadScreenActivity"
             android:theme="@style/AppTheme"
             android:exported="true">
             <intent-filter>
