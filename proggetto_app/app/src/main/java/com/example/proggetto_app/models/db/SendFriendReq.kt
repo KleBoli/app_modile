@@ -1,13 +1,17 @@
 package com.example.proggetto_app.models.db
 
+import NotificationHelper
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.util.Log
 import android.widget.EditText
 import android.widget.Toast
+import com.example.proggetto_app.activities.MainActivity
+import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.FriendRequest
 
 import com.example.proggetto_app.utils.FirebaseUtil
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -212,6 +216,57 @@ class SendFriendReq  {
             }
     }
 
+    fun sendNotification(sender : String, receiver : String){
+        val db = FirebaseFirestore.getInstance()
+        val friendRequest = hashMapOf(
+            "senderId" to sender,  // current user's ID
+            "receiverId" to receiver,  // the person who will receive the friend request
+            "message" to "$sender wants to be your friend",
+            "timestamp" to FieldValue.serverTimestamp()  // Add a timestamp to track when the request was made
+        )
 
+        db.collection("notification")
+            .add(friendRequest)
+            .addOnSuccessListener { documentReference ->
+                Log.d("FriendRequest", "Friend request sent: ${documentReference.id}")
+            }
+            .addOnFailureListener { e ->
+                Log.w("FriendRequest", "Error sending friend request", e)
+            }
+
+    }
+
+    fun recieveNotification(receiverId : String, context: Context) {
+        val db = FirebaseFirestore.getInstance()
+        //val receiverId = "user_id_2"  // The receiver's ID
+
+        // Listen for new notifications in the 'notification' collection
+        db.collection("notification")
+            .whereEqualTo("receiverId", receiverId)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.w("Firestore", "Listen failed.", error)
+                    return@addSnapshotListener
+                }
+
+                if (snapshot != null && !snapshot.isEmpty) {
+                    // Handle new notification
+                    for (document in snapshot.documents) {
+                        val senderId = document.getString("senderId") ?: "Unknown"
+                        val message = document.getString("message") ?: "No message"
+
+                        // Trigger a notification on the receiver's device
+                        // You should call the NotificationHelper from the current context (not by creating a new MainActivity)
+                        showNotification(context ,senderId, message)
+                    }
+                }
+            }
+    }
+
+    fun showNotification(context: Context, senderName: String, message: String) {
+        val notificationHelper = NotificationHelper(context)
+        notificationHelper.showFriendRequestNotification(senderName, message)
+    }
 
 }
+

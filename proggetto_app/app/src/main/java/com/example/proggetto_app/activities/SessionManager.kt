@@ -12,6 +12,7 @@ class SessionManager(context: Context) {
         private const val KEY_USER_EMAIL = "userEmail"
         private const val KEY_USER_TYPE = "userType"
         private const val KEY_USERNAME = "username"
+        private const val KEY_USERNAME_RECEIVER = "usernameReceiver"
     }
 
     // Set login status
@@ -49,6 +50,10 @@ class SessionManager(context: Context) {
         sharedPreferences.edit().putString(KEY_USERNAME, username).apply()
     }
 
+    fun setUsernameReceiver(username: String) {
+        sharedPreferences.edit().putString(KEY_USERNAME_RECEIVER, username).apply()
+    }
+
     // Get username
     fun getUsername(): String? {
         return sharedPreferences.getString(KEY_USERNAME, null)
@@ -62,5 +67,9 @@ class SessionManager(context: Context) {
     // Check if we have a valid session
     fun isValidSession(): Boolean {
         return isLoggedIn() && getUserEmail() != null && getUserType() != null
+    }
+
+    fun getUserNameReceiver(): String?{
+        return sharedPreferences.getString(KEY_USERNAME_RECEIVER, null)
     }
 }

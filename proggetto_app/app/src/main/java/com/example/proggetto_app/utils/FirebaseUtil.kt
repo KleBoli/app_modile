@@ -13,6 +13,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 
 class FirebaseUtil {
+    var db = FirebaseFirestore.getInstance()
 
     // Get current user ID
     fun currentUserId(): String? {
@@ -136,4 +137,29 @@ class FirebaseUtil {
             }
     }
 
+
+    // In your FirebaseUtil class
+    fun updateFriendRequestNotification(receiverId: String, senderName: String) {
+        // Get the receiver's FCM token
+        db.collection("users").document(receiverId)
+            .get()
+            .addOnSuccessListener { document ->
+                val token = document.getString("fcmToken")
+                token?.let { sendPushNotification(it, senderName) }
+            }
+    }
+
+    private fun sendPushNotification(token: String, senderName: String) {
+        val message = mapOf(
+            "to" to token,
+            "data" to mapOf(
+                "type" to "friend_request",
+                "senderName" to senderName,
+                "click_action" to "OPEN_FRIEND_REQUESTS"
+            )
+        )
+
+        // You'll need to implement this part to send via your server
+        // or use Firebase Cloud Functions
+    }
 }

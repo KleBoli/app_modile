@@ -20,11 +20,9 @@ import com.google.firebase.auth.FirebaseAuth
 
 
 class LoginActivity : AppCompatActivity() {
-
     private lateinit var emailInput: EditText
     private lateinit var passwordInput: EditText
     private lateinit var buttonLogin: Button
-
     private lateinit var auth: FirebaseAuth
     private lateinit var sessionManager: SessionManager
 

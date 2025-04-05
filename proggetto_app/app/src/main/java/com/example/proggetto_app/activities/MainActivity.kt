@@ -1,6 +1,7 @@
     package com.example.proggetto_app.activities
 
     import FriendRequestsFragment
+    import NotificationHelper
     import PageAdapter
     import android.app.Dialog
     import android.content.Context
@@ -36,6 +37,7 @@
     import com.google.android.material.floatingactionbutton.FloatingActionButton
     import com.google.android.material.navigation.NavigationView
     import com.google.android.material.tabs.TabLayout
+    import com.google.firebase.messaging.FirebaseMessaging
 
 
     class MainActivity : AppCompatActivity() {
@@ -45,11 +47,13 @@
         private lateinit var labelEmailBurger: TextView
         private var isBurgerMenuInitialized = false
         private lateinit var sessionManager: SessionManager
+        private lateinit var notification: SendFriendReq
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
-
             sessionManager = SessionManager(this)
+            notification = SendFriendReq()
+            notification.recieveNotification(sessionManager.getUsername().toString(), this)
             if (!sessionManager.isValidSession()) {
                 redirectToLogin()
                 return
@@ -153,19 +157,10 @@
         fun setEmailUsernameBurgerMenu(context : Context){
             labelUsernameBurger = findViewById<TextView>(R.id.usernameBurgerMenu)
             labelEmailBurger = findViewById<TextView>(R.id.emailBurgerMenu)
-
-            val sharedPreferences = context.getSharedPreferences("UserPrefs", MODE_PRIVATE)
-            val email = sharedPreferences.getString("userEmail", null)
-
-            if (email != null) {
+            if (true) {
                 // Update the email TextView
-                labelEmailBurger.text = email
-
-                // Fetch the username from Firebase
-                val fb = FirebaseUtil()
-                fb.findUsernameMittente(email) { username ->
-                    labelUsernameBurger.text = username
-                }
+                labelEmailBurger.text = sessionManager.getUserEmail()
+                labelUsernameBurger.text = sessionManager.getUsername()
             } else {
                 labelEmailBurger.text = "No email found"
                 labelUsernameBurger.text = "Guest"
@@ -242,12 +237,14 @@
             // Apply the custom animation to the dialog
             addUserDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
 
-
             val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
             addUserButton.setOnClickListener{
                 val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
                 var istanza : SendFriendReq = SendFriendReq()
                 istanza.addUser(this, usernameFieldAdd)
+                sessionManager.setUsernameReceiver(usernameFieldAdd.text.toString())
+                istanza.sendNotification(sessionManager.getUsername().toString(), sessionManager.getUserNameReceiver().toString())
+
             }
             // Handle any actions or buttons in the addNewUserView
             /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
@@ -310,4 +307,6 @@
             startActivity(intent)
             finish()
         }
+
+
     }
