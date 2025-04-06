@@ -1,8 +1,8 @@
     package com.example.proggetto_app.activities
 
     import FriendRequestsFragment
-    import NotificationHelper
     import PageAdapter
+    import android.animation.LayoutTransition
     import android.app.Dialog
     import android.content.Context
     import android.content.Intent
@@ -11,7 +11,6 @@
 
     import android.view.Gravity
     import android.view.LayoutInflater
-    import android.view.MenuItem
     import android.view.View
     import android.view.WindowManager
     import android.widget.Button
@@ -30,14 +29,15 @@
     import androidx.viewpager.widget.ViewPager
     import com.example.proggetto_app.R
     import com.example.proggetto_app.activities.login.LoginActivity
-    import com.example.proggetto_app.models.UserModel
+    import com.example.proggetto_app.fragments.MessageListFragment
     import com.example.proggetto_app.models.db.SendFriendReq
-    import com.example.proggetto_app.utils.FirebaseUtil
     import com.google.android.material.bottomsheet.BottomSheetDialog
     import com.google.android.material.floatingactionbutton.FloatingActionButton
     import com.google.android.material.navigation.NavigationView
     import com.google.android.material.tabs.TabLayout
-    import com.google.firebase.messaging.FirebaseMessaging
+    import com.google.firebase.Timestamp
+    import java.time.Instant
+    import java.util.Date
 
 
     class MainActivity : AppCompatActivity() {
@@ -53,12 +53,12 @@
             super.onCreate(savedInstanceState)
             sessionManager = SessionManager(this)
             notification = SendFriendReq()
-            notification.recieveNotification(sessionManager.getUsername().toString(), this)
+
             if (!sessionManager.isValidSession()) {
                 redirectToLogin()
                 return
             }
-
+            notification.recieveNotification(sessionManager.getUsername().toString(), this)
             setContentView(R.layout.activity_main)
 
             val viewPager = findViewById<ViewPager>(R.id.viewPager)
@@ -89,6 +89,8 @@
                 }
                 openBurgerMenu(navigationView)
             }
+
+
             fabButton.setOnClickListener {
                 val bottomSheetView = LayoutInflater.from(this).inflate(R.layout.bottomsheetlayout, null)
                 val bottomSheetDialog = BottomSheetDialog(this)
@@ -112,6 +114,12 @@
                 val addUser: TextView = bottomSheetView.findViewById<TextView>(R.id.addUser)
                 addUser.setOnClickListener {
                     searchFriendtoAdd()
+                }
+
+                val messageUser : TextView = bottomSheetView.findViewById<TextView>(R.id.messaggia)
+                messageUser.setOnClickListener{
+                    bottomSheetDialog.dismiss()
+                    selectUserToMsg()
                 }
 
                 val createTask: TextView = bottomSheetView.findViewById<TextView>(R.id.creaTask)
@@ -218,6 +226,11 @@
             }
         }
 
+        fun selectUserToMsg(){
+            val messageListFragment = MessageListFragment()
+            openFragment(messageListFragment, hideActivityLayout = true)
+        }
+
 
         fun searchFriendtoAdd(){
             // Inflate the new user view
@@ -246,12 +259,6 @@
                 istanza.sendNotification(sessionManager.getUsername().toString(), sessionManager.getUserNameReceiver().toString())
 
             }
-            // Handle any actions or buttons in the addNewUserView
-            /*val closeButton = addNewUserView.findViewById<ImageView>(R.id.closeButton)
-            closeButton.setOnClickListener {
-                addUserDialog.dismiss() // Close the dialog
-            }*/
-
             // Show the dialog
             addUserDialog.show()
         }

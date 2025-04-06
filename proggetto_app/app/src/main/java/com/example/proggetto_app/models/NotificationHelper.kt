@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.ResultActivity
@@ -61,6 +62,7 @@ class NotificationHelper(private val context: Context) {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.add_user)
+            .setColor(ContextCompat.getColor(context, R.color.main_theme_light))
             .setContentTitle("New Friend Request")
             .setContentText("$senderName: $message")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

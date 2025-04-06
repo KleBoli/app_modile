@@ -2,6 +2,10 @@ package com.example.proggetto_app.activities
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.google.firebase.Timestamp
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 class SessionManager(context: Context) {
     private val sharedPreferences: SharedPreferences =
@@ -13,8 +17,27 @@ class SessionManager(context: Context) {
         private const val KEY_USER_TYPE = "userType"
         private const val KEY_USERNAME = "username"
         private const val KEY_USERNAME_RECEIVER = "usernameReceiver"
+        private const val KEY_LAST_CHECKED_TIME = "lastCheckedTime"
     }
 
+    // Simplified version (drops nanoseconds)
+    fun setLastCheckedTime(time: LocalDateTime) {
+        val seconds = time.atZone(ZoneId.systemDefault()).toEpochSecond()
+        sharedPreferences.edit()
+            .putLong(KEY_LAST_CHECKED_TIME, seconds)
+            .apply()
+    }
+
+    fun getLastCheckedTime(): LocalDateTime {
+        val seconds = sharedPreferences.getLong(KEY_LAST_CHECKED_TIME, 0L)
+        return if (seconds > 0) {
+            Instant.ofEpochSecond(seconds)
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime()
+        } else {
+            LocalDateTime.now()
+        }
+    }
     // Set login status
     fun setLoggedIn(isLoggedIn: Boolean) {
         sharedPreferences.edit().putBoolean(KEY_IS_LOGGED_IN, isLoggedIn).apply()

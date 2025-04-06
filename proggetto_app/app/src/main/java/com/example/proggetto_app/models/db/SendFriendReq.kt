@@ -6,14 +6,17 @@ import android.content.Context.MODE_PRIVATE
 import android.util.Log
 import android.widget.EditText
 import android.widget.Toast
-import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.FriendRequest
+import com.example.proggetto_app.models.MessageContact
 
 import com.example.proggetto_app.utils.FirebaseUtil
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
+import java.time.LocalDateTime
+import java.time.ZoneId
 import java.util.Date
 import java.util.UUID
 import kotlin.collections.List
@@ -64,20 +67,48 @@ class SendFriendReq  {
         }
     }
 
-    fun writeFriendReqOnDB(entry: HashMap<String, String>, context: Context){
+    fun writeFriendReqOnDB(entry: HashMap<String, String>, context: Context) {
+        val senderId = entry["mittente"]
+        val recipientId = entry["destinatario"]
+
+        // Ensure that the senderId and recipientId are not null or empty
+        if (senderId.isNullOrEmpty() || recipientId.isNullOrEmpty()) {
+            Toast.makeText(context, "Invalid sender or recipient", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         db = FirebaseFirestore.getInstance()
+
+        // Check if there is an existing friend request
         db.collection("richiesteAmicizia")
-            .document(entry["ID"].toString())
-            .set(entry)
-            .addOnSuccessListener { documentReference ->
-                Log.d("TAG", "DocumentSnapshot added with custom ID: ${entry["ID"]}")
-                Toast.makeText(context, "Friend request sent successfully", Toast.LENGTH_SHORT).show()
+            .whereEqualTo("mittente", senderId)
+            .whereEqualTo("destinatario", recipientId)
+            .get()
+            .addOnSuccessListener { documents ->
+                if (documents.isEmpty) {
+                    // No existing request, so we can create a new one
+                    db.collection("richiesteAmicizia")
+                        .document(entry["ID"].toString())
+                        .set(entry)
+                        .addOnSuccessListener {
+                            Log.d("TAG", "DocumentSnapshot added with custom ID: ${entry["ID"]}")
+                            Toast.makeText(context, "Friend request sent successfully", Toast.LENGTH_SHORT).show()
+                        }
+                        .addOnFailureListener { e ->
+                            Log.w("TAG", "Error adding document", e)
+                            Toast.makeText(context, "Failed to send friend request. Please try again.", Toast.LENGTH_SHORT).show()
+                        }
+                } else {
+                    // There is already an existing request between the sender and recipient
+                    Toast.makeText(context, "You have already sent a friend request to this user", Toast.LENGTH_SHORT).show()
+                }
             }
             .addOnFailureListener { e ->
-                Log.w("TAG", "Error adding document", e)
-                Toast.makeText(context, "Failed to send friend request. Please try again.", Toast.LENGTH_SHORT).show()
+                Log.w("TAG", "Error checking existing requests", e)
+                Toast.makeText(context, "Error checking existing requests. Please try again.", Toast.LENGTH_SHORT).show()
             }
     }
+
 
 
     fun friendReqList(username: String, callback: (List<FriendRequest>) -> Unit) {
@@ -236,31 +267,36 @@ class SendFriendReq  {
 
     }
 
-    fun recieveNotification(receiverId : String, context: Context) {
+    fun recieveNotification(receiverId: String, context: Context) {
         val db = FirebaseFirestore.getInstance()
-        //val receiverId = "user_id_2"  // The receiver's ID
+        val sessionManager = SessionManager(context)
+        val localDateTime = sessionManager.getLastCheckedTime()
+        val zonedDateTime = localDateTime.atZone(ZoneId.systemDefault())
+       // val timestamp = Timestamp(zonedDateTime.toEpochSecond(), zonedDateTime.nano)
 
-        // Listen for new notifications in the 'notification' collection
+        // Listen for new notifications in the 'notification' collection, based on timestamp
         db.collection("notification")
             .whereEqualTo("receiverId", receiverId)
+            //.whereGreaterThan("timestamp", timestamp)  // Filter based on the last checked time
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     Log.w("Firestore", "Listen failed.", error)
                     return@addSnapshotListener
                 }
-
                 if (snapshot != null && !snapshot.isEmpty) {
-                    // Handle new notification
+                    // Handle new notifications
                     for (document in snapshot.documents) {
                         val senderId = document.getString("senderId") ?: "Unknown"
                         val message = document.getString("message") ?: "No message"
 
                         // Trigger a notification on the receiver's device
-                        // You should call the NotificationHelper from the current context (not by creating a new MainActivity)
-                        showNotification(context ,senderId, message)
+                        showNotification(context, senderId, message)
                     }
                 }
             }
+
+        /*val current = LocalDateTime.now()
+        sessionManager.setLastCheckedTime(current)*/
     }
 
     fun showNotification(context: Context, senderName: String, message: String) {
