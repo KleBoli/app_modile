@@ -1,5 +1,6 @@
 package com.example.proggetto_app.adapters
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -8,15 +9,17 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.R
+import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.MessageContact
 import com.google.api.Distribution
 
 class MessageListAdapter (private val messagelist: MutableList<MessageContact>,
-                          private val onMessageClickListener: OnMessageClickListener
+                          private val onMessageClickListener: OnMessageClickListener,
+                          private val context: Context
 ) : RecyclerView.Adapter<MessageListAdapter.MessageListViewHolder>() {
 
     interface OnMessageClickListener {
-        fun onMessageClick()
+        fun onMessageUserClick()
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MessageListViewHolder {
@@ -47,19 +50,18 @@ class MessageListAdapter (private val messagelist: MutableList<MessageContact>,
         private val userChoosen = itemView.findViewById<LinearLayout>(R.id.userToWrite)
 
         fun bind(request: MessageContact) {
+            var sessionManager: SessionManager
             friendNameTextView.text = request.userToMessage
             tipo.text = request.userType
-
             userChoosen.setOnClickListener {
                 val position = adapterPosition
                 if (position != RecyclerView.NO_POSITION) {
-                    removeItem(position)
-                    onMessageClickListener.onMessageClick()
+                    sessionManager = SessionManager(context)
+                    sessionManager.setNameUsrToMessage(friendNameTextView.text.toString())
+                    onMessageClickListener.onMessageUserClick()
                 }
             }
-
         }
     }
-
 
 }

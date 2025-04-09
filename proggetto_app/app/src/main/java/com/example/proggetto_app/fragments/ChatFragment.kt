@@ -11,7 +11,7 @@ import com.example.proggetto_app.databinding.ChatFragmentBinding
 class ChatFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView
-    private lateinit var messageAdapter: MessageAdapter
+    private lateinit var messageAdapter: ChatAdapter
     private val messages: MutableList<String> = mutableListOf()
 
     override fun onCreateView(
@@ -27,7 +27,7 @@ class ChatFragment : Fragment() {
         recyclerView.layoutManager = LinearLayoutManager(context)
 
         // Imposta l'adapter per il RecyclerView
-        messageAdapter = MessageAdapter(messages)
+        messageAdapter = ChatAdapter(messages)
         recyclerView.adapter = messageAdapter
 
         return binding.root

@@ -1,6 +1,63 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content"
+    android:padding="8dp">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/edit_text_rounded_corner"
+        android:backgroundTint="@color/main_theme_rose"
+        android:padding="8dp"
+        android:layout_alignParentStart="true"
+        android:layout_marginEnd="80dp"
+        android:id="@+id/left_chat_layout"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/white"
+            android:textSize="18sp"
+            android:text="Hello"
+            android:id="@+id/left_chat_textview"/>
+
+        <!-- Timestamp for left chat -->
+        <TextView
+            android:id="@+id/message_timestamp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="10sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/edit_text_rounded_corner"
+        android:backgroundTint="@color/main_theme_light_background"
+        android:padding="8dp"
+        android:layout_alignParentEnd="true"
+        android:layout_marginStart="80dp"
+        android:id="@+id/right_chat_layout"
+        android:orientation="vertical">
+
+        <!-- Message text for the current user -->
+        <TextView
+            android:id="@+id/right_chat_textview"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/consiglio_messaggio"
+            android:textColor="@color/white"
+            android:textSize="18sp" />
+
+        <!-- Timestamp for right chat -->
+        <TextView
+            android:id="@+id/message_timestamp_currentUsr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="10sp"
+            android:textColor="@color/main_theme_dark"
+            android:visibility="gone" />
+    </LinearLayout>
+</RelativeLayout>

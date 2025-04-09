@@ -66,4 +66,6 @@
     <string name="aggingi_utente">Aggiungi</string>
     <string name="messaggia">Messaggia</string>
     <string name="ChiudiMessageListButton">Chiudi</string>
+    
+    <string name="consiglio_messaggio">Scrivi un messaggio</string>
 </resources>

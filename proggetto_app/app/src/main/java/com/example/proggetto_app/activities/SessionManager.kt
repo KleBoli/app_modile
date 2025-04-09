@@ -18,6 +18,9 @@ class SessionManager(context: Context) {
         private const val KEY_USERNAME = "username"
         private const val KEY_USERNAME_RECEIVER = "usernameReceiver"
         private const val KEY_LAST_CHECKED_TIME = "lastCheckedTime"
+        private const val KEY_USERNAME_USER_TO_MESSAGE = "messageUser"
+        private const val KEY_CHATROOM_ID = "chatRoomId"
+        private const val KEY_LOAD_CHAT = "loadChat"
     }
 
     // Simplified version (drops nanoseconds)
@@ -95,4 +98,41 @@ class SessionManager(context: Context) {
     fun getUserNameReceiver(): String?{
         return sharedPreferences.getString(KEY_USERNAME_RECEIVER, null)
     }
+
+    fun getNameUsrToMessage(): String?{
+        return sharedPreferences.getString(KEY_USERNAME_USER_TO_MESSAGE, null)
+    }
+
+    fun setNameUsrToMessage(username: String) {
+        sharedPreferences.edit().putString(KEY_USERNAME_USER_TO_MESSAGE, username).apply()
+    }
+
+    fun clearChatUsername(){
+        sharedPreferences.edit().remove(KEY_USERNAME_USER_TO_MESSAGE).apply()
+    }
+
+    fun setChatRoomId(id : String){
+        sharedPreferences.edit().putString(KEY_CHATROOM_ID, id).apply()
+    }
+
+    fun getChatRoomId(): String?{
+        return sharedPreferences.getString(KEY_CHATROOM_ID, null)
+    }
+
+    fun clearChatRoomId(){
+        sharedPreferences.edit().remove(KEY_CHATROOM_ID).apply()
+    }
+
+    fun setloadChat(flag : Boolean){
+        sharedPreferences.edit().putBoolean(KEY_LOAD_CHAT, flag).apply()
+    }
+
+    fun getloadChat(): Boolean? {
+        return sharedPreferences.getBoolean(KEY_LOAD_CHAT, false)
+    }
+
+    fun clearloadChat(){
+        sharedPreferences.edit().remove(KEY_LOAD_CHAT).apply()
+    }
+
 }

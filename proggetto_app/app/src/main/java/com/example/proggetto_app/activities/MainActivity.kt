@@ -228,6 +228,7 @@
 
         fun selectUserToMsg(){
             val messageListFragment = MessageListFragment()
+            sessionManager.setloadChat(false)
             openFragment(messageListFragment, hideActivityLayout = true)
         }
 

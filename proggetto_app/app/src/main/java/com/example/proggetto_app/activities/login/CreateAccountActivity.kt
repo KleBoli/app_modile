@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
+import com.example.proggetto_app.activities.SessionManager
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.hbb20.CountryCodePicker
@@ -32,6 +33,7 @@ class CreateAccountActivity : AppCompatActivity() {
     private lateinit var radioCaregiver: RadioButton
     private lateinit var radioUtente: RadioButton
     private lateinit var auth: FirebaseAuth
+    private lateinit var sessionManager: SessionManager
 
     private var tipo: String? = null
     private val TAG = "CreateAccountActivity"
@@ -181,7 +183,9 @@ class CreateAccountActivity : AppCompatActivity() {
                     .addOnSuccessListener { documentReference ->
                         Log.d(TAG, "DocumentSnapshot added with custom ID: ${entry["username"]}")
                         Toast.makeText(this, "Account created successfully", Toast.LENGTH_SHORT).show()
-                        loginAfterCreateAccount(entry["email"].toString())
+                        loginAfterCreateAccount(entry["email"].toString(),
+                                                        entry["username"].toString(),
+                                                        entry["tipo"].toString())
                     }
                     .addOnFailureListener { e ->
                         Log.w(TAG, "Error adding document", e)
@@ -193,11 +197,14 @@ class CreateAccountActivity : AppCompatActivity() {
             }
     }
 
-    private fun loginAfterCreateAccount(email: String){
-        val sharedPreferences = getSharedPreferences("UserPrefs", MODE_PRIVATE)
-        val editor = sharedPreferences.edit()
-        editor.putString("userEmail", email)
-        editor.apply()
+    private fun loginAfterCreateAccount(email: String, username : String, tipo : String){
+        sessionManager = SessionManager(this)
+
+        sessionManager.setUserEmail(email)
+        sessionManager.setUsername(username)
+        sessionManager.setLoggedIn(true)
+        sessionManager.setUserType(tipo)
+
         Log.d("LoginDebug", "Login successful")
         Toast.makeText(this, "Login avvenuto con successo", Toast.LENGTH_SHORT).show()
         val intent = Intent(this, MainActivity::class.java)
