@@ -3,14 +3,13 @@ package com.example.proggetto_app.models.db
 import android.content.Context
 import android.util.Log
 import android.widget.Toast
-import androidx.core.util.Consumer
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.MessageSent
+import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
-import com.google.firebase.ktx.Firebase
-import java.util.Date
 import java.util.UUID
 
 class Chat {
@@ -114,6 +113,30 @@ class Chat {
             }
     }
 
+    fun loadOldMessages(chatRoomId: String, callback: (List<MessageSent>) -> Unit) {
+        db = FirebaseFirestore.getInstance()
+        // Esegui una query per ottenere i messaggi più vecchi (ordina per timestamp crescente o decrescente)
+        db.collection("chatrooms")
+            .document(chatRoomId)
+            .collection("messages")
+            .orderBy("timeStamp", Query.Direction.ASCENDING)  // ordina i messaggi per timestamp
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                val messages = mutableListOf<MessageSent>()
+                for (document in querySnapshot.documents) {
+                    val message = document.toObject(MessageSent::class.java)
+                    if (message != null) {
+                        messages.add(message)
+                    }
+                }
+                callback(messages)  // Ritorna i messaggi storici caricati
+            }
+            .addOnFailureListener { e ->
+                Log.e("loadOldMessages", "Errore nel caricare i messaggi", e)
+                callback(emptyList())  // Gestisci l'errore, ritornando una lista vuota
+            }
+    }
+
 
     fun listenForMessages(context: Context, chatRoomId: String, callback: (MessageSent) -> Unit) {
         db = FirebaseFirestore.getInstance()
@@ -151,6 +174,8 @@ class Chat {
                 }
             }
     }
+
+
 
 
     fun listenForLastMessages(chatRoomId: String, callback: (MessageSent) -> Unit) {
@@ -192,4 +217,89 @@ class Chat {
             }
     }
 
+    fun loadInitialMessages(context: Context, chatRoomId: String, callback: (MessageSent) -> Unit) {
+        sessionManager = SessionManager(context)
+        db = FirebaseFirestore.getInstance()
+        val currentUsername = sessionManager.getUsername().toString()
+
+        // Debug: Log per vedere che la funzione è stata chiamata
+        Log.d("loadInitialMessages", "Caricamento dei messaggi per la chat: $chatRoomId, Utente attuale: $currentUsername")
+
+        db.collection("chatrooms")
+            .document(chatRoomId)
+            .collection("messages")
+            .orderBy("timeStamp", Query.Direction.ASCENDING)
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                // Debug: Log per vedere quante risposte sono state trovate
+                Log.d("loadInitialMessages", "Messaggi caricati: ${querySnapshot.size()}")
+
+                querySnapshot.documents.forEach { doc ->
+                    // Otteniamo il campo timeStamp come Timestamp di Firestore
+                    val timestamp = doc.getTimestamp("timeStamp")?.toDate()?.time ?: 0L
+
+                    val message = MessageSent(
+                        text = doc.getString("message") ?: "",
+                        whichUser = doc.getString("sender") == currentUsername,
+                        timestamp = timestamp // Utilizziamo il timestamp come Long
+                    )
+
+                    // Debug: Log per ogni messaggio processato
+                    Log.d("loadInitialMessages", "Messaggio ricevuto: ${message.text}, Inviato da: ${message.whichUser}, Timestamp: ${message.timestamp}")
+
+                    // Passiamo ogni singolo messaggio tramite il callback
+                    callback(message)
+                }
+            }
+            .addOnFailureListener { e ->
+                // Debug: Log per vedere l'errore
+                Log.e("loadInitialMessages", "Errore nel caricamento dei messaggi", e)
+
+                // In caso di errore, inviamo un oggetto MessageSent vuoto
+                callback(MessageSent(
+                    text = "",
+                    whichUser = false,
+                    timestamp = 0
+                ))
+            }
+    }
+
+
+
+    private var messagesListener: ListenerRegistration? = null
+
+    fun setupRealtimeMessagesListener(chatRoomId: String, onNewMessage: (MessageSent) -> Unit) {
+        db = FirebaseFirestore.getInstance()
+        // Rimuovi listener precedente se esiste
+        messagesListener?.remove()
+
+        messagesListener = db.collection("chatrooms")
+            .document(chatRoomId)
+            .collection("messages")
+            .orderBy("timestamp", Query.Direction.ASCENDING)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.w("Firestore", "Listen failed.", error)
+                    return@addSnapshotListener
+                }
+
+                snapshot?.documentChanges?.forEach { change ->
+                    if (change.type == DocumentChange.Type.ADDED) {
+                        val doc = change.document
+                        onNewMessage(
+                            MessageSent(
+                                text = doc.getString("message") ?: "",
+                                whichUser = doc.getString("senderId") == sessionManager.getUsername(),
+                                timestamp = doc.getLong("timestamp") ?: 0
+                            )
+                        )
+                    }
+                }
+            }
+    }
+
+    // Ricordati di chiamare questa funzione quando esci dalla chat
+    fun cleanup() {
+        messagesListener?.remove()
+    }
 }

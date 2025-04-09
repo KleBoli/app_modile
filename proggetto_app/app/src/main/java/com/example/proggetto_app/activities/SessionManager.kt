@@ -123,16 +123,24 @@ class SessionManager(context: Context) {
         sharedPreferences.edit().remove(KEY_CHATROOM_ID).apply()
     }
 
-    fun setloadChat(flag : Boolean){
+    fun setloadChat(flag: Boolean) {
         sharedPreferences.edit().putBoolean(KEY_LOAD_CHAT, flag).apply()
     }
 
-    fun getloadChat(): Boolean? {
+    fun getloadChat(): Boolean {
         return sharedPreferences.getBoolean(KEY_LOAD_CHAT, false)
     }
 
     fun clearloadChat(){
         sharedPreferences.edit().remove(KEY_LOAD_CHAT).apply()
+    }
+
+    fun setShouldLoadChat(shouldLoad: Boolean) {
+        sharedPreferences.edit().putBoolean("SHOULD_LOAD_CHAT", shouldLoad).apply()
+    }
+
+    fun shouldLoadChat(): Boolean {
+        return sharedPreferences.getBoolean("SHOULD_LOAD_CHAT", false)
     }
 
 }

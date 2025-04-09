@@ -23,6 +23,7 @@ class ChatRoomActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_chat_room)
         sessionManager = SessionManager(this)
+        chatFragment = ChatRoomFragment()
         ch = Chat()
         val msgInput: EditText = findViewById(R.id.chat_message_input)
         val sendBtn: ImageButton = findViewById(R.id.message_send_btn)
@@ -40,23 +41,19 @@ class ChatRoomActivity : AppCompatActivity() {
 
         //quando apre la schermata carico tutti i messaggio della chat
 
-        if (sessionManager.getloadChat() == false){
-            ch.listenForMessages(this, sessionManager.getChatRoomId().toString()) { result ->
-                // Handle the result (the received message(s))
-                if (true) {
-                    // Handle error case
-                    chatFragment.onNewMessage(result.text, result.whichUser, result.timestamp)
-                    Log.d("listenMsg", "New messages: ${result.text}")
-                } else {
-                    // Handle the new messages
-
-                    Log.e("listenMsg", "errore")
-                    // For example, update the chat fragment
-
-                }
+        // Modifica nella logica di caricamento
+        if (!sessionManager.getloadChat()) {
+            // Carica i messaggi esistenti solo una volta
+            ch.loadInitialMessages(this, sessionManager.getChatRoomId().toString()) { message ->
+                    chatFragment.onNewMessage(message.text, message.whichUser, message.timestamp)
             }
             sessionManager.setloadChat(true)
+            // Poi attiva il listener per i nuovi messaggi in tempo reale
+            ch.setupRealtimeMessagesListener(sessionManager.getChatRoomId().toString()) { newMessage ->
+                chatFragment.onNewMessage(newMessage.text, newMessage.whichUser, newMessage.timestamp)
+            }
         }
+
 
 
 
@@ -92,10 +89,14 @@ class ChatRoomActivity : AppCompatActivity() {
             }
         }
 
+
         backbtn.setOnClickListener {
             sessionManager.clearChatUsername()
             sessionManager.clearChatRoomId()
             sessionManager.clearloadChat()
+            sessionManager.setShouldLoadChat(true)
+            chatFragment.clearMessageslist()
+            ch.cleanup()
             startActivity(Intent(this, MainActivity::class.java))
             finish()
         }

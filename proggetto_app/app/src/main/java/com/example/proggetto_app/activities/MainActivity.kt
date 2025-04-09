@@ -232,6 +232,14 @@
             openFragment(messageListFragment, hideActivityLayout = true)
         }
 
+        override fun onResume() {
+            super.onResume()
+            if (sessionManager.shouldLoadChat()) {
+                selectUserToMsg()
+                sessionManager.setShouldLoadChat(false)  // Resetta il flag
+            }
+        }
+
 
         fun searchFriendtoAdd(){
             // Inflate the new user view

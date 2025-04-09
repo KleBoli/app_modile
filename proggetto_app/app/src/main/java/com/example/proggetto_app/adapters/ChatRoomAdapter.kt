@@ -1,5 +1,6 @@
 package com.example.proggetto_app.adapters
 import android.annotation.SuppressLint
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -21,6 +22,7 @@ class ChatRoomAdapter(private val messages: MutableList<MessageSent>) : Recycler
 
     override fun onBindViewHolder(holder: ChatViewHolder, position: Int) {
         val message = messages[position]
+        Log.d("ChatRoomAdapter", "Messaggio in posizione $position: ${message.text}, timestamp: ${message.timestamp}")
         holder.bind(message.text, message.whichUser, message.timestamp)
     }
 
@@ -28,14 +30,30 @@ class ChatRoomAdapter(private val messages: MutableList<MessageSent>) : Recycler
         return messages.size
     }
 
-    // Method to add new message and update the RecyclerView
+    // Metodo che aggiunge un messaggio alla lista
     @SuppressLint("NotifyDataSetChanged")
-    fun addMessage(message: String, isCurrentUser: Boolean, timestamp : Long) {
+    fun addMessage(message: String, isCurrentUser: Boolean, timestamp: Long) {
         val newMessage = MessageSent(message, isCurrentUser, timestamp)
-        messages.add(newMessage)
-        messages.sortBy { it.timestamp } // Sort messages by timestamp
-        notifyDataSetChanged()
+
+        // Debug: Stampa messaggio che sta per essere aggiunto
+        Log.d("ChatRoomAdapter", "Aggiungendo messaggio: $message, timestamp: $timestamp")
+
+        // Verifica che il messaggio non sia già presente nella lista dei messaggi
+        val messageExists = messages.any { it.text == message && it.timestamp == timestamp }
+        if (!messageExists) {
+            messages.add(newMessage)
+            messages.sortBy { it.timestamp } // Ordina i messaggi per timestamp
+
+            // Debug: Stampa la lista aggiornata dei messaggi
+            Log.d("ChatRoomAdapter", "Lista messaggi aggiornata: ${messages.map { it.text }}")
+            notifyDataSetChanged() // Notifica l'adapter per aggiornare la RecyclerView
+        } else {
+            // Messaggio duplicato trovato, non aggiungerlo
+            Log.d("ChatRoomAdapter", "Messaggio duplicato trovato, non aggiunto.")
+        }
     }
+
+
 
     class ChatViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
@@ -90,9 +108,5 @@ class ChatRoomAdapter(private val messages: MutableList<MessageSent>) : Recycler
             // If the message is older than 24 hours, show date (e.g., 2025-04-08)
             return SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date(timestamp))
         }
-
-
-
     }
 }
-

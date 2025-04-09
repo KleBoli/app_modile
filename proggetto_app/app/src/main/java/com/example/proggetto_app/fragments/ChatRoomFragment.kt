@@ -1,6 +1,7 @@
 package com.example.proggetto_app.fragments
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,7 +21,7 @@ class ChatRoomFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var chatAdapter: ChatRoomAdapter
     private lateinit var chatRoomAdapter: ChatRoomAdapter
-    private val messages: MutableList<MessageSent> = mutableListOf()
+    val messages: MutableList<MessageSent> = mutableListOf()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -37,12 +38,22 @@ class ChatRoomFragment : Fragment() {
 
         chatAdapter = ChatRoomAdapter(messages)
         recyclerView.adapter = chatAdapter
-
     }
 
 
-    // Simulate new message arrival
-    fun onNewMessage(message: String, isCurrentUser: Boolean, timeStamp : Long) {
-        chatAdapter.addMessage(message, isCurrentUser, timeStamp)
+    // Funzione che aggiunge un messaggio alla lista
+    fun onNewMessage(message: String, isCurrentUser: Boolean, timestamp: Long) {
+            chatAdapter.addMessage(message, isCurrentUser, timestamp)
+            scrollToBottom()
+    }
+
+    fun scrollToBottom() {
+        if (messages.isNotEmpty()) {
+            recyclerView.smoothScrollToPosition(messages.size - 1)
+        }
+    }
+
+    fun clearMessageslist(){
+        messages.clear()
     }
 }
