@@ -15,9 +15,6 @@ import java.util.UUID
 class Chat {
     private lateinit var db : FirebaseFirestore
     private lateinit var sessionManager: SessionManager
-
-
-
     fun createChatRoomDb(user1: String, user2: String, context: Context, callback: (String?) -> Unit) {
         db = FirebaseFirestore.getInstance()
 
@@ -113,109 +110,6 @@ class Chat {
             }
     }
 
-    fun loadOldMessages(chatRoomId: String, callback: (List<MessageSent>) -> Unit) {
-        db = FirebaseFirestore.getInstance()
-        // Esegui una query per ottenere i messaggi più vecchi (ordina per timestamp crescente o decrescente)
-        db.collection("chatrooms")
-            .document(chatRoomId)
-            .collection("messages")
-            .orderBy("timeStamp", Query.Direction.ASCENDING)  // ordina i messaggi per timestamp
-            .get()
-            .addOnSuccessListener { querySnapshot ->
-                val messages = mutableListOf<MessageSent>()
-                for (document in querySnapshot.documents) {
-                    val message = document.toObject(MessageSent::class.java)
-                    if (message != null) {
-                        messages.add(message)
-                    }
-                }
-                callback(messages)  // Ritorna i messaggi storici caricati
-            }
-            .addOnFailureListener { e ->
-                Log.e("loadOldMessages", "Errore nel caricare i messaggi", e)
-                callback(emptyList())  // Gestisci l'errore, ritornando una lista vuota
-            }
-    }
-
-
-    fun listenForMessages(context: Context, chatRoomId: String, callback: (MessageSent) -> Unit) {
-        db = FirebaseFirestore.getInstance()
-        sessionManager = SessionManager(context)
-
-        // Reference to the "messages" collection for a specific chatroom
-        val messagesRef = db.collection("chatrooms")
-            .document(chatRoomId) // ID of the chatroom
-            .collection("messages")
-
-        // Add a listener to listen for real-time changes and order by timestamp
-        messagesRef.orderBy("timeStamp", Query.Direction.ASCENDING) // Order messages by timestamp (oldest to newest)
-            .addSnapshotListener { snapshot, e ->
-                if (e != null) {
-                    Log.w("listenMsg", "Listen failed.", e)
-                    // Send error to callback
-                    return@addSnapshotListener
-                }
-
-                // Check if there are new messages (snapshot contains the messages)
-                snapshot?.forEach { document ->
-                    val sender = document.getString("sender")
-                    val message = document.getString("message")
-                    val timestamp = document.getTimestamp("timeStamp")?.toDate()?.time ?: 0L
-
-                    // Log the new message for debugging purposes
-                    Log.d("listenMsg", "New message from $sender: $message at $timestamp")
-
-                    // Call the callback with the result (new message(s))
-                    if (sender == sessionManager.getUsername()) {
-                        callback(MessageSent(message.toString(), true, timestamp)) // This is the current user's message (right)
-                    } else {
-                        callback(MessageSent(message.toString(), false, timestamp)) // This is another user's message (left)
-                    }
-                }
-            }
-    }
-
-
-
-
-    fun listenForLastMessages(chatRoomId: String, callback: (MessageSent) -> Unit) {
-        db = FirebaseFirestore.getInstance()
-
-        // Reference to the "messages" collection for a specific chatroom
-        val messagesRef = db.collection("chatrooms")
-            .document(chatRoomId) // ID of the chatroom
-            .collection("messages")
-
-        // Query to order messages by timestamp in descending order and limit to 1 to get the last message
-        messagesRef.orderBy("timeStamp", Query.Direction.DESCENDING)
-            .limit(1)  // Only get the most recent message
-            .get()
-            .addOnSuccessListener { snapshot ->
-                // Check if the snapshot contains any messages
-                if (snapshot.isEmpty) {
-                    Log.d("listenMsg", "No messages found")
-                    callback(MessageSent("No messages found", false, timestamp = 0L))
-                    return@addOnSuccessListener
-                }
-
-                // Get the last message (first document in the ordered snapshot)
-                val lastMessage = snapshot.documents.first()
-                val message = lastMessage.getString("message") ?: "No message content"
-                val sender = lastMessage.getString("sender") ?: "Unknown sender"
-                val timestamp: Long = lastMessage.getTimestamp("timeStamp")?.toDate()?.time ?: -1L
-
-                // Log the retrieved message (only log the last message)
-                Log.d("listenLstMsg", "Last message from $sender: $message at $timestamp")
-
-                // Pass the result to the callback
-                callback(MessageSent(message, sender == sessionManager.getUsername(), timestamp))
-            }
-            .addOnFailureListener { e ->
-                // Handle failure, pass an error message to the callback
-                Log.w("listenMsg", "Error getting last message", e)
-                callback(MessageSent("Error: ${e.message}", false, timestamp = 0L))
-            }
-    }
 
     fun loadInitialMessages(context: Context, chatRoomId: String, callback: (MessageSent) -> Unit) {
         sessionManager = SessionManager(context)
@@ -273,7 +167,6 @@ class Chat {
         // Rimuovi listener precedente se esiste
         sessionManager = SessionManager(context)
         messagesListener?.remove()
-
         messagesListener = db.collection("chatrooms")
             .document(chatRoomId)
             .collection("messages")
@@ -303,6 +196,44 @@ class Chat {
                 }
             }
     }
+
+    fun createOpenedChatBox(chatRoomId: String, res: (Boolean?) -> Unit) {
+        db = FirebaseFirestore.getInstance()
+
+        val docRef = db.collection("chatrooms")
+            .document(chatRoomId)
+            .collection("chatBox")
+            .document("chatBox")
+
+        // Controlla se esiste già
+        docRef.get()
+            .addOnSuccessListener { document ->
+                if (document.exists()) {
+                    Log.d("createOpenedChatBox", "ChatBox esiste già per chatRoomId: $chatRoomId")
+                    res(false) // Non creare, già esiste
+                } else {
+                    // Non esiste, quindi lo creiamo
+                    val data = hashMapOf(
+                        "createChatBox" to true
+                    )
+                    docRef.set(data)
+                        .addOnSuccessListener {
+                            Log.d("createOpenedChatBox", "ChatBox creata con successo per chatRoomId: $chatRoomId")
+                            res(true)
+                        }
+                        .addOnFailureListener { e ->
+                            Log.e("createOpenedChatBox", "Errore durante la creazione della ChatBox", e)
+                            res(false)
+                        }
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.e("createOpenedChatBox", "Errore durante il controllo della ChatBox", e)
+                res(null) // errore generico
+            }
+    }
+
+
 
     // Ricordati di chiamare questa funzione quando esci dalla chat
     fun cleanup() {

@@ -1,10 +1,7 @@
 package com.example.proggetto_app.activities
 
-import ChatFragment
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
-import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
@@ -36,9 +33,6 @@ class ChatRoomActivity : AppCompatActivity() {
         val labelUsername: TextView = findViewById(R.id.other_username)
         labelUsername.text = sessionManager.getNameUsrToMessage()
 
-
-
-
         //quando apre la schermata carico tutti i messaggio della chat
 
         // Modifica nella logica di caricamento
@@ -49,16 +43,13 @@ class ChatRoomActivity : AppCompatActivity() {
             }
             sessionManager.setloadChat(true)
             // Poi attiva il listener per i nuovi messaggi in tempo reale
-            ch.setupRealtimeMessagesListener(sessionManager.getUsername().toString(),this, sessionManager.getChatRoomId().toString()) { newMessage ->
+            ch.setupRealtimeMessagesListener(sessionManager.getUsername().toString(),
+                this, sessionManager.getChatRoomId().toString()) { newMessage ->
                 newMessage?.let {
                     chatFragment.onNewMessage(it.text, it.whichUser, it.timestamp)
                 }
             }
-
         }
-
-
-
 
         sendBtn.setOnClickListener {
             val messageText = msgInput.text.toString()
@@ -69,19 +60,19 @@ class ChatRoomActivity : AppCompatActivity() {
 
                 // Notify UI immediately (optimistic update)
                 chatFragment.onNewMessage(messageText, true, currentTimestamp)
-
                 // Write to database
                 ch.writeMsgOnDb(senderUsername, receiverUsername, messageText) { isSuccessful ->
                     if (isSuccessful) {
                         msgInput.text.clear()
                         Toast.makeText(this, "Message Sent", Toast.LENGTH_SHORT).show()
-
-                        // Optional: Listen for new messages
-                        /*ch.listenForLastMessages(sessionManager.getChatRoomId().toString()) { result ->
-                            if (result.text.isNotEmpty()) {
-                                chatFragment.onNewMessage(result.text, false, result.timestamp)
+                        ch.createOpenedChatBox(sessionManager.getChatRoomId().toString()){ isSuccessful ->
+                            if (isSuccessful == true){
+                                TODO() // chat box viene creata
+                                insertOpenedChatFragment()
+                            }else{
+                                // chat box aperta gia esistente semplicemente aggiorna l'ultimo messaggio inviato
                             }
-                        }*/
+                        }
                     } else {
                         Toast.makeText(this, "Failed to send message", Toast.LENGTH_SHORT).show()
                         // You might want to undo the optimistic update here
@@ -91,7 +82,6 @@ class ChatRoomActivity : AppCompatActivity() {
                 Toast.makeText(this, "Please enter a message", Toast.LENGTH_SHORT).show()
             }
         }
-
 
         backbtn.setOnClickListener {
             sessionManager.clearChatUsername()
@@ -103,7 +93,13 @@ class ChatRoomActivity : AppCompatActivity() {
             startActivity(Intent(this, MainActivity::class.java))
             finish()
         }
+    }
 
+    fun insertOpenedChatFragment(){
+
+    }
+
+    fun updateOpenedChatFragment(){
 
     }
 
@@ -112,7 +108,7 @@ class ChatRoomActivity : AppCompatActivity() {
         // Create ChatFragment instance
         chatFragment = ChatRoomFragment()
         supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, chatFragment)
+            .replace(R.id.fragment_container_chatroom, chatFragment)
             .addToBackStack(null)  // Add to back stack to handle back navigation
             .commit()
     }

@@ -52,7 +52,7 @@
         android:layout_below="@+id/toolbar"
         android:layout_above="@+id/bottom_layout">
         <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-            android:id="@+id/fragment_container"
+            android:id="@+id/fragment_container_chatroom"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
