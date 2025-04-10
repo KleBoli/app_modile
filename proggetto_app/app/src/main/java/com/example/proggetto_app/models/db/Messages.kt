@@ -12,7 +12,7 @@ class Messages {
     private lateinit var sessionManager: SessionManager
 
 
-    fun UserToMessageList(context: Context, username: String, callback: (List<MessageContact>) -> Unit) {
+    fun userToMessageList(context: Context, username: String, callback: (List<MessageContact>) -> Unit) {
         val listautentiDaMessagiare = mutableListOf<MessageContact>()
         db = FirebaseFirestore.getInstance()
         sessionManager = SessionManager(context)
