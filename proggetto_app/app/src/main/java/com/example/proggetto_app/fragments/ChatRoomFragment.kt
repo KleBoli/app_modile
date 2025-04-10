@@ -47,7 +47,7 @@ class ChatRoomFragment : Fragment() {
             scrollToBottom()
     }
 
-    fun scrollToBottom() {
+    private fun scrollToBottom() {
         if (messages.isNotEmpty()) {
             recyclerView.smoothScrollToPosition(messages.size - 1)
         }

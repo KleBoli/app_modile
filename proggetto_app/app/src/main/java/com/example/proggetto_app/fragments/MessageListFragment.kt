@@ -1,6 +1,5 @@
 package com.example.proggetto_app.fragments
 
-import FriendRequestAdapter
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
@@ -9,7 +8,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -18,11 +16,9 @@ import com.example.proggetto_app.activities.ChatRoomActivity
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.adapters.MessageListAdapter
-import com.example.proggetto_app.models.FriendRequest
 import com.example.proggetto_app.models.MessageContact
 import com.example.proggetto_app.models.db.Chat
 import com.example.proggetto_app.models.db.Messages
-import com.example.proggetto_app.models.db.SendFriendReq
 import com.example.proggetto_app.utils.FirebaseUtil
 
 class MessageListFragment : Fragment() {
@@ -90,7 +86,7 @@ class MessageListFragment : Fragment() {
 
         // Retrieve the username for the current email
         fb.findUsernameMittente(email.toString()) { username ->
-            ms.UserToMessageList(requireContext() , username.toString()) { messagelistUser ->
+            ms.userToMessageList(requireContext() , username.toString()) { messagelistUser ->
                 // Update the list and notify the adapter
                 if (messagelistUser.isNotEmpty()) {
                     this.messageList.clear()  // Clear the current list
