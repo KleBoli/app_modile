@@ -45,17 +45,17 @@ class ChatRoomActivity : AppCompatActivity() {
         if (!sessionManager.getloadChat()) {
             // Carica i messaggi esistenti solo una volta
             ch.loadInitialMessages(this, sessionManager.getChatRoomId().toString()) { message ->
-                    chatFragment.onNewMessage(message.text, message.whichUser, message.timestamp)
+                chatFragment.onNewMessage(message.text, message.whichUser, message.timestamp)
             }
             sessionManager.setloadChat(true)
             // Poi attiva il listener per i nuovi messaggi in tempo reale
-            ch.setupRealtimeMessagesListener(sessionManager.getChatRoomId().toString()) { newMessage ->
-                chatFragment.onNewMessage(newMessage.text, newMessage.whichUser, newMessage.timestamp)
-            }
         }
 
-
-
+        ch.setupRealtimeMessagesListener(sessionManager.getUsername().toString(),this, sessionManager.getChatRoomId().toString()) { newMessage ->
+            newMessage?.let {
+                chatFragment.onNewMessage(it.text, it.whichUser, it.timestamp)
+            }
+        }
 
         sendBtn.setOnClickListener {
             val messageText = msgInput.text.toString()
@@ -73,12 +73,15 @@ class ChatRoomActivity : AppCompatActivity() {
                         msgInput.text.clear()
                         Toast.makeText(this, "Message Sent", Toast.LENGTH_SHORT).show()
 
+                        /**ch.setupRealtimeMessagesListener(sessionManager.getChatRoomId().toString()) { newMessage ->
+                        chatFragment.onNewMessage(newMessage.text, newMessage.whichUser, newMessage.timestamp)
+                        }**/
                         // Optional: Listen for new messages
-                        /*ch.listenForLastMessages(sessionManager.getChatRoomId().toString()) { result ->
-                            if (result.text.isNotEmpty()) {
-                                chatFragment.onNewMessage(result.text, false, result.timestamp)
-                            }
-                        }*/
+                        /**ch.listenForLastMessages(sessionManager.getChatRoomId().toString()) { result ->
+                        if (result.text.isNotEmpty()) {
+                        chatFragment.onNewMessage(result.text, false, result.timestamp)
+                        }
+                        }**/
                     } else {
                         Toast.makeText(this, "Failed to send message", Toast.LENGTH_SHORT).show()
                         // You might want to undo the optimistic update here

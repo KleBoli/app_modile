@@ -268,15 +268,16 @@ class Chat {
 
     private var messagesListener: ListenerRegistration? = null
 
-    fun setupRealtimeMessagesListener(chatRoomId: String, onNewMessage: (MessageSent) -> Unit) {
+    fun setupRealtimeMessagesListener(sender: String,context: Context, chatRoomId: String, onNewMessage: (MessageSent?) -> Unit) {
         db = FirebaseFirestore.getInstance()
         // Rimuovi listener precedente se esiste
+        sessionManager = SessionManager(context)
         messagesListener?.remove()
 
         messagesListener = db.collection("chatrooms")
             .document(chatRoomId)
             .collection("messages")
-            .orderBy("timestamp", Query.Direction.ASCENDING)
+            .orderBy("timeStamp", Query.Direction.ASCENDING)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     Log.w("Firestore", "Listen failed.", error)
@@ -286,13 +287,18 @@ class Chat {
                 snapshot?.documentChanges?.forEach { change ->
                     if (change.type == DocumentChange.Type.ADDED) {
                         val doc = change.document
-                        onNewMessage(
-                            MessageSent(
-                                text = doc.getString("message") ?: "",
-                                whichUser = doc.getString("senderId") == sessionManager.getUsername(),
-                                timestamp = doc.getLong("timestamp") ?: 0
+                        if (sender !=  doc.getString("sender")){
+                            val timestamp = doc.getTimestamp("timeStamp")?.toDate()?.time ?: 0L
+                            onNewMessage(
+                                MessageSent(
+                                    text = doc.getString("message") ?: "",
+                                    whichUser = doc.getString("sender") == sessionManager.getUsername(), //i campi firebase sono sbagliati ma se li cambio non va
+                                    timestamp = timestamp //i campi firebase sono sbagliati ma se li cambio non va
+                                )
                             )
-                        )
+                        }else {
+                            onNewMessage(null)
+                        }
                     }
                 }
             }
