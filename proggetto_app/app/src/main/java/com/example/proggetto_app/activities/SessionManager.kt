@@ -21,6 +21,7 @@ class SessionManager(context: Context) {
         private const val KEY_USERNAME_USER_TO_MESSAGE = "messageUser"
         private const val KEY_CHATROOM_ID = "chatRoomId"
         private const val KEY_LOAD_CHAT = "loadChat"
+        private const val KEY_OPENED_CHAT = "openChat"
     }
 
     // Simplified version (drops nanoseconds)
@@ -142,5 +143,18 @@ class SessionManager(context: Context) {
     fun shouldLoadChat(): Boolean {
         return sharedPreferences.getBoolean("SHOULD_LOAD_CHAT", false)
     }
+
+    fun setopenChat(flag: Boolean) {
+        sharedPreferences.edit().putBoolean(KEY_LOAD_CHAT, flag).apply()
+    }
+
+    fun getopenChat(): Boolean {
+        return sharedPreferences.getBoolean(KEY_LOAD_CHAT, false)
+    }
+
+    fun clearopenChat(){
+        sharedPreferences.edit().remove(KEY_LOAD_CHAT).apply()
+    }
+
 
 }

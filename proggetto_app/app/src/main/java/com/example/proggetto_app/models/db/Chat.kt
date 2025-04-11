@@ -198,25 +198,51 @@ class Chat {
     }
 
     fun createOpenedChatBox(chatRoomId: String, res: (Boolean?) -> Unit) {
-        db = FirebaseFirestore.getInstance()
+        val db = FirebaseFirestore.getInstance()
 
-        val docRef = db.collection("chatrooms")
+        val chatBoxRef = db.collection("chatrooms")
             .document(chatRoomId)
             .collection("chatBox")
             .document("chatBox")
 
-        // Controlla se esiste già
-        docRef.get()
-            .addOnSuccessListener { document ->
-                if (document.exists()) {
+        val messagesRef = db.collection("chatrooms")
+            .document(chatRoomId)
+            .collection("messages")
+
+        chatBoxRef.get()
+            .addOnSuccessListener { chatBoxDoc ->
+                if (chatBoxDoc.exists()) {
                     Log.d("createOpenedChatBox", "ChatBox esiste già per chatRoomId: $chatRoomId")
-                    res(false) // Non creare, già esiste
+
+                    // Controlla se ci sono messaggi
+                    messagesRef.limit(1).get()
+                        .addOnSuccessListener { messagesSnapshot ->
+                            if (!messagesSnapshot.isEmpty) {
+                                // Aggiunge "tre": true alla chatBox esistente
+                                chatBoxRef.update("createChatBox", true)
+                                    .addOnSuccessListener {
+                                        Log.d("createOpenedChatBox", "Campo 'tre' aggiornato con successo")
+                                        res(false) // ChatBox esisteva già ma aggiornata
+                                    }
+                                    .addOnFailureListener { e ->
+                                        Log.e("createOpenedChatBox", "Errore durante aggiornamento campo 'tre'", e)
+                                        res(null)
+                                    }
+                            } else {
+                                res(false) // ChatBox esiste e non ci sono messaggi
+                            }
+                        }
+                        .addOnFailureListener { e ->
+                            Log.e("createOpenedChatBox", "Errore durante il controllo dei messaggi", e)
+                            res(null)
+                        }
+
                 } else {
                     // Non esiste, quindi lo creiamo
                     val data = hashMapOf(
                         "createChatBox" to true
                     )
-                    docRef.set(data)
+                    chatBoxRef.set(data)
                         .addOnSuccessListener {
                             Log.d("createOpenedChatBox", "ChatBox creata con successo per chatRoomId: $chatRoomId")
                             res(true)
@@ -229,7 +255,7 @@ class Chat {
             }
             .addOnFailureListener { e ->
                 Log.e("createOpenedChatBox", "Errore durante il controllo della ChatBox", e)
-                res(null) // errore generico
+                res(null)
             }
     }
 

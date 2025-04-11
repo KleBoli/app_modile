@@ -30,6 +30,7 @@
     import com.example.proggetto_app.R
     import com.example.proggetto_app.activities.login.LoginActivity
     import com.example.proggetto_app.fragments.MessageListFragment
+    import com.example.proggetto_app.models.MessageOpenChatBox
     import com.example.proggetto_app.models.db.SendFriendReq
     import com.google.android.material.bottomsheet.BottomSheetDialog
     import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -48,6 +49,7 @@
         private var isBurgerMenuInitialized = false
         private lateinit var sessionManager: SessionManager
         private lateinit var notification: SendFriendReq
+        lateinit var openChats: MutableList<MessageOpenChatBox>
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)

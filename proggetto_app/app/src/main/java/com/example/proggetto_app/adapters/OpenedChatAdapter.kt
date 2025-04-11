@@ -4,9 +4,12 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.R
+import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.adapters.MessageListAdapter.OnMessageClickListener
 import com.example.proggetto_app.models.MessageOpenChatBox
 
-class OpenedChatAdapter(private val messages: MutableList<MessageOpenChatBox>) :
+class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
+                        private val onOpenClickListener: OnOpenChatClickListener) :
     RecyclerView.Adapter<OpenedChatAdapter.OpenedChatViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): OpenedChatViewHolder {
@@ -15,26 +18,37 @@ class OpenedChatAdapter(private val messages: MutableList<MessageOpenChatBox>) :
         return OpenedChatViewHolder(view)
     }
 
-    override fun onBindViewHolder(holder: OpenedChatViewHolder, position: Int) {
-        holder.bind(messages[position])
+    interface OnOpenChatClickListener {
+        fun onOpenChatUserClick()
     }
 
-    override fun getItemCount(): Int = messages.size
+    override fun onBindViewHolder(holder: OpenedChatViewHolder, position: Int) {
+        holder.bind(openChats[position])
+    }
+
+    override fun getItemCount(): Int = openChats.size
 
     fun addMessage(message: MessageOpenChatBox) {
-        messages.add(message)
-        notifyItemInserted(messages.size - 1)
+        openChats.add(message)
+        notifyItemInserted(openChats.size - 1)
     }
 
-    class OpenedChatViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class OpenedChatViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val usernameText: TextView = itemView.findViewById(R.id.user_name_text_opened_chat)
         private val messageText: TextView = itemView.findViewById(R.id.last_message_text)
         private val timeText: TextView = itemView.findViewById(R.id.last_message_time_text)
 
         fun bind(data: MessageOpenChatBox) {
+            var sessionManager: SessionManager
             usernameText.text = data.username
             messageText.text = data.lastMessage
             timeText.text = data.time
+            val position = adapterPosition
+            if (position != RecyclerView.NO_POSITION){
+                //sessionManager = SessionManager(context)
+                //sessionManager.setNameUsrToMessage(friendNameTextView.text.toString())
+                onOpenClickListener.onOpenChatUserClick()
+            }
         }
     }
 }

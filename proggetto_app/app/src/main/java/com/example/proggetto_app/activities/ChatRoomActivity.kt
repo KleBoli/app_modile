@@ -9,12 +9,15 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.proggetto_app.R
 import com.example.proggetto_app.fragments.ChatRoomFragment
+import com.example.proggetto_app.models.MessageOpenChatBox
 import com.example.proggetto_app.models.db.Chat
 
 class ChatRoomActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var ch : Chat
     private lateinit var chatFragment: ChatRoomFragment  // Fragment reference
+    private lateinit var main : MainActivity
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,10 +70,13 @@ class ChatRoomActivity : AppCompatActivity() {
                         Toast.makeText(this, "Message Sent", Toast.LENGTH_SHORT).show()
                         ch.createOpenedChatBox(sessionManager.getChatRoomId().toString()){ isSuccessful ->
                             if (isSuccessful == true){
-                                TODO() // chat box viene creata
-                                insertOpenedChatFragment()
+                                //TODO() // chat box viene creata, over aggiongo l'oggetto che poi nel contesto main verra riutillizato
+                                main = MainActivity()
+                                main.openChats.add(MessageOpenChatBox(sessionManager.getNameUsrToMessage().toString(), messageText,
+                                    currentTimestamp.toString()
+                                ))
                             }else{
-                                // chat box aperta gia esistente semplicemente aggiorna l'ultimo messaggio inviato
+                                // chat box aperta gia esistente semplicemente aggiorna l'ultimo messaggio inviato, non aggiungo oggetto nella lista
                             }
                         }
                     } else {
@@ -95,13 +101,7 @@ class ChatRoomActivity : AppCompatActivity() {
         }
     }
 
-    fun insertOpenedChatFragment(){
 
-    }
-
-    fun updateOpenedChatFragment(){
-
-    }
 
     fun openChatFragment(){
         //Log.d("chatfragment", "sono qui")

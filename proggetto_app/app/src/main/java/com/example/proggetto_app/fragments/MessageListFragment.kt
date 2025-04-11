@@ -58,7 +58,7 @@ class MessageListFragment : Fragment() {
         }
     }
 
-    private fun createChatRoom(user1: String, user2: String) {
+    fun createChatRoom(user1: String, user2: String) {
         val ch = Chat()
         ch.createChatRoomDb(user1, user2, requireContext()) { chatRoomId ->
             if (chatRoomId != null) {
