@@ -218,11 +218,11 @@ class Chat {
                     messagesRef.limit(1).get()
                         .addOnSuccessListener { messagesSnapshot ->
                             if (!messagesSnapshot.isEmpty) {
-                                // Aggiunge "tre": true alla chatBox esistente
+                                // Aggiunge true alla chatBox esistente
                                 chatBoxRef.update("createChatBox", true)
                                     .addOnSuccessListener {
                                         Log.d("createOpenedChatBox", "Campo 'tre' aggiornato con successo")
-                                        res(false) // ChatBox esisteva già ma aggiornata
+                                        res(true) // ChatBox esisteva già ma aggiornata
                                     }
                                     .addOnFailureListener { e ->
                                         Log.e("createOpenedChatBox", "Errore durante aggiornamento campo 'tre'", e)

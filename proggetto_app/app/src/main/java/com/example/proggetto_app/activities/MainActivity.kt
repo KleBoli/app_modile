@@ -31,6 +31,7 @@
     import com.example.proggetto_app.activities.login.LoginActivity
     import com.example.proggetto_app.fragments.MessageListFragment
     import com.example.proggetto_app.models.MessageOpenChatBox
+    import com.example.proggetto_app.models.db.Chat
     import com.example.proggetto_app.models.db.SendFriendReq
     import com.google.android.material.bottomsheet.BottomSheetDialog
     import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -49,14 +50,14 @@
         private var isBurgerMenuInitialized = false
         private lateinit var sessionManager: SessionManager
         private lateinit var notification: SendFriendReq
-        val openChats: MutableList<MessageOpenChatBox> = mutableListOf()
+        var openChats: MutableList<MessageOpenChatBox> = mutableListOf()
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
 
             sessionManager = SessionManager(this)
             notification = SendFriendReq()
-
+            openChats = sessionManager.loadOpenChats()
             if (!sessionManager.isValidSession()) {
                 redirectToLogin()
                 return
@@ -309,6 +310,22 @@
 
             // Show the dialog
             createNewTaskDialog.show()
+        }
+
+        fun createChatRoom(user1: String, user2: String) {
+            val ch = Chat()
+            ch.createChatRoomDb(user1, user2, this) { chatRoomId ->
+                if (chatRoomId != null) {
+                    Log.d("TAG", "Chatroom ID: $chatRoomId")
+                    sessionManager.setChatRoomId(chatRoomId)
+                    startActivity(Intent(this, ChatRoomActivity::class.java))
+                    // Finish the MainActivity
+                    finish() // This finishes the MainActivity
+                } else {
+                    // Handle the error case if chatRoomId is null
+                    Log.w("TAG", "Failed to retrieve or create chatroom")
+                }
+            }
         }
 
         // Handle the logout logic

@@ -5,7 +5,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:background="@drawable/opened_chat_box"
     android:layout_margin="10dp"
-    android:elevation="2dp">
+    android:elevation="2dp"
+    android:id="@+id/open_chat_choosen">
 
     <!--<include layout="@layout/profile_pic_view"
         android:layout_width="52dp"

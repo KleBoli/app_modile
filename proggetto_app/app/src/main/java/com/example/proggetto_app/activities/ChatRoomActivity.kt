@@ -1,5 +1,6 @@
 package com.example.proggetto_app.activities
 
+
 import android.content.Intent
 import android.os.Bundle
 import android.widget.EditText
@@ -11,6 +12,9 @@ import com.example.proggetto_app.R
 import com.example.proggetto_app.fragments.ChatRoomFragment
 import com.example.proggetto_app.models.MessageOpenChatBox
 import com.example.proggetto_app.models.db.Chat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class ChatRoomActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
@@ -70,13 +74,14 @@ class ChatRoomActivity : AppCompatActivity() {
                         Toast.makeText(this, "Message Sent", Toast.LENGTH_SHORT).show()
                         ch.createOpenedChatBox(sessionManager.getChatRoomId().toString()){ isSuccessful ->
                             if (isSuccessful == true){
+                                var formatTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(currentTimestamp))
                                 //TODO() // chat box viene creata, over aggiongo l'oggetto che poi nel contesto main verra riutillizato
-                                main = MainActivity()
-                                main.openChats.add(MessageOpenChatBox(sessionManager.getNameUsrToMessage().toString(), messageText,
-                                    currentTimestamp.toString()
-                                ))
-                            }else{
-                                // chat box aperta gia esistente semplicemente aggiorna l'ultimo messaggio inviato, non aggiungo oggetto nella lista
+                                val newChat = MessageOpenChatBox(
+                                    sessionManager.getNameUsrToMessage().toString(),
+                                    messageText,
+                                    formatTime.toString()
+                                )
+                                sessionManager.updateOpenChat(newChat)
                             }
                         }
                     } else {

@@ -2,7 +2,10 @@ package com.example.proggetto_app.activities
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.proggetto_app.models.MessageOpenChatBox
+import com.google.common.reflect.TypeToken
 import com.google.firebase.Timestamp
+import com.google.gson.Gson
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -22,6 +25,31 @@ class SessionManager(context: Context) {
         private const val KEY_CHATROOM_ID = "chatRoomId"
         private const val KEY_LOAD_CHAT = "loadChat"
         private const val KEY_OPENED_CHAT = "openChat"
+        private const val KEY_OPENED_CHAT_LIST = "openedChatList"
+    }
+
+    fun saveOpenChats(list: List<MessageOpenChatBox>) {
+        val gson = Gson()
+        val json = gson.toJson(list)
+        sharedPreferences.edit().putString(KEY_OPENED_CHAT_LIST, json).apply()
+    }
+
+    fun loadOpenChats(): MutableList<MessageOpenChatBox> {
+        val json = sharedPreferences.getString(KEY_OPENED_CHAT_LIST, null) ?: return mutableListOf()
+        val type = object : TypeToken<MutableList<MessageOpenChatBox>>() {}.type
+        return Gson().fromJson(json, type)
+    }
+
+    fun updateOpenChat(newChat: MessageOpenChatBox) {
+        val chats = loadOpenChats()
+        val existing = chats.find { it.username == newChat.username }
+        if (existing != null) {
+            existing.lastMessage = newChat.lastMessage
+            existing.time = newChat.time
+        } else {
+            chats.add(newChat)
+        }
+        saveOpenChats(chats)
     }
 
     // Simplified version (drops nanoseconds)
@@ -157,4 +185,4 @@ class SessionManager(context: Context) {
     }
 
 
-}
+} 

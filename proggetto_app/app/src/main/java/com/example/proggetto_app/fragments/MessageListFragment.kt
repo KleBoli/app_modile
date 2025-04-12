@@ -38,13 +38,14 @@ class MessageListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         sessionManager = SessionManager(requireContext())
+        val mainActivity = requireActivity() as MainActivity
         // Configura il RecyclerView
         recyclerView = view.findViewById<RecyclerView>(R.id.messageListRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
         adapter = MessageListAdapter(messageList, object : MessageListAdapter.OnMessageClickListener {
             override fun onMessageUserClick() {
-                createChatRoom(sessionManager.getNameUsrToMessage().toString(), sessionManager.getUsername().toString())
+                mainActivity.createChatRoom(sessionManager.getNameUsrToMessage().toString(), sessionManager.getUsername().toString())
             }
         }, requireContext())
 
@@ -58,21 +59,7 @@ class MessageListFragment : Fragment() {
         }
     }
 
-    fun createChatRoom(user1: String, user2: String) {
-        val ch = Chat()
-        ch.createChatRoomDb(user1, user2, requireContext()) { chatRoomId ->
-            if (chatRoomId != null) {
-                Log.d("TAG", "Chatroom ID: $chatRoomId")
-                sessionManager.setChatRoomId(chatRoomId)
-                startActivity(Intent(requireContext(), ChatRoomActivity::class.java))
-                // Finish the MainActivity
-                requireActivity().finish() // This finishes the MainActivity
-            } else {
-                // Handle the error case if chatRoomId is null
-                Log.w("TAG", "Failed to retrieve or create chatroom")
-            }
-        }
-    }
+
 
 
 

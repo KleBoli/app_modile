@@ -1,6 +1,8 @@
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.R
@@ -9,7 +11,8 @@ import com.example.proggetto_app.adapters.MessageListAdapter.OnMessageClickListe
 import com.example.proggetto_app.models.MessageOpenChatBox
 
 class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
-                        private val onOpenClickListener: OnOpenChatClickListener) :
+                        private val onOpenClickListener: OnOpenChatClickListener,
+                        private val context: Context) :
     RecyclerView.Adapter<OpenedChatAdapter.OpenedChatViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): OpenedChatViewHolder {
@@ -37,6 +40,7 @@ class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
         private val usernameText: TextView = itemView.findViewById(R.id.user_name_text_opened_chat)
         private val messageText: TextView = itemView.findViewById(R.id.last_message_text)
         private val timeText: TextView = itemView.findViewById(R.id.last_message_time_text)
+        private val openChatChoosen : LinearLayout = itemView.findViewById<LinearLayout>(R.id.open_chat_choosen)
 
         fun bind(data: MessageOpenChatBox) {
             var sessionManager: SessionManager
@@ -44,11 +48,14 @@ class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
             messageText.text = data.lastMessage
             timeText.text = data.time
             val position = adapterPosition
-            if (position != RecyclerView.NO_POSITION){
-                //sessionManager = SessionManager(context)
-                //sessionManager.setNameUsrToMessage(friendNameTextView.text.toString())
-                onOpenClickListener.onOpenChatUserClick()
+            openChatChoosen.setOnClickListener{
+                if (position != RecyclerView.NO_POSITION){
+                    sessionManager = SessionManager(context)
+                    sessionManager.setNameUsrToMessage(usernameText.text.toString())
+                    onOpenClickListener.onOpenChatUserClick()
+                }
             }
+
         }
     }
 }

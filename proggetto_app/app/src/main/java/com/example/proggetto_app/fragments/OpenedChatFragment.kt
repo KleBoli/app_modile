@@ -27,30 +27,18 @@ class OpenedChatFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val mainActivity : MainActivity = MainActivity()
-        recyclerView = view.findViewById<RecyclerView>(R.id.openedChatRecyclerView)
+        val mainActivity = requireActivity() as MainActivity
+
+        recyclerView = view.findViewById(R.id.openedChatRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
+
         sessionManager = SessionManager(requireContext())
         openedchatAdapter = OpenedChatAdapter(mainActivity.openChats, object : OpenedChatAdapter.OnOpenChatClickListener {
             override fun onOpenChatUserClick() {
-                //createChatRoom(sessionManager.getNameUsrToMessage().toString(), sessionManager.getUsername().toString())
-                val msgf : MessageListFragment = MessageListFragment()
-                msgf.createChatRoom(sessionManager.getNameUsrToMessage().toString(), sessionManager.getUsername().toString())
+                mainActivity.createChatRoom(sessionManager.getNameUsrToMessage().toString(), sessionManager.getUsername().toString())
             }
-        })
+        }, requireContext())
         recyclerView.adapter = openedchatAdapter
-
-       /* mainActivity.openChats.forEach { message ->
-            openedchatAdapter.addMessage(message)
-        }*/
-
-        /**openedchatAdapter.addMessage(
-            MessageOpenChatBox(
-                username = "Mario Rossi",
-                lastMessage = "Ciao! Come va?",
-                time = "10:24"
-            )
-        )**/
 
     }
 
