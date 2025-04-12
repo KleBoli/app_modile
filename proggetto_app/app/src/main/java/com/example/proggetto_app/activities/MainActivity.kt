@@ -49,10 +49,11 @@
         private var isBurgerMenuInitialized = false
         private lateinit var sessionManager: SessionManager
         private lateinit var notification: SendFriendReq
-        lateinit var openChats: MutableList<MessageOpenChatBox>
+        val openChats: MutableList<MessageOpenChatBox> = mutableListOf()
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
+
             sessionManager = SessionManager(this)
             notification = SendFriendReq()
 

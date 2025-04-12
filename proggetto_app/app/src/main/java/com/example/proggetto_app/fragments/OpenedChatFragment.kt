@@ -38,9 +38,19 @@ class OpenedChatFragment : Fragment() {
                 msgf.createChatRoom(sessionManager.getNameUsrToMessage().toString(), sessionManager.getUsername().toString())
             }
         })
-
-
         recyclerView.adapter = openedchatAdapter
+
+       /* mainActivity.openChats.forEach { message ->
+            openedchatAdapter.addMessage(message)
+        }*/
+
+        /**openedchatAdapter.addMessage(
+            MessageOpenChatBox(
+                username = "Mario Rossi",
+                lastMessage = "Ciao! Come va?",
+                time = "10:24"
+            )
+        )**/
 
     }
 
