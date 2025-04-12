@@ -6,8 +6,8 @@
         android:id="@+id/menu_requests"
         android:title="@string/burger_menu_request" />
     <item
-        android:id="@+id/menu_profile"
-        android:title="@string/burger_menu_profile" />
+        android:id="@+id/menu_lista_amici"
+        android:title="@string/burger_menu_lista_amici" />
     <item
         android:id="@+id/menu_settings"
         android:title="@string/burger_menu_settigns" />

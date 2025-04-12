@@ -75,7 +75,6 @@ class ChatRoomActivity : AppCompatActivity() {
                         ch.createOpenedChatBox(sessionManager.getChatRoomId().toString()){ isSuccessful ->
                             if (isSuccessful == true){
                                 var formatTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(currentTimestamp))
-                                //TODO() // chat box viene creata, over aggiongo l'oggetto che poi nel contesto main verra riutillizato
                                 val newChat = MessageOpenChatBox(
                                     sessionManager.getNameUsrToMessage().toString(),
                                     messageText,

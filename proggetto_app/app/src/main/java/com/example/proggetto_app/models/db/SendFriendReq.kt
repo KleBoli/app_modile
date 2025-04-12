@@ -7,6 +7,7 @@ import android.util.Log
 import android.widget.EditText
 import android.widget.Toast
 import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.models.Amico
 import com.example.proggetto_app.models.FriendRequest
 import com.example.proggetto_app.models.MessageContact
 
@@ -204,6 +205,57 @@ class SendFriendReq  {
             }
     }
 
+    fun getListaAmici(utente: String, callback: (List<Amico>) -> Unit) {
+        db = FirebaseFirestore.getInstance()
+        val userRef = db.collection("users")
+            .document(utente)
+            .collection("listaAmici")
+
+        userRef.get()
+            .addOnSuccessListener { querySnapshot ->
+                val amici = querySnapshot.documents.mapNotNull { doc ->
+                    val friendName = doc.getString("username")
+                    val type = doc.getString("tipo")
+                    if (friendName != null && type != null) {
+                        Amico(friendName, type)
+                    } else {
+                        null
+                    }
+                }
+                callback(amici)
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Errore nel recupero della lista amici", e)
+                callback(emptyList()) // Ritorna lista vuota in caso di errore
+            }
+    }
+
+
+    fun rimuoviAmico(usr: String, usrRimosso: String, callback: (Boolean) -> Unit) {
+        db = FirebaseFirestore.getInstance()
+        val usrRef = db.collection("users").document(usr)
+        val usrRimossoRef = db.collection("users").document(usrRimosso)
+
+        val usrFriendsRef = usrRef.collection("listaAmici").document(usrRimosso)
+        val usrRimossoFriendsRef = usrRimossoRef.collection("listaAmici").document(usr)
+
+        val batch = db.batch()
+
+        // Rimuove l'amico da entrambi i lati
+        batch.delete(usrFriendsRef)
+        batch.delete(usrRimossoFriendsRef)
+
+        batch.commit()
+            .addOnSuccessListener {
+                Log.d("Firestore", "Amicizia rimossa con successo")
+                callback(true)
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Errore nella rimozione dell'amicizia", e)
+                callback(false)
+            }
+    }
+
 
     fun checkifCaregiverIsAssigned(utente: String, context: Context, callback: (Boolean) -> Unit) {
         val db = FirebaseFirestore.getInstance()
@@ -267,6 +319,8 @@ class SendFriendReq  {
 
     }
 
+
+
     fun recieveNotification(receiverId: String, context: Context) {
         val db = FirebaseFirestore.getInstance()
         val sessionManager = SessionManager(context)
@@ -300,8 +354,8 @@ class SendFriendReq  {
     }
 
     fun showNotification(context: Context, senderName: String, message: String) {
-        val notificationHelper = NotificationHelper(context)
-        notificationHelper.showFriendRequestNotification(senderName, message)
+        /**val notificationHelper = NotificationHelper(context)
+        notificationHelper.showFriendRequestNotification(senderName, message)**/
     }
 
 }

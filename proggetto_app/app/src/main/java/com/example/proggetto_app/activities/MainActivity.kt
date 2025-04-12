@@ -29,6 +29,7 @@
     import androidx.viewpager.widget.ViewPager
     import com.example.proggetto_app.R
     import com.example.proggetto_app.activities.login.LoginActivity
+    import com.example.proggetto_app.fragments.ListaAmiciFragment
     import com.example.proggetto_app.fragments.MessageListFragment
     import com.example.proggetto_app.models.MessageOpenChatBox
     import com.example.proggetto_app.models.db.Chat
@@ -138,13 +139,16 @@
         fun openBurgerMenu(navigationView: NavigationView) {
             navigationView.setNavigationItemSelectedListener { menuItem ->
                 when (menuItem.itemId) {
-                    R.id.menu_profile -> {
-                        Log.d("MenuDebug", "Profile Clicked")
-                        Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
+                    R.id.menu_lista_amici -> {
+                        Log.d("MenuDebug", "Lista amici Clicked")
+                        Toast.makeText(this, "Lista amici Clicked", Toast.LENGTH_SHORT).show()
+                        val listaAmiciFragment = ListaAmiciFragment()
+                        openFragment(listaAmiciFragment, hideActivityLayout = true)
                     }
                     R.id.menu_home -> {
                         Log.d("MenuDebug", "Home Clicked")
                         Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
+
                     }
                     R.id.menu_settings -> {
                         Log.d("MenuDebug", "Settings Clicked")

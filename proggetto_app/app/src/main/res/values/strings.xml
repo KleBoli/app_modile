@@ -52,7 +52,7 @@
     
     <string name="burger_menu_home">Home</string>
     <string name="burger_menu_logout">Esci</string>
-    <string name="burger_menu_profile">Profilo</string>
+    <string name="burger_menu_lista_amici">Seguiti</string>
     <string name="burger_menu_request">Richieste d\'amicizia</string>
     <string name="burger_menu_settigns">Impostazioni</string>
 
