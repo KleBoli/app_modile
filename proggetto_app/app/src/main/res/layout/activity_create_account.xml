@@ -33,47 +33,70 @@
             android:scaleType="centerCrop"
             android:background="?android:attr/selectableItemBackground" />
 
-        <!-- Nome -->
-        <TextView
-            android:id="@+id/label_name"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_gravity="center"
-            android:text="@string/nome"
-            android:textSize="16sp"
-            android:textColor="#000000" />
 
-        <EditText
-            android:id="@+id/name_field"
+
+        <!-- Nome e Cognome affiancati con etichette -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:hint="@string/inserisci_il_nome"
-            android:textColor="#000000"
-            android:padding="10dp"
-            android:background="@drawable/edit_text_rounded_corner"/>
-
-        <!-- Cognome -->
-        <TextView
-            android:id="@+id/label_surname"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:layout_gravity="center"
-            android:text="@string/cognome"
-            android:textSize="16sp"
-            android:textColor="#000000" />
+            android:orientation="horizontal"
+            android:weightSum="2"
+            android:gravity="center_vertical">
 
-        <EditText
-            android:id="@+id/surname_field"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:hint="@string/inserisci_il_cognome"
-            android:textColor="#000000"
-            android:padding="10dp"
-            android:background="@drawable/edit_text_rounded_corner"/>
+            <!-- Colonna Nome -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_marginEnd="8dp">
+
+                <TextView
+                    android:id="@+id/label_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/nome"
+                    android:textSize="16sp"
+                    android:textColor="#000000" />
+
+                <EditText
+                    android:id="@+id/name_field"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/inserisci_il_nome"
+                    android:textColor="#000000"
+                    android:padding="10dp"
+                    android:background="@drawable/edit_text_rounded_corner"/>
+            </LinearLayout>
+
+            <!-- Colonna Cognome -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/label_surname"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cognome"
+                    android:textSize="16sp"
+                    android:textColor="#000000" />
+
+                <EditText
+                    android:id="@+id/surname_field"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/inserisci_il_cognome"
+                    android:textColor="#000000"
+                    android:padding="10dp"
+                    android:background="@drawable/edit_text_rounded_corner"/>
+            </LinearLayout>
+        </LinearLayout>
+
+
 
         <!-- Username -->
         <TextView
