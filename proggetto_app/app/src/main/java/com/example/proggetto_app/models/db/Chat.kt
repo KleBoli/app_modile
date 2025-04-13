@@ -4,12 +4,17 @@ import android.content.Context
 import android.util.Log
 import android.widget.Toast
 import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.models.MessageOpenChatBox
 import com.example.proggetto_app.models.MessageSent
 import com.google.firebase.firestore.DocumentChange
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
 
 class Chat {
@@ -196,6 +201,90 @@ class Chat {
                 }
             }
     }
+
+    fun getAllOpenedChat(utente: String, callback: (MessageOpenChatBox) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        val chatBoxRef = db.collection("chatrooms")
+
+        val chats = mutableSetOf<String>() // Per evitare duplicati
+
+        // Prima query: dove user1 == utente
+        chatBoxRef.whereEqualTo("user1", utente).get()
+            .addOnSuccessListener { result1 ->
+                for (chatroom in result1) {
+                    processChatroom(chatroom, utente, callback, chats)
+                }
+
+                // Seconda query: dove user2 == utente
+                chatBoxRef.whereEqualTo("user2", utente).get()
+                    .addOnSuccessListener { result2 ->
+                        for (chatroom in result2) {
+                            processChatroom(chatroom, utente, callback, chats)
+                        }
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e("Firestore", "Errore nella seconda query", e)
+                    }
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Errore nella prima query", e)
+            }
+    }
+
+    // Funzione per gestire la singola chatroom
+    private fun processChatroom(
+        chatroom: DocumentSnapshot,
+        utente: String,
+        callback: (MessageOpenChatBox) -> Unit,
+        seenChatrooms: MutableSet<String>) {
+        val db = FirebaseFirestore.getInstance()
+        val chatroomId = chatroom.id
+
+        // Evita duplicati
+        if (seenChatrooms.contains(chatroomId)) return
+        seenChatrooms.add(chatroomId)
+
+        // Ottieni il nome dell'altro utente
+        val user1 = chatroom.getString("user1")
+        val user2 = chatroom.getString("user2")
+        val otherUser = if (user1 == utente) user2 else user1 ?: "Sconosciuto"
+
+        // Carica l’ultimo messaggio
+        db.collection("chatrooms")
+            .document(chatroomId)
+            .collection("messages")
+            .orderBy("timeStamp", Query.Direction.DESCENDING)
+            .limit(1)
+            .get()
+            .addOnSuccessListener { messages ->
+                if (!messages.isEmpty) {
+                    val lastMessageDoc = messages.documents[0]
+                    val lastMessage = lastMessageDoc.getString("message") ?: ""
+                    val timestamp = lastMessageDoc.getTimestamp("timeStamp")
+                    val formattedTime = timestamp?.toDate()?.let { date ->
+                        val now = Date()
+                        val diffInMillis = now.time - date.time
+                        val hours = diffInMillis / (1000 * 60 * 60)
+
+                        if (hours > 24) {
+                            SimpleDateFormat("dd/MM", Locale.getDefault()).format(date) // o "dd MMM", "EEE dd", ecc.
+                        } else {
+                            SimpleDateFormat("HH:mm", Locale.getDefault()).format(date)
+                        }
+                    } ?: ""
+
+                    val chat = MessageOpenChatBox(
+                        username = otherUser ?: "Sconosciuto",
+                        lastMessage = lastMessage,
+                        time = formattedTime
+                    )
+
+                    callback(chat)
+                }
+            }
+    }
+
+
 
     fun createOpenedChatBox(chatRoomId: String, res: (Boolean?) -> Unit) {
         val db = FirebaseFirestore.getInstance()

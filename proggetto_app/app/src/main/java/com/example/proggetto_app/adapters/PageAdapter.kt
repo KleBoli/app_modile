@@ -5,38 +5,32 @@ import androidx.fragment.app.FragmentPagerAdapter
 import com.example.proggetto_app.R
 
 
-class PageAdapter(fm:FragmentManager, val context: Context) : FragmentPagerAdapter(fm) {
-    override fun getCount(): Int {
-        return 3;
-    }
+class PageAdapter(fm: FragmentManager, val context: Context) : FragmentPagerAdapter(fm) {
+    val openedChatFragment = OpenedChatFragment()
+    val taskViewFragment = TaskViewFragment()
+    val scoreFragment = ScoreFragment()
+
+    override fun getCount(): Int = 3
 
     override fun getItem(position: Int): Fragment {
-        when(position) {
-            0 -> {
-                return OpenedChatFragment()
-            }
-            1 -> {
-                return TaskViewFragment()
-            }
-            2 -> {
-                return ScoreFragment()
-            }
-            else -> {
-                return OpenedChatFragment()
-            }
+        return when (position) {
+            0 -> openedChatFragment
+            1 -> taskViewFragment
+            2 -> scoreFragment
+            else -> openedChatFragment
         }
     }
 
     override fun getPageTitle(position: Int): CharSequence? {
         return when (position) {
-            0 -> context.getString(R.string.tab_chat)
-            1 -> context.getString(R.string.tab_view_task)
-            2 -> context.getString(R.string.tab_profile)
+            0 -> "Chat"
+            1 -> "Tasks"
+            2 -> "Score"
             else -> null
         }
     }
-
 }
+
 
 
 

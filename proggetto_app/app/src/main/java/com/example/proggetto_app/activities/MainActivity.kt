@@ -52,13 +52,15 @@
         private lateinit var sessionManager: SessionManager
         private lateinit var notification: SendFriendReq
         var openChats: MutableList<MessageOpenChatBox> = mutableListOf()
+        private lateinit var ch : Chat
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
 
             sessionManager = SessionManager(this)
             notification = SendFriendReq()
-            openChats = sessionManager.loadOpenChats()
+
+
             if (!sessionManager.isValidSession()) {
                 redirectToLogin()
                 return
@@ -67,7 +69,17 @@
             setContentView(R.layout.activity_main)
 
             val viewPager = findViewById<ViewPager>(R.id.viewPager)
-            viewPager.adapter = PageAdapter(supportFragmentManager, this)
+            val adapter = PageAdapter(supportFragmentManager, this)
+            viewPager.adapter = adapter
+
+            ch = Chat()
+            ch.getAllOpenedChat(sessionManager.getUsername()!!) { chat ->
+                sessionManager.updateOpenChat(chat)
+                openChats.add(chat)
+
+                // Ora puoi accedere direttamente al fragment
+                adapter.openedChatFragment.updateChatList()
+            }
 
             val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
             tabLayout.setupWithViewPager(viewPager)

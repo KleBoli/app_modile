@@ -1,3 +1,4 @@
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -46,4 +47,12 @@ class OpenedChatFragment : Fragment() {
     fun onOpenChatBox(message: String) {
 
     }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateChatList() {
+        if (::openedchatAdapter.isInitialized) {
+            openedchatAdapter.notifyDataSetChanged()
+        }
+    }
+
 }

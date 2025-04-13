@@ -14,6 +14,9 @@ class SessionManager(context: Context) {
     private val sharedPreferences: SharedPreferences =
         context.getSharedPreferences("UserPrefs", Context.MODE_PRIVATE)
 
+    val chatPrefs = context.getSharedPreferences("ChatPrefs", Context.MODE_PRIVATE)
+
+
     companion object {
         private const val KEY_IS_LOGGED_IN = "isLoggedIn"
         private const val KEY_USER_EMAIL = "userEmail"
@@ -31,11 +34,11 @@ class SessionManager(context: Context) {
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
         val gson = Gson()
         val json = gson.toJson(list)
-        sharedPreferences.edit().putString(KEY_OPENED_CHAT_LIST, json).apply()
+        chatPrefs.edit().putString(KEY_OPENED_CHAT_LIST, json).apply()
     }
 
     fun loadOpenChats(): MutableList<MessageOpenChatBox> {
-        val json = sharedPreferences.getString(KEY_OPENED_CHAT_LIST, null) ?: return mutableListOf()
+        val json = chatPrefs.getString(KEY_OPENED_CHAT_LIST, null) ?: return mutableListOf()
         val type = object : TypeToken<MutableList<MessageOpenChatBox>>() {}.type
         return Gson().fromJson(json, type)
     }
@@ -117,6 +120,7 @@ class SessionManager(context: Context) {
     // Clear all session data (for logout)
     fun clearSession() {
         sharedPreferences.edit().clear().apply()
+        chatPrefs.edit().clear().apply()
     }
 
     // Check if we have a valid session
