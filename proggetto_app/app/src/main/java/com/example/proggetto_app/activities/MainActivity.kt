@@ -34,6 +34,7 @@
     import com.example.proggetto_app.models.MessageOpenChatBox
     import com.example.proggetto_app.models.db.Chat
     import com.example.proggetto_app.models.db.SendFriendReq
+    import com.google.android.material.bottomnavigation.BottomNavigationView
     import com.google.android.material.bottomsheet.BottomSheetDialog
     import com.google.android.material.floatingactionbutton.FloatingActionButton
     import com.google.android.material.navigation.NavigationView
@@ -84,7 +85,7 @@
             val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
             tabLayout.setupWithViewPager(viewPager)
 
-            val fabButton : FloatingActionButton = findViewById<FloatingActionButton>(R.id.fab_button)
+            val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
 
             // Find the DrawerLayout and the ImageButton
             drawerLayout = findViewById(R.id.drawer_layout)
@@ -108,7 +109,7 @@
             }
 
 
-            fabButton.setOnClickListener {
+            /*fabButton.setOnClickListener {
                 val bottomSheetView = LayoutInflater.from(this).inflate(R.layout.bottomsheetlayout, null)
                 val bottomSheetDialog = BottomSheetDialog(this)
                 bottomSheetDialog.setContentView(bottomSheetView)
@@ -144,6 +145,26 @@
                     createTask()
                 }
                 bottomSheetDialog.show()
+            }*/
+
+            bottomNav.setOnItemSelectedListener { item ->
+                when (item.itemId) {
+                    R.id.nav_msg -> {
+                        //Toast.makeText(this, "Home", Toast.LENGTH_SHORT).show()
+                        selectUserToMsg()
+                        true
+                    }
+                    R.id.nav_addFirend -> {
+                        searchFriendtoAdd()
+                        true
+                    }
+                    R.id.nav_makeTask -> {
+                        //Toast.makeText(this, "Profilo", Toast.LENGTH_SHORT).show()
+                        createTask()
+                        true
+                    }
+                    else -> false
+                }
             }
         }
 
@@ -235,14 +256,14 @@
                 findViewById<TableRow>(R.id.tableRow).visibility = View.GONE
                 findViewById<TabLayout>(R.id.tabLayout).visibility = View.GONE
                 findViewById<ViewPager>(R.id.viewPager).visibility = View.GONE
-                findViewById<FloatingActionButton>(R.id.fab_button).visibility = View.GONE
+                findViewById<BottomNavigationView>(R.id.bottom_navigation).visibility = View.GONE
             }else{
                 // Restore visibility of the views
                 drawerLayout.visibility = View.VISIBLE
                 findViewById<TableRow>(R.id.tableRow).visibility = View.VISIBLE
                 findViewById<TabLayout>(R.id.tabLayout).visibility = View.VISIBLE
                 findViewById<ViewPager>(R.id.viewPager).visibility = View.VISIBLE
-                findViewById<FloatingActionButton>(R.id.fab_button).visibility = View.VISIBLE
+                findViewById<BottomNavigationView>(R.id.bottom_navigation).visibility = View.VISIBLE
             }
         }
 

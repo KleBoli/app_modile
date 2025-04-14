@@ -48,6 +48,8 @@ class OpenedChatFragment : Fragment() {
 
     }
 
+
+    // a volte crasha
     @SuppressLint("NotifyDataSetChanged")
     fun updateChatList() {
         if (::openedchatAdapter.isInitialized) {
