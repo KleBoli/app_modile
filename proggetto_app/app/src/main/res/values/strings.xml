@@ -69,4 +69,14 @@
     
     <string name="consiglio_messaggio">Scrivi un messaggio</string>
     <string name="label_you">Tu</string>
+
+    <string name="profile_page">Profilo</string>
+    <string name="user_information">Informazioni utente</string>
+    <string name="username_effettivo">Username effettivo</string>
+    <string name="nome_effettivo">Nome effettivo</string>
+    <string name="cognome_effettivo">Cognome effettivo</string>
+    <string name="tipo">Tipo</string>
+    <string name="tipo_effettivo">Tipo effettivo</string>
+    <string name="numero_di_telefono_effettivo">Numero di telefono effettivo</string>
+    <string name="password_effettiva">Password effettiva</string>
 </resources>

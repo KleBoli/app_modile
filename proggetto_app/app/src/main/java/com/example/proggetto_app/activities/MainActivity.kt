@@ -182,9 +182,12 @@
                     .load(profilePicUrl)
                     .circleCrop()
                     .into(profilePic)
-            } /*else {
-                profilePic.setImageResource(R.drawable.default_profile_pic)
-            }*/
+            }
+
+            profilePic.setOnClickListener{
+                startActivity(Intent(this, ProfileActivity::class.java))
+                finish()
+            }
         }
 
 

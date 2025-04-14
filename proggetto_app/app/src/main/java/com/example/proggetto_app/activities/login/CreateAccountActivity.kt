@@ -1,6 +1,7 @@
 package com.example.proggetto_app.activities.login
 
 import android.app.Activity
+import android.app.ProgressDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -100,7 +101,7 @@ class CreateAccountActivity : AppCompatActivity() {
     }
 
 
-    private fun openGallery() {
+    fun openGallery() {
         // Android 13+ usa READ_MEDIA_IMAGES
         val permission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             android.Manifest.permission.READ_MEDIA_IMAGES
@@ -286,5 +287,62 @@ class CreateAccountActivity : AppCompatActivity() {
         return matcher.matches()
     }
 
+
+    fun changeProfilePic(username: String) {
+        // Reference to Firebase Storage
+        val storageReference = FirebaseStorage.getInstance().reference
+        val profilePicRef = storageReference.child("profile_pictures/${username}.jpg")
+
+        // Check if an image has been selected (imageUri should be a property of your activity/fragment)
+        if (imageUri != null) {
+            // Show loading indicator
+            val progressDialog = ProgressDialog(this)
+            progressDialog.setTitle("Uploading...")
+            progressDialog.show()
+
+            // Upload image to Firebase Storage
+            profilePicRef.putFile(imageUri!!)
+                .addOnSuccessListener { taskSnapshot ->
+                    // Get download URL
+                    profilePicRef.downloadUrl.addOnSuccessListener { uri ->
+                        // Update the profile picture URL in Firestore
+                        val db = FirebaseFirestore.getInstance()
+                        db.collection("users")
+                            .document(username)
+                            .update("profilePicUrl", uri.toString())
+                            .addOnSuccessListener {
+                                // Save URL to session manager
+                                sessionManager.setProfilePicUrl(uri.toString())
+
+                                // Update UI
+                                Toast.makeText(this, "Profile picture updated successfully", Toast.LENGTH_SHORT).show()
+
+                                // Dismiss progress dialog
+                                progressDialog.dismiss()
+                            }
+                            .addOnFailureListener { e ->
+                                // Handle failure to update Firestore
+                                Toast.makeText(this, "Failed to update profile data", Toast.LENGTH_SHORT).show()
+                                Log.e("ProfileUpdate", "Error updating profile picture URL: ${e.message}")
+                                progressDialog.dismiss()
+                            }
+                    }
+                }
+                .addOnFailureListener { e ->
+                    // Handle failure to upload image
+                    Toast.makeText(this, "Failed to upload image", Toast.LENGTH_SHORT).show()
+                    Log.e("ProfileUpdate", "Error uploading image: ${e.message}")
+                    progressDialog.dismiss()
+                }
+                .addOnProgressListener { taskSnapshot ->
+                    // Show upload progress
+                    val progress = (100.0 * taskSnapshot.bytesTransferred / taskSnapshot.totalByteCount)
+                    progressDialog.setMessage("Uploaded ${progress.toInt()}%")
+                }
+        } else {
+            // No image selected
+            Toast.makeText(this, "Please select an image first", Toast.LENGTH_SHORT).show()
+        }
+    }
 
 }
