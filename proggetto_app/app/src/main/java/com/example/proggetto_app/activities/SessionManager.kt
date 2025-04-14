@@ -30,6 +30,7 @@ class SessionManager(context: Context) {
         private const val KEY_OPENED_CHAT = "openChat"
         private const val KEY_OPENED_CHAT_LIST = "openedChatList"
         private const val KEY_PROFILE_PIC_URL = "profilePicUrl"
+        private const val KEY_PROFILE_PIC_URL_USR_TO_MSG = "profilePicUrlUsrToMsg"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -190,6 +191,15 @@ class SessionManager(context: Context) {
         sharedPreferences.edit().remove(KEY_PROFILE_PIC_URL).apply()
     }
 
+    fun setProfilePicUrlUsrTomsg(url: String) {
+        sharedPreferences.edit().putString(KEY_PROFILE_PIC_URL_USR_TO_MSG, url).apply()
+    }
 
+    fun getProfilePicUrlUsrTomsg(): String? {
+        return sharedPreferences.getString(KEY_PROFILE_PIC_URL_USR_TO_MSG, null)
+    }
 
+    fun clearProfilePicUrlUsrTomsg() {
+        sharedPreferences.edit().remove(KEY_PROFILE_PIC_URL_USR_TO_MSG).apply()
+    }
 } 

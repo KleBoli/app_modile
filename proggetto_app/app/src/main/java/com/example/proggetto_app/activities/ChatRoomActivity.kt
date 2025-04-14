@@ -5,9 +5,11 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
 import com.example.proggetto_app.fragments.ChatRoomFragment
 import com.example.proggetto_app.models.MessageOpenChatBox
@@ -38,7 +40,18 @@ class ChatRoomActivity : AppCompatActivity() {
 
         val backbtn: ImageButton = findViewById(R.id.back_btn)
         val labelUsername: TextView = findViewById(R.id.other_username)
+        val profilePic: ImageView = findViewById<ImageView>(R.id.imageProfilePicChat)
         labelUsername.text = sessionManager.getNameUsrToMessage()
+
+        if (!sessionManager.getProfilePicUrlUsrTomsg().isNullOrEmpty()) {
+            Glide.with(this)
+                .load(sessionManager.getProfilePicUrlUsrTomsg())
+                .circleCrop()
+                .into(profilePic)
+        }else{
+            //profilePic.setImageResource(R.drawable.logo_login)
+        }
+
 
         //quando apre la schermata carico tutti i messaggio della chat
 
@@ -74,13 +87,16 @@ class ChatRoomActivity : AppCompatActivity() {
                         Toast.makeText(this, "Message Sent", Toast.LENGTH_SHORT).show()
                         ch.createOpenedChatBox(sessionManager.getChatRoomId().toString()){ isSuccessful ->
                             if (isSuccessful == true){
-                                var formatTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(currentTimestamp))
-                                val newChat = MessageOpenChatBox(
-                                    sessionManager.getNameUsrToMessage().toString(),
-                                    messageText,
-                                    formatTime.toString()
-                                )
-                                sessionManager.updateOpenChat(newChat)
+                                ch.getUserPfpUri(sessionManager.getNameUsrToMessage().toString()){ uri ->
+                                    var formatTime = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(currentTimestamp))
+                                    val newChat = MessageOpenChatBox(
+                                        sessionManager.getNameUsrToMessage().toString(),
+                                        messageText,
+                                        formatTime.toString(),
+                                        uri.toString()
+                                    )
+                                    sessionManager.updateOpenChat(newChat)
+                                }
                             }
                         }
                     } else {
@@ -99,6 +115,7 @@ class ChatRoomActivity : AppCompatActivity() {
             sessionManager.clearloadChat()
             sessionManager.setShouldLoadChat(true)
             chatFragment.clearMessageslist()
+            sessionManager.clearProfilePicUrlUsrTomsg()
             ch.cleanup()
             startActivity(Intent(this, MainActivity::class.java))
             finish()

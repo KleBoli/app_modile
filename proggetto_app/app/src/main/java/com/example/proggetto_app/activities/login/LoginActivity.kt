@@ -88,7 +88,6 @@ class LoginActivity : AppCompatActivity() {
                     // Also fetch and store the username
                     fb.findUsernameMittente(email) { username ->
                         username?.let { sessionManager.setUsername(it) }
-
                         fb.getProfilePicUrlByEmail(email) { profilePicUrl ->
                             profilePicUrl?.let { sessionManager.setProfilePicUrl(it) }
 
@@ -97,7 +96,6 @@ class LoginActivity : AppCompatActivity() {
                             startActivity(intent)
                             finish()
                         }
-
                     }
                 }
             }

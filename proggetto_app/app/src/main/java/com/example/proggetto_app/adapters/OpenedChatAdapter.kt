@@ -2,9 +2,11 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.adapters.MessageListAdapter.OnMessageClickListener
@@ -41,6 +43,7 @@ class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
         private val messageText: TextView = itemView.findViewById(R.id.last_message_text)
         private val timeText: TextView = itemView.findViewById(R.id.last_message_time_text)
         private val openChatChoosen : LinearLayout = itemView.findViewById<LinearLayout>(R.id.open_chat_choosen)
+        private val imageIconeOpenChatBox : ImageView = itemView.findViewById<ImageView>(R.id.imageProfilePicChat)
 
         fun bind(data: MessageOpenChatBox) {
             var sessionManager: SessionManager
@@ -48,6 +51,16 @@ class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
             messageText.text = data.lastMessage
             timeText.text = data.time
             val position = adapterPosition
+            // Carica immagine con Glide
+            if (data.uri.isNotEmpty()) {
+                Glide.with(itemView.context)
+                    .load(data.uri)
+                    .circleCrop() // Rende l'immagine rotonda
+                    .into(imageIconeOpenChatBox)
+            } else {
+                // Mostra immagine di default se l'uri è vuoto
+                imageIconeOpenChatBox.setImageResource(R.drawable.person)
+            }
             openChatChoosen.setOnClickListener{
                 if (position != RecyclerView.NO_POSITION){
                     sessionManager = SessionManager(context)

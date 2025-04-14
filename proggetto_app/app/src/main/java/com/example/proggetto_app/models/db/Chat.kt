@@ -232,27 +232,28 @@ class Chat {
             }
     }
 
-    // Funzione per gestire la singola chatroom
     private fun processChatroom(
         context: Context,
         chatroom: DocumentSnapshot,
         utente: String,
         callback: (MessageOpenChatBox) -> Unit,
-        seenChatrooms: MutableSet<String>) {
+        seenChatrooms: MutableSet<String>
+    ) {
         val db = FirebaseFirestore.getInstance()
         val chatroomId = chatroom.id
         sessionManager = SessionManager(context)
         val youLabel = context.getString(R.string.label_you)
-        // Evita duplicati
+
         if (seenChatrooms.contains(chatroomId)) return
         seenChatrooms.add(chatroomId)
 
-        // Ottieni il nome dell'altro utente
         val user1 = chatroom.getString("user1")
         val user2 = chatroom.getString("user2")
         val otherUser = if (user1 == utente) user2 else user1 ?: "Sconosciuto"
 
-        // Carica l’ultimo messaggio
+        if (otherUser == null) return
+
+        // Recupera ultimo messaggio
         db.collection("chatrooms")
             .document(chatroomId)
             .collection("messages")
@@ -268,6 +269,7 @@ class Chat {
                     } else {
                         messageContent
                     }
+
                     val timestamp = lastMessageDoc.getTimestamp("timeStamp")
                     val formattedTime = timestamp?.toDate()?.let { date ->
                         val now = Date()
@@ -275,22 +277,42 @@ class Chat {
                         val hours = diffInMillis / (1000 * 60 * 60)
 
                         if (hours > 24) {
-                            SimpleDateFormat("dd/MM", Locale.getDefault()).format(date) // o "dd MMM", "EEE dd", ecc.
+                            SimpleDateFormat("dd/MM", Locale.getDefault()).format(date)
                         } else {
                             SimpleDateFormat("HH:mm", Locale.getDefault()).format(date)
                         }
                     } ?: ""
 
-                    val chat = MessageOpenChatBox(
-                        username = otherUser ?: "Sconosciuto",
-                        lastMessage = lastMessage,
-                        time = formattedTime
-                    )
+                    // 🔍 Ottieni l'immagine profilo dell'altro utente
+                    db.collection("users")
+                        .document(otherUser)
+                        .get()
+                        .addOnSuccessListener { userDoc ->
+                            val profilePicUrl = userDoc.getString("profilePicUrl") ?: ""
 
-                    callback(chat)
+                            val chat = MessageOpenChatBox(
+                                username = otherUser,
+                                lastMessage = lastMessage,
+                                time = formattedTime,
+                                uri = profilePicUrl
+                            )
+
+                            callback(chat)
+                        }
+                        .addOnFailureListener { e ->
+                            // Se non riesce a caricare l'immagine, fallback vuoto
+                            val chat = MessageOpenChatBox(
+                                username = otherUser,
+                                lastMessage = lastMessage,
+                                time = formattedTime,
+                                uri = ""
+                            )
+                            callback(chat)
+                        }
                 }
             }
     }
+
 
 
 
@@ -353,6 +375,20 @@ class Chat {
             .addOnFailureListener { e ->
                 Log.e("createOpenedChatBox", "Errore durante il controllo della ChatBox", e)
                 res(null)
+            }
+    }
+
+    fun getUserPfpUri(user: String, callback: (String?) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        db.collection("users")
+            .document(user)
+            .get()
+            .addOnSuccessListener { document ->
+                val uri = document.getString("profilePicUrl")
+                callback(uri) // può essere null
+            }
+            .addOnFailureListener { exception ->
+                callback(null) // In caso di errore restituisci null
             }
     }
 

@@ -1,15 +1,24 @@
 package com.example.proggetto_app.activities
 
+import android.app.ProgressDialog
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.MediaStore
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.example.proggetto_app.R
 import com.example.proggetto_app.models.db.Account
 import com.bumptech.glide.Glide
 import com.example.proggetto_app.activities.login.CreateAccountActivity
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.storage.FirebaseStorage
 
 class ProfileActivity : AppCompatActivity(){
     private lateinit var buttonIndietro : Button
@@ -17,6 +26,10 @@ class ProfileActivity : AppCompatActivity(){
     private lateinit var ac : Account
     private lateinit var profilePic : ImageView
     private lateinit var cr : CreateAccountActivity
+    private val PICK_IMAGE_REQUEST = 1
+    private val REQUEST_PERMISSION_READ_MEDIA = 100
+    private var imageUri: Uri? = null
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,15 +79,91 @@ class ProfileActivity : AppCompatActivity(){
         }
 
         profilePic.setOnClickListener{
-            cr = CreateAccountActivity()
-            //cr.openGallery()
+            openGallery()
+        }
+    }
+
+    private fun openGallery() {
+        val permission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            android.Manifest.permission.READ_MEDIA_IMAGES
+        } else {
+            android.Manifest.permission.READ_EXTERNAL_STORAGE
         }
 
+        if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) {
+            val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+            startActivityForResult(intent, PICK_IMAGE_REQUEST)
+        } else {
+            ActivityCompat.requestPermissions(this, arrayOf(permission), REQUEST_PERMISSION_READ_MEDIA)
+        }
+    }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_PERMISSION_READ_MEDIA && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            openGallery()
+        }
+    }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == PICK_IMAGE_REQUEST && resultCode == RESULT_OK && data != null) {
+            imageUri = data.data
+            profilePic.setImageURI(imageUri)
 
+            // Salva su Firebase Storage
+            uploadProfilePicToFirebase(imageUri)
+        }
+    }
 
+    private fun uploadProfilePicToFirebase(uri: Uri?) {
+        val username = sessionManager.getUsername()
 
+        // Mostra schermata di caricamento
+        val progressDialog = ProgressDialog(this)
+        progressDialog.setMessage("Caricamento immagine...")
+        progressDialog.setCancelable(false)
+        progressDialog.show()
+
+        if (uri != null && username != null) {
+            val storageRef = FirebaseStorage.getInstance().reference
+            val profilePicRef = storageRef.child("profile_pictures/$username.jpg")
+
+            profilePicRef.putFile(uri)
+                .addOnSuccessListener {
+                    profilePicRef.downloadUrl.addOnSuccessListener { downloadUrl ->
+                        val db = FirebaseFirestore.getInstance()
+                        db.collection("users")
+                            .document(username)
+                            .update("profilePicUrl", downloadUrl.toString())
+                            .addOnSuccessListener {
+                                sessionManager.setProfilePicUrl(downloadUrl.toString())
+                                Glide.with(this)
+                                    .load(downloadUrl)
+                                    .circleCrop()
+                                    .into(profilePic)
+
+                                Toast.makeText(this, "Immagine aggiornata", Toast.LENGTH_SHORT).show()
+                                progressDialog.dismiss()
+                            }
+                            .addOnFailureListener {
+                                progressDialog.dismiss()
+                                Toast.makeText(this, "Errore nel salvataggio su Firestore", Toast.LENGTH_SHORT).show()
+                            }
+                    }.addOnFailureListener {
+                        progressDialog.dismiss()
+                        Toast.makeText(this, "Errore nel recupero URL", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .addOnFailureListener {
+                    progressDialog.dismiss()
+                    Toast.makeText(this, "Errore nel caricamento immagine", Toast.LENGTH_SHORT).show()
+                }
+        } else {
+            progressDialog.dismiss()
+        }
     }
 
 }

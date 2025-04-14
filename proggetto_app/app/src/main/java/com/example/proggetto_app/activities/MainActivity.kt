@@ -3,6 +3,7 @@
     import FriendRequestsFragment
     import PageAdapter
     import android.animation.LayoutTransition
+    import android.annotation.SuppressLint
     import android.app.Dialog
     import android.content.Context
     import android.content.Intent
@@ -165,6 +166,8 @@
                 true // Restituisce true per segnare l'azione come gestita
             }
         }
+
+
         fun setEmailUsernameBurgerMenu(context: Context) {
             profilePic = findViewById(R.id.imageProfilePic)
             labelUsernameBurger = findViewById(R.id.usernameBurgerMenu)
@@ -182,6 +185,8 @@
                     .load(profilePicUrl)
                     .circleCrop()
                     .into(profilePic)
+            }else{
+                //profilePic.setImageResource(R.drawable.logo_login)
             }
 
             profilePic.setOnClickListener{
@@ -324,15 +329,19 @@
             createNewTaskDialog.show()
         }
 
+
         fun createChatRoom(user1: String, user2: String) {
             val ch = Chat()
             ch.createChatRoomDb(user1, user2, this) { chatRoomId ->
                 if (chatRoomId != null) {
                     Log.d("TAG", "Chatroom ID: $chatRoomId")
                     sessionManager.setChatRoomId(chatRoomId)
-                    startActivity(Intent(this, ChatRoomActivity::class.java))
-                    // Finish the MainActivity
-                    finish() // This finishes the MainActivity
+                    ch.getUserPfpUri(sessionManager.getNameUsrToMessage().toString()){ uri ->
+                        sessionManager.setProfilePicUrlUsrTomsg(uri.toString())
+                        startActivity(Intent(this, ChatRoomActivity::class.java))
+                        // Finish the MainActivity
+                        finish() // This finishes the MainActivity
+                    }
                 } else {
                     // Handle the error case if chatRoomId is null
                     Log.w("TAG", "Failed to retrieve or create chatroom")

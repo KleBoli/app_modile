@@ -6,69 +6,71 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".activities.ChatRoomActivity">
+
+    <!-- TOOLBAR -->
     <RelativeLayout
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/main_theme_light"
         android:padding="20dp"
-        android:id="@+id/toolbar"
         android:layout_centerHorizontal="true">
 
+        <ImageButton
+            android:id="@+id/back_btn"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic__arrow_back_24"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="@color/white"
+            android:layout_centerVertical="true" />
+
+        <ImageView
+            android:id="@+id/imageProfilePicChat"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_toEndOf="@id/back_btn"
+            android:layout_marginStart="12dp"
+            android:layout_centerVertical="true"
+            android:background="@drawable/circular_image"
+            android:scaleType="centerCrop" />
+
         <TextView
+            android:id="@+id/other_username"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Username"
             android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="@color/white"
-            android:layout_marginStart="10dp"
-            android:layout_centerVertical="true"
-            android:layout_toRightOf="@id/back_btn"
-            android:id="@+id/other_username"
-            />
-
-        <!-- <include layout="@layout/profile_pic_view"
-             android:layout_width="48dp"
-             android:layout_height="48dp"
-             android:layout_marginStart="10dp"
-             android:layout_toRightOf="@id/back_btn"
-             android:id="@+id/profile_pic_layout"
-             />-->
-
-        <ImageButton
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/ic__arrow_back_24"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="@color/white"
-            android:layout_centerVertical="true"
-            android:id="@+id/back_btn"/>
-
+            android:layout_toEndOf="@id/imageProfilePicChat"
+            android:layout_marginStart="12dp"
+            android:layout_centerVertical="true" />
     </RelativeLayout>
 
+    <!-- CONTENITORE MESSAGGI / FRAGMENT -->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@+id/toolbar"
+        android:layout_below="@id/toolbar"
         android:layout_above="@+id/bottom_layout">
-        <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+        <FrameLayout
             android:id="@+id/fragment_container_chatroom"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
-
     </RelativeLayout>
 
-
-
+    <!-- BARRA INFERIORE PER SCRIVERE -->
     <RelativeLayout
+        android:id="@+id/bottom_layout"
         android:layout_width="match_parent"
         android:layout_height="80dp"
         android:layout_alignParentBottom="true"
-        android:padding="8dp"
-        android:id="@+id/bottom_layout">
-
+        android:padding="8dp">
 
         <EditText
+            android:id="@+id/chat_message_input"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
@@ -80,31 +82,19 @@
             android:background="@drawable/edit_text_rounded_corner"
             android:elevation="4dp"
             android:hint="@string/consiglio_messaggio"
-            android:padding="10dp"
-            android:id="@+id/chat_message_input"/>
+            android:padding="10dp" />
 
         <ImageButton
+            android:id="@+id/message_send_btn"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:src="@drawable/send_svgrepo_com"
             android:layout_alignParentEnd="true"
             android:layout_centerInParent="true"
+            android:src="@drawable/send_svgrepo_com"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/main_theme_light_background"
-            android:id="@+id/message_send_btn"
             android:padding="8dp"
-            android:layout_marginStart="10dp"
-            />
-
-
+            android:layout_marginStart="10dp" />
     </RelativeLayout>
 
-
 </RelativeLayout>
-
-
-
-
-
-
-
