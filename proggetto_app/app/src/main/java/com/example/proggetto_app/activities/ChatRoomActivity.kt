@@ -46,10 +46,12 @@ class ChatRoomActivity : AppCompatActivity() {
         if (!sessionManager.getProfilePicUrlUsrTomsg().isNullOrEmpty()) {
             Glide.with(this)
                 .load(sessionManager.getProfilePicUrlUsrTomsg())
+                .placeholder(R.drawable.person) // mostrata mentre carica
+                .error(R.drawable.person)
                 .circleCrop()
                 .into(profilePic)
         }else{
-            //profilePic.setImageResource(R.drawable.logo_login)
+            profilePic.setImageResource(R.drawable.person)
         }
 
 
