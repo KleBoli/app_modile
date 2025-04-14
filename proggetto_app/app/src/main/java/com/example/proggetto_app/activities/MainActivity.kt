@@ -42,6 +42,7 @@
     import com.google.firebase.Timestamp
     import java.time.Instant
     import java.util.Date
+    import com.bumptech.glide.Glide
 
 
     class MainActivity : AppCompatActivity() {
@@ -49,6 +50,7 @@
         private lateinit var drawerLayout : DrawerLayout;
         private lateinit var labelUsernameBurger: TextView
         private lateinit var labelEmailBurger: TextView
+        private lateinit var profilePic : ImageView
         private var isBurgerMenuInitialized = false
         private lateinit var sessionManager: SessionManager
         private lateinit var notification: SendFriendReq
@@ -74,7 +76,7 @@
             viewPager.adapter = adapter
 
             ch = Chat()
-            ch.getAllOpenedChat(sessionManager.getUsername()!!) { chat ->
+            ch.getAllOpenedChat(this, sessionManager.getUsername()!!) { chat ->
                 sessionManager.updateOpenChat(chat)
                 openChats.add(chat)
 
@@ -107,45 +109,6 @@
                 }
                 openBurgerMenu(navigationView)
             }
-
-
-            /*fabButton.setOnClickListener {
-                val bottomSheetView = LayoutInflater.from(this).inflate(R.layout.bottomsheetlayout, null)
-                val bottomSheetDialog = BottomSheetDialog(this)
-                bottomSheetDialog.setContentView(bottomSheetView)
-                val sharedPreferences = getSharedPreferences("UserPrefs", MODE_PRIVATE)
-                val userType = sharedPreferences.getString("userType", "default")
-                // Apply custom animation to the bottom sheet
-                bottomSheetDialog.window?.setWindowAnimations(R.style.BottomSheetAnimation)
-                if (userType == "Utente"){
-                    val layoutModificaTask: LinearLayout = bottomSheetView.findViewById(R.id.layoutModificaTask)
-                    val layoutCreaTask: LinearLayout = bottomSheetView.findViewById(R.id.layoutCreaTask)
-                    layoutModificaTask.visibility = View.GONE
-                    layoutCreaTask.visibility = View.GONE
-                }
-                // Handle cancel button click
-                val cancelButton = bottomSheetView.findViewById<ImageView>(R.id.cancelButton)
-                cancelButton.setOnClickListener {
-                    bottomSheetDialog.dismiss()
-                }
-
-                val addUser: TextView = bottomSheetView.findViewById<TextView>(R.id.addUser)
-                addUser.setOnClickListener {
-                    searchFriendtoAdd()
-                }
-
-                val messageUser : TextView = bottomSheetView.findViewById<TextView>(R.id.messaggia)
-                messageUser.setOnClickListener{
-                    bottomSheetDialog.dismiss()
-                    selectUserToMsg()
-                }
-
-                val createTask: TextView = bottomSheetView.findViewById<TextView>(R.id.creaTask)
-                createTask.setOnClickListener {
-                    createTask()
-                }
-                bottomSheetDialog.show()
-            }*/
 
             bottomNav.setOnItemSelectedListener { item ->
                 when (item.itemId) {
@@ -202,19 +165,28 @@
                 true // Restituisce true per segnare l'azione come gestita
             }
         }
+        fun setEmailUsernameBurgerMenu(context: Context) {
+            profilePic = findViewById(R.id.imageProfilePic)
+            labelUsernameBurger = findViewById(R.id.usernameBurgerMenu)
+            labelEmailBurger = findViewById(R.id.emailBurgerMenu)
 
-        fun setEmailUsernameBurgerMenu(context : Context){
-            labelUsernameBurger = findViewById<TextView>(R.id.usernameBurgerMenu)
-            labelEmailBurger = findViewById<TextView>(R.id.emailBurgerMenu)
-            if (true) {
-                // Update the email TextView
-                labelEmailBurger.text = sessionManager.getUserEmail()
-                labelUsernameBurger.text = sessionManager.getUsername()
-            } else {
-                labelEmailBurger.text = "No email found"
-                labelUsernameBurger.text = "Guest"
-            }
+            val sessionManager = SessionManager(context)
+
+            labelEmailBurger.text = sessionManager.getUserEmail() ?: "No email found"
+            labelUsernameBurger.text = sessionManager.getUsername() ?: "Guest"
+
+            // Carica immagine del profilo se presente
+            val profilePicUrl = sessionManager.getProfilePicUrl()
+            if (!profilePicUrl.isNullOrEmpty()) {
+                Glide.with(this)
+                    .load(profilePicUrl)
+                    .circleCrop()
+                    .into(profilePic)
+            } /*else {
+                profilePic.setImageResource(R.drawable.default_profile_pic)
+            }*/
         }
+
 
 
 

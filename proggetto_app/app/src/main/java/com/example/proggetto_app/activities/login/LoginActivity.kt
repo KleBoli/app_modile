@@ -89,10 +89,15 @@ class LoginActivity : AppCompatActivity() {
                     fb.findUsernameMittente(email) { username ->
                         username?.let { sessionManager.setUsername(it) }
 
-                        Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show()
-                        val intent = Intent(this, MainActivity::class.java)
-                        startActivity(intent)
-                        finish()
+                        fb.getProfilePicUrlByEmail(email) { profilePicUrl ->
+                            profilePicUrl?.let { sessionManager.setProfilePicUrl(it) }
+
+                            Toast.makeText(this, "Login successful", Toast.LENGTH_SHORT).show()
+                            val intent = Intent(this, MainActivity::class.java)
+                            startActivity(intent)
+                            finish()
+                        }
+
                     }
                 }
             }

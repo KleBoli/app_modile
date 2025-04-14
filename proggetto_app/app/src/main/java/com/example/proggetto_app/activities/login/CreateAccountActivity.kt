@@ -1,7 +1,11 @@
 package com.example.proggetto_app.activities.login
 
+import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.MediaStore
 import android.util.Log
 import android.util.Patterns
 import android.widget.Button
@@ -11,11 +15,14 @@ import android.widget.RadioGroup
 import android.widget.RadioButton
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.storage.FirebaseStorage
 import com.hbb20.CountryCodePicker
 import java.util.regex.Matcher
 import java.util.regex.Pattern
@@ -38,9 +45,12 @@ class CreateAccountActivity : AppCompatActivity() {
     private var tipo: String? = null
     private val TAG = "CreateAccountActivity"
 
-    private val PICK_IMAGE_REQUEST = 1
     private val CAMERA_REQUEST = 2
-    //private var imageUri: Uri? = null
+    private val PICK_IMAGE_REQUEST = 1
+    private val REQUEST_PERMISSION_READ_MEDIA = 100
+
+    private var imageUri: Uri? = null
+    private lateinit var pickImageButton: ImageButton // o ImageView, a seconda del layout
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,31 +85,63 @@ class CreateAccountActivity : AppCompatActivity() {
             }
         }
 
-        val pickImageButton: ImageButton = findViewById(R.id.image_button_profile)
+        pickImageButton = findViewById(R.id.image_button_profile)
+
         pickImageButton.setOnClickListener()
         {
-
+            openGallery()
         }
 
         val buttonCreate: Button = findViewById<Button>(R.id.button_create)
         buttonCreate.setOnClickListener {
+            buttonCreate.isEnabled = false
             writeNewUserOnDb()
         }
     }
 
 
-    /*private fun openGallery() {
-        val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
-        startActivityForResult(intent, PICK_IMAGE_REQUEST)
+    private fun openGallery() {
+        // Android 13+ usa READ_MEDIA_IMAGES
+        val permission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            android.Manifest.permission.READ_MEDIA_IMAGES
+        } else {
+            android.Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+
+        // Se il permesso è già stato concesso, apri la galleria
+        if (ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED) {
+            val intent = Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+            startActivityForResult(intent, PICK_IMAGE_REQUEST)
+        } else {
+            // Altrimenti chiedi il permesso
+            ActivityCompat.requestPermissions(this, arrayOf(permission), REQUEST_PERMISSION_READ_MEDIA)
+        }
     }
+
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_PERMISSION_READ_MEDIA) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                // Permesso concesso, riapri la galleria
+                openGallery()
+            } else {
+                Toast.makeText(this, "Permesso negato per accedere alla galleria", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode == Activity.RESULT_OK && data != null && data.data != null) {
+        if (requestCode == PICK_IMAGE_REQUEST && resultCode == Activity.RESULT_OK && data != null && data.data != null) {
             imageUri = data.data
-            imageViewProfile.setImageURI(imageUri)
+            pickImageButton.setImageURI(imageUri)
         }
-    }*/
+    }
+
 
 
 
@@ -113,6 +155,17 @@ class CreateAccountActivity : AppCompatActivity() {
         val countryCodePicker: CountryCodePicker = findViewById(R.id.login_countrycode)
         val countryCode = countryCodePicker.selectedCountryCode
         val fullPhoneNumber = "+$countryCode$phoneNumber"
+
+        /*if (!isValidPassword(password)) {
+            editTextPassword.error = "Password non abbastanza sicura"
+            return
+        }*/
+
+        if (tipo == null) {
+            Toast.makeText(this, "Seleziona un ruolo", Toast.LENGTH_SHORT).show()
+            return
+        }
+
 
         // Check if any field is empty
         if (nome.isEmpty() || cognome.isEmpty() || username.isEmpty() || email.isEmpty() || password.isEmpty() || phoneNumber.isEmpty()) {
@@ -151,13 +204,14 @@ class CreateAccountActivity : AppCompatActivity() {
         )
 
         // Upload profile picture if selected
-        /*if (imageUri != null) {
+        if (imageUri != null) {
             val storageReference = FirebaseStorage.getInstance().reference
             val profilePicRef = storageReference.child("profile_pictures/${username}.jpg")
             profilePicRef.putFile(imageUri!!)
                 .addOnSuccessListener{
                     profilePicRef.downloadUrl.addOnSuccessListener { uri ->
                         entry["profilePicUrl"] = uri.toString()  // Store the profile image URL
+                        sessionManager.setProfilePicUrl(uri.toString())
                         createAccountInFirebase(entry)
                     }
                 }.addOnFailureListener { e ->
@@ -167,8 +221,8 @@ class CreateAccountActivity : AppCompatActivity() {
                 }
         } else {
             createAccountInFirebase(entry)  // Proceed with account creation if no image is selected
-        }*/
-        createAccountInFirebase(entry)
+        }
+
     }
 
 

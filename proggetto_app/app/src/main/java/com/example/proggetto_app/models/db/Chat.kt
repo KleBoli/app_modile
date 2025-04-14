@@ -16,6 +16,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import com.example.proggetto_app.R
 
 class Chat {
     private lateinit var db : FirebaseFirestore
@@ -202,7 +203,7 @@ class Chat {
             }
     }
 
-    fun getAllOpenedChat(utente: String, callback: (MessageOpenChatBox) -> Unit) {
+    fun getAllOpenedChat(context: Context, utente: String, callback: (MessageOpenChatBox) -> Unit) {
         val db = FirebaseFirestore.getInstance()
         val chatBoxRef = db.collection("chatrooms")
 
@@ -212,14 +213,14 @@ class Chat {
         chatBoxRef.whereEqualTo("user1", utente).get()
             .addOnSuccessListener { result1 ->
                 for (chatroom in result1) {
-                    processChatroom(chatroom, utente, callback, chats)
+                    processChatroom(context,chatroom, utente, callback, chats)
                 }
 
                 // Seconda query: dove user2 == utente
                 chatBoxRef.whereEqualTo("user2", utente).get()
                     .addOnSuccessListener { result2 ->
                         for (chatroom in result2) {
-                            processChatroom(chatroom, utente, callback, chats)
+                            processChatroom(context,chatroom, utente, callback, chats)
                         }
                     }
                     .addOnFailureListener { e ->
@@ -233,13 +234,15 @@ class Chat {
 
     // Funzione per gestire la singola chatroom
     private fun processChatroom(
+        context: Context,
         chatroom: DocumentSnapshot,
         utente: String,
         callback: (MessageOpenChatBox) -> Unit,
         seenChatrooms: MutableSet<String>) {
         val db = FirebaseFirestore.getInstance()
         val chatroomId = chatroom.id
-
+        sessionManager = SessionManager(context)
+        val youLabel = context.getString(R.string.label_you)
         // Evita duplicati
         if (seenChatrooms.contains(chatroomId)) return
         seenChatrooms.add(chatroomId)
@@ -259,7 +262,12 @@ class Chat {
             .addOnSuccessListener { messages ->
                 if (!messages.isEmpty) {
                     val lastMessageDoc = messages.documents[0]
-                    val lastMessage = lastMessageDoc.getString("message") ?: ""
+                    val messageContent = lastMessageDoc.getString("message") ?: ""
+                    val lastMessage = if (utente == lastMessageDoc.getString("sender")) {
+                        "$youLabel: $messageContent"
+                    } else {
+                        messageContent
+                    }
                     val timestamp = lastMessageDoc.getTimestamp("timeStamp")
                     val formattedTime = timestamp?.toDate()?.let { date ->
                         val now = Date()

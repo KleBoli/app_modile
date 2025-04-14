@@ -162,4 +162,23 @@ class FirebaseUtil {
         // You'll need to implement this part to send via your server
         // or use Firebase Cloud Functions
     }
+
+    fun getProfilePicUrlByEmail(email: String, callback: (String?) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        db.collection("users")
+            .whereEqualTo("email", email)
+            .get()
+            .addOnSuccessListener { documents ->
+                if (!documents.isEmpty) {
+                    val url = documents.documents[0].getString("profilePicUrl")
+                    callback(url)
+                } else {
+                    callback(null)
+                }
+            }
+            .addOnFailureListener {
+                callback(null)
+            }
+    }
+
 }

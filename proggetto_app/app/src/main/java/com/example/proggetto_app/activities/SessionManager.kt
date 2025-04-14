@@ -29,6 +29,7 @@ class SessionManager(context: Context) {
         private const val KEY_LOAD_CHAT = "loadChat"
         private const val KEY_OPENED_CHAT = "openChat"
         private const val KEY_OPENED_CHAT_LIST = "openedChatList"
+        private const val KEY_PROFILE_PIC_URL = "profilePicUrl"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -121,6 +122,7 @@ class SessionManager(context: Context) {
     fun clearSession() {
         sharedPreferences.edit().clear().apply()
         chatPrefs.edit().clear().apply()
+        clearProfilePicUrl()
     }
 
     // Check if we have a valid session
@@ -176,17 +178,18 @@ class SessionManager(context: Context) {
         return sharedPreferences.getBoolean("SHOULD_LOAD_CHAT", false)
     }
 
-    fun setopenChat(flag: Boolean) {
-        sharedPreferences.edit().putBoolean(KEY_LOAD_CHAT, flag).apply()
+    fun setProfilePicUrl(url: String) {
+        sharedPreferences.edit().putString(KEY_PROFILE_PIC_URL, url).apply()
     }
 
-    fun getopenChat(): Boolean {
-        return sharedPreferences.getBoolean(KEY_LOAD_CHAT, false)
+    fun getProfilePicUrl(): String? {
+        return sharedPreferences.getString(KEY_PROFILE_PIC_URL, null)
     }
 
-    fun clearopenChat(){
-        sharedPreferences.edit().remove(KEY_LOAD_CHAT).apply()
+    fun clearProfilePicUrl() {
+        sharedPreferences.edit().remove(KEY_PROFILE_PIC_URL).apply()
     }
+
 
 
 } 
