@@ -31,6 +31,8 @@ class SessionManager(context: Context) {
         private const val KEY_OPENED_CHAT_LIST = "openedChatList"
         private const val KEY_PROFILE_PIC_URL = "profilePicUrl"
         private const val KEY_PROFILE_PIC_URL_USR_TO_MSG = "profilePicUrlUsrToMsg"
+        private const val KEY_NOTIFICATIONS_ENABLED = "notificationsEnabled"
+
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -202,4 +204,17 @@ class SessionManager(context: Context) {
     fun clearProfilePicUrlUsrTomsg() {
         sharedPreferences.edit().remove(KEY_PROFILE_PIC_URL_USR_TO_MSG).apply()
     }
+
+    fun setNotificationEnabled(enabled: Boolean) {
+        sharedPreferences.edit().putBoolean(KEY_NOTIFICATIONS_ENABLED, enabled).apply()
+    }
+
+    fun isNotificationEnabled(): Boolean {
+        return sharedPreferences.getBoolean(KEY_NOTIFICATIONS_ENABLED, true) // true di default
+    }
+
+    fun clearNotificationSetting() {
+        sharedPreferences.edit().remove(KEY_NOTIFICATIONS_ENABLED).apply()
+    }
+
 } 

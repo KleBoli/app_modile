@@ -79,4 +79,5 @@
     <string name="tipo_effettivo">Tipo effettivo</string>
     <string name="numero_di_telefono_effettivo">Numero di telefono effettivo</string>
     <string name="password_effettiva">Password effettiva</string>
+    <string name="geolocalizza">Posizione</string>
 </resources>

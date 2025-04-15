@@ -1,8 +1,13 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_msg"
-        android:icon="@drawable/baseline_chat_24"
+        android:icon="@drawable/chat_conversation_svgrepo_com"
         android:title="@string/messaggia" />
+
+    <item
+        android:id="@+id/nav_geo"
+        android:icon="@drawable/globe"
+        android:title="@string/geolocalizza" />
     <item
         android:id="@+id/nav_addFirend"
         android:icon="@drawable/baseline_add_reaction_24"

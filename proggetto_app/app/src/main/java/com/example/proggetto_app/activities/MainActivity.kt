@@ -48,6 +48,7 @@
 
     class MainActivity : AppCompatActivity() {
         private lateinit var burgerMenu : ImageButton
+        private lateinit var buttonNotfication : ImageButton
         private lateinit var drawerLayout : DrawerLayout;
         private lateinit var labelUsernameBurger: TextView
         private lateinit var labelEmailBurger: TextView
@@ -93,9 +94,40 @@
             // Find the DrawerLayout and the ImageButton
             drawerLayout = findViewById(R.id.drawer_layout)
             burgerMenu = findViewById(R.id.burgerMenu)
+            buttonNotfication = findViewById(R.id.notificationOn)
 
 
             sessionManager = SessionManager(this)
+
+            // Inizializzazione icona all'avvio
+            val currentState = sessionManager.isNotificationEnabled()
+            val initialIcon = if (currentState) {
+                R.drawable.notification_bell_on_svgrepo_com
+            } else {
+                R.drawable.notification_bell_off_svgrepo_com
+            }
+            buttonNotfication.setImageResource(initialIcon)
+
+            buttonNotfication.setOnClickListener {
+                val enabled = sessionManager.isNotificationEnabled()
+                val newState = !enabled
+
+                sessionManager.setNotificationEnabled(newState)
+
+                // Cambia icona con animazione fade-in
+                val newIcon = if (newState) {
+                    R.drawable.notification_bell_on_svgrepo_com
+                } else {
+                    R.drawable.notification_bell_off_svgrepo_com
+                }
+
+                // Fai una semplice animazione di fade-out + setImageResource + fade-in
+                buttonNotfication.animate().alpha(0f).setDuration(150).withEndAction {
+                    buttonNotfication.setImageResource(newIcon)
+                    buttonNotfication.animate().alpha(1f).setDuration(150).start()
+                }.start()
+            }
+
 
 
             // Set up the burger menu to open the drawer
@@ -116,6 +148,10 @@
                     R.id.nav_msg -> {
                         //Toast.makeText(this, "Home", Toast.LENGTH_SHORT).show()
                         selectUserToMsg()
+                        true
+                    }
+                    R.id.nav_geo -> {
+                        Toast.makeText(this, "Posizione", Toast.LENGTH_SHORT).show()
                         true
                     }
                     R.id.nav_addFirend -> {
