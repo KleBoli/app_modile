@@ -44,6 +44,10 @@
     import java.time.Instant
     import java.util.Date
     import com.bumptech.glide.Glide
+    import com.google.firebase.auth.FirebaseAuth
+    import com.google.firebase.database.FirebaseDatabase
+    import com.google.firebase.firestore.FirebaseFirestore
+    import com.google.firebase.messaging.FirebaseMessaging
 
 
     class MainActivity : AppCompatActivity() {
@@ -166,6 +170,7 @@
                     else -> false
                 }
             }
+            getFCMToken()
         }
 
 
@@ -328,6 +333,31 @@
             // Show the dialog
             addUserDialog.show()
         }
+
+        fun getFCMToken() {
+            FirebaseMessaging.getInstance().token
+                .addOnSuccessListener { token ->
+                    Log.d("FCM Token", token)
+
+                    // Salva il token nel database (se vuoi)
+                    val db = FirebaseFirestore.getInstance()
+                    val userId = sessionManager.getUsername()
+                    if (userId != null) {
+                        db.collection("users").document(userId)
+                            .update("fcmToken", token)
+                            .addOnSuccessListener {
+                                Log.d("FCM Token", "Token aggiornato in Firestore")
+                            }
+                            .addOnFailureListener { e ->
+                                Log.e("FCM Token", "Errore nell'aggiornare il token", e)
+                            }
+                    }
+                }
+                .addOnFailureListener { e ->
+                    Log.e("FCM Token", "Errore nel recuperare il token", e)
+                }
+        }
+
 
         fun createTask(){
             // Inflate the new user view

@@ -6,5 +6,5 @@ data class Profile(
     var email : String,
     var tipo : String,
     var numerTelefono : String,
-    var pass : String
+    var pass : String,
 )
