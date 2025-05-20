@@ -296,7 +296,7 @@
         override fun onResume() {
             super.onResume()
             if (sessionManager.shouldLoadChat()) {
-                selectUserToMsg()
+                //selectUserToMsg()
                 sessionManager.setShouldLoadChat(false)  // Resetta il flag
             }
         }
