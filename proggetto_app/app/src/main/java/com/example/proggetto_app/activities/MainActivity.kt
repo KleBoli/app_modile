@@ -155,7 +155,8 @@
                         true
                     }
                     R.id.nav_geo -> {
-                        Toast.makeText(this, "Posizione", Toast.LENGTH_SHORT).show()
+                        //Toast.makeText(this, "Posizione", Toast.LENGTH_SHORT).show()
+                        mostraPosizione()
                         true
                     }
                     R.id.nav_addFirend -> {
@@ -356,6 +357,11 @@
                 .addOnFailureListener { e ->
                     Log.e("FCM Token", "Errore nel recuperare il token", e)
                 }
+        }
+
+        fun mostraPosizione(){
+            startActivity(Intent(this, MapsActivity::class.java))
+            finish()
         }
 
 

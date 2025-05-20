@@ -130,7 +130,6 @@ class ProfileActivity : AppCompatActivity(){
         if (uri != null && username != null) {
             val storageRef = FirebaseStorage.getInstance().reference
             val profilePicRef = storageRef.child("profile_pictures/$username.jpg")
-
             profilePicRef.putFile(uri)
                 .addOnSuccessListener {
                     profilePicRef.downloadUrl.addOnSuccessListener { downloadUrl ->
@@ -144,7 +143,6 @@ class ProfileActivity : AppCompatActivity(){
                                     .load(downloadUrl)
                                     .circleCrop()
                                     .into(profilePic)
-
                                 Toast.makeText(this, "Immagine aggiornata", Toast.LENGTH_SHORT).show()
                                 progressDialog.dismiss()
                             }
