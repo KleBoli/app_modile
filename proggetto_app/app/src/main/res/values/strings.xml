@@ -49,7 +49,7 @@
 
     <string name="nav_header_title">Username utente</string>
     <string name="nav_header_subtitle">Email utente</string>
-    
+
     <string name="burger_menu_home">Home</string>
     <string name="burger_menu_logout">Esci</string>
     <string name="burger_menu_lista_amici">Seguiti</string>
@@ -62,11 +62,11 @@
     <string name="create_button_task">Crea task</string>
     <string name="assegna_task">Assegna task</string>
     <string name="time_expire_task_title">Ora scadenza</string>
-    
+
     <string name="aggingi_utente">Aggiungi</string>
     <string name="messaggia">Messaggia</string>
     <string name="ChiudiMessageListButton">Chiudi</string>
-    
+
     <string name="consiglio_messaggio">Scrivi un messaggio</string>
     <string name="label_you">Tu</string>
 
@@ -80,4 +80,5 @@
     <string name="numero_di_telefono_effettivo">Numero di telefono effettivo</string>
     <string name="password_effettiva">Password effettiva</string>
     <string name="geolocalizza">Posizione</string>
+    <string name="title_activity_maps">MapsActivity</string>
 </resources>
