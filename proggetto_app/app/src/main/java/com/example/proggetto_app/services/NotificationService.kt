@@ -18,7 +18,6 @@ class NotificationService : FirebaseMessagingService() {
         remoteMessage.notification?.let { notification ->
             val senderName = remoteMessage.data["senderName"] ?: "Unknown"
             val message = remoteMessage.data["message"] ?: notification.body ?: "You have a new friend request"
-
             NotificationHelper(applicationContext).showFriendRequestNotification(
                 senderName,
                 message
@@ -29,7 +28,6 @@ class NotificationService : FirebaseMessagingService() {
         if (remoteMessage.notification == null && remoteMessage.data.isNotEmpty()) {
             val senderName = remoteMessage.data["senderName"] ?: "Unknown"
             val message = remoteMessage.data["message"] ?: "You have a new friend request"
-
             NotificationHelper(applicationContext).showFriendRequestNotification(
                 senderName,
                 message

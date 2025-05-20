@@ -213,9 +213,7 @@
             profilePic = findViewById(R.id.imageProfilePic)
             labelUsernameBurger = findViewById(R.id.usernameBurgerMenu)
             labelEmailBurger = findViewById(R.id.emailBurgerMenu)
-
             val sessionManager = SessionManager(context)
-
             labelEmailBurger.text = sessionManager.getUserEmail() ?: "No email found"
             labelUsernameBurger.text = sessionManager.getUsername() ?: "Guest"
 
