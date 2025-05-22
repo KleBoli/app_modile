@@ -326,7 +326,7 @@ class SendFriendReq  {
         val sessionManager = SessionManager(context)
         val localDateTime = sessionManager.getLastCheckedTime()
         val zonedDateTime = localDateTime.atZone(ZoneId.systemDefault())
-       // val timestamp = Timestamp(zonedDateTime.toEpochSecond(), zonedDateTime.nano)
+        // val timestamp = Timestamp(zonedDateTime.toEpochSecond(), zonedDateTime.nano)
 
         // Listen for new notifications in the 'notification' collection, based on timestamp
         db.collection("notification")
@@ -358,29 +358,34 @@ class SendFriendReq  {
         notificationHelper.showFriendRequestNotification(senderName, message)
     }
 
-    fun acceptedFirendReqNotifi(context: Context, user : String, owner : String){
-        val sessionManager : SessionManager = SessionManager(context)
+    fun acceptedFriendReqNotifi(context: Context, user: String, owner: String) {
+        val sessionManager = SessionManager(context)
         val db = FirebaseFirestore.getInstance()
-
-
-
         val userRef = db.collection("users").document(owner)
+
         userRef.collection("listaAmici")
-            //.whereGreaterThan("timestamp", timestamp)  // Filter based on the last checked time
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     Log.w("Firestore", "Listen failed.", error)
                     return@addSnapshotListener
                 }
+
                 if (snapshot != null && !snapshot.isEmpty) {
-                    // Trigger a notification on the receiver's device
-                    //showNotification(context, senderId, message)
-                    if (sessionManager.getUsername() == owner){
-                        showNotification(context, user, "ha accettato la tua richiesta di amicizia ")
+                    for (docChange in snapshot.documentChanges) {
+
+                            // Mostra la notifica solo se l'utente loggato è il "proprietario" (owner)
+                            if (sessionManager.getUsername().toString() == owner) {
+                                showNotification(
+                                    context,
+                                    user,
+                                    "ha accettato la tua richiesta di amicizia"
+                                )
+                            }
                     }
                 }
             }
     }
+
 
 }
 
