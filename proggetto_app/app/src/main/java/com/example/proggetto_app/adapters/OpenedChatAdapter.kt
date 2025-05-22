@@ -14,6 +14,7 @@ import com.example.proggetto_app.models.MessageOpenChatBox
 
 class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
                         private val onOpenClickListener: OnOpenChatClickListener,
+                        private val onDeleteChatListener: OnChatDeleteClickListener,
                         private val context: Context) :
     RecyclerView.Adapter<OpenedChatAdapter.OpenedChatViewHolder>() {
 
@@ -26,6 +27,11 @@ class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
     interface OnOpenChatClickListener {
         fun onOpenChatUserClick()
     }
+
+    interface OnChatDeleteClickListener {
+        fun onDeleteChat(username: String, position: Int)
+    }
+
 
     override fun onBindViewHolder(holder: OpenedChatViewHolder, position: Int) {
         holder.bind(openChats[position])
@@ -44,6 +50,7 @@ class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
         private val timeText: TextView = itemView.findViewById(R.id.last_message_time_text)
         private val openChatChoosen : LinearLayout = itemView.findViewById<LinearLayout>(R.id.open_chat_choosen)
         private val imageIconeOpenChatBox : ImageView = itemView.findViewById<ImageView>(R.id.imageProfilePicChat)
+        private val cancelChatBox : ImageView = itemView.findViewById(R.id.cancelChat)
 
         fun bind(data: MessageOpenChatBox) {
             var sessionManager: SessionManager
@@ -68,6 +75,13 @@ class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
                     onOpenClickListener.onOpenChatUserClick()
                 }
             }
+
+            cancelChatBox.setOnClickListener {
+                if (position != RecyclerView.NO_POSITION) {
+                    onDeleteChatListener.onDeleteChat(data.username, position)
+                }
+            }
+
 
         }
     }

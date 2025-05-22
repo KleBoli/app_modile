@@ -48,11 +48,35 @@
                 android:layout_marginEnd="10dp"
                 android:id="@+id/last_message_time_text"/>
         </RelativeLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:text="+000000000000"
-            android:id="@+id/last_message_text"/>
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="8dp">
+
+            <TextView
+                android:id="@+id/last_message_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:ellipsize="end"
+                tools:text="+000000000000 molto lungo molto lungo molto lungo"
+                android:layout_marginEnd="8dp"/>
+
+            <ImageView
+                android:id="@+id/cancelChat"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/delete_2_svgrepo_com"
+                android:layout_gravity="center"
+                android:layout_margin="4dp"/>
+        </LinearLayout>
+
+
+
     </LinearLayout>
+
+
 </LinearLayout>
