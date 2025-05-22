@@ -66,6 +66,9 @@ class ChatRoomAdapter(private val messages: MutableList<MessageSent>) : Recycler
         private val timestampViewCurrUsr: TextView = itemView.findViewById(R.id.message_timestamp_currentUsr)
 
         fun bind(message: String, isCurrentUser: Boolean, timestamp: Long?) {
+            textViewLeft.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+            textViewRight.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+
             // Set message text and align layout based on the user
             if (isCurrentUser) {
                 textViewRight.text = message

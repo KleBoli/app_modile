@@ -2,6 +2,8 @@ package com.example.proggetto_app.activities
 
 
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
 import android.os.Bundle
 import android.widget.EditText
 import android.widget.ImageButton
@@ -9,13 +11,18 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
 import com.example.proggetto_app.fragments.ChatRoomFragment
 import com.example.proggetto_app.models.MessageOpenChatBox
 import com.example.proggetto_app.models.db.Chat
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import java.text.SimpleDateFormat
 import java.util.Date
+import android.Manifest
 import java.util.Locale
 
 class ChatRoomActivity : AppCompatActivity() {
@@ -23,6 +30,8 @@ class ChatRoomActivity : AppCompatActivity() {
     private lateinit var ch : Chat
     private lateinit var chatFragment: ChatRoomFragment  // Fragment reference
     private lateinit var main : MainActivity
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
+
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,8 +40,10 @@ class ChatRoomActivity : AppCompatActivity() {
         sessionManager = SessionManager(this)
         chatFragment = ChatRoomFragment()
         ch = Chat()
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         val msgInput: EditText = findViewById(R.id.chat_message_input)
         val sendBtn: ImageButton = findViewById(R.id.message_send_btn)
+        val sendLocationBtn: ImageButton = findViewById(R.id.location_btn)
         // Dynamically add the fragment
         if (savedInstanceState == null) {
             openChatFragment()
@@ -72,6 +83,12 @@ class ChatRoomActivity : AppCompatActivity() {
                 }
             }
         }
+
+
+        sendLocationBtn.setOnClickListener {
+            sendCurrentLocation()
+        }
+
 
         sendBtn.setOnClickListener {
             val messageText = msgInput.text.toString()
@@ -123,6 +140,41 @@ class ChatRoomActivity : AppCompatActivity() {
             finish()
         }
     }
+
+    private fun sendCurrentLocation() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 1)
+            return
+        }
+
+        fusedLocationClient.lastLocation.addOnSuccessListener { location: Location? ->
+            if (location != null) {
+                val latitude = location.latitude
+                val longitude = location.longitude
+                val mapsUrl = "https://www.google.com/maps?q=$latitude,$longitude"
+
+                val senderUsername = sessionManager.getUsername().toString()
+                val receiverUsername = sessionManager.getNameUsrToMessage().toString()
+                val currentTimestamp = System.currentTimeMillis()
+
+                // Optimistic update in chat
+                chatFragment.onNewMessage("Posizione: $mapsUrl", true, currentTimestamp)
+
+                // Send to DB
+                ch.writeMsgOnDb(senderUsername, receiverUsername, mapsUrl) { isSuccessful ->
+                    if (isSuccessful) {
+                        Toast.makeText(this, "Posizione inviata", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(this, "Errore invio posizione", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } else {
+                Toast.makeText(this, "Impossibile ottenere la posizione", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
 
 
 

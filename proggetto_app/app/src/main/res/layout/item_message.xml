@@ -15,12 +15,14 @@
         android:orientation="vertical">
 
         <TextView
+            android:id="@+id/left_chat_textview"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/white"
             android:textSize="18sp"
-            android:text="Hello"
-            android:id="@+id/left_chat_textview"/>
+            android:autoLink="web"
+            android:linksClickable="true" />
+
 
         <!-- Timestamp for left chat -->
         <TextView
@@ -49,7 +51,10 @@
             android:layout_height="wrap_content"
             android:text="@string/consiglio_messaggio"
             android:textColor="@color/white"
-            android:textSize="18sp" />
+            android:textSize="18sp"
+            android:autoLink="web"
+            android:linksClickable="true" />
+
 
         <!-- Timestamp for right chat -->
         <TextView
