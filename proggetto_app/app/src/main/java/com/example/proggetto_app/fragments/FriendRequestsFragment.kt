@@ -50,7 +50,9 @@ class FriendRequestsFragment : Fragment() {
                 Toast.makeText(requireContext(), "Friend request accepted", Toast.LENGTH_SHORT).show()
                 val fr = SendFriendReq()
                 fr.acceptFriendReq(friendRequest.friendNameSender, friendRequest.friendNameReceiver)
+                fr.acceptedFriendReqNotifi(requireContext(), friendRequest.friendNameReceiver, friendRequest.friendNameSender)
                 fr.cancelEntry(friendRequest.ID)
+
             }
         })
 

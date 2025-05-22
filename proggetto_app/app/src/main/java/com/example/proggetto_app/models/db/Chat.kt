@@ -392,6 +392,39 @@ class Chat {
             }
     }
 
+    fun deleteChatRoomBetweenUsers(userA: String, userB: String) {
+        val db = FirebaseFirestore.getInstance()
+        val chatroomsRef = db.collection("chatrooms")
+
+        // Controlliamo entrambi gli ordini: (user1=A, user2=B) e (user1=B, user2=A)
+        chatroomsRef
+            .whereIn("user1", listOf(userA, userB))
+            .whereIn("user2", listOf(userA, userB))
+            .get()
+            .addOnSuccessListener { documents ->
+                for (document in documents) {
+                    val u1 = document.getString("user1")
+                    val u2 = document.getString("user2")
+
+                    // Verifica che sia effettivamente la combinazione giusta (evita falsi positivi)
+                    if ((u1 == userA && u2 == userB) || (u1 == userB && u2 == userA)) {
+                        chatroomsRef.document(document.id)
+                            .delete()
+                            .addOnSuccessListener {
+                                Log.d("ChatDelete", "Chatroom ${document.id} deleted.")
+                            }
+                            .addOnFailureListener { e ->
+                                Log.w("ChatDelete", "Error deleting chatroom", e)
+                            }
+                    }
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.w("ChatDelete", "Error getting chatrooms", e)
+            }
+    }
+
+
 
 
     // Ricordati di chiamare questa funzione quando esci dalla chat

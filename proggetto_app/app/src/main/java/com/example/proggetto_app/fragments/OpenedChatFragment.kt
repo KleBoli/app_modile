@@ -12,12 +12,14 @@ import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.adapters.MessageListAdapter
 import com.example.proggetto_app.fragments.MessageListFragment
 import com.example.proggetto_app.models.MessageOpenChatBox
+import com.example.proggetto_app.models.db.Chat
 
 class OpenedChatFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var openedchatAdapter: OpenedChatAdapter
     private lateinit var sessionManager: SessionManager
+    private lateinit var ch: Chat
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -34,11 +36,30 @@ class OpenedChatFragment : Fragment() {
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
         sessionManager = SessionManager(requireContext())
-        openedchatAdapter = OpenedChatAdapter(mainActivity.openChats, object : OpenedChatAdapter.OnOpenChatClickListener {
-            override fun onOpenChatUserClick() {
-                mainActivity.createChatRoom(sessionManager.getNameUsrToMessage().toString(), sessionManager.getUsername().toString())
-            }
-        }, requireContext())
+        openedchatAdapter = OpenedChatAdapter(
+            mainActivity.openChats,
+            object : OpenedChatAdapter.OnOpenChatClickListener {
+                override fun onOpenChatUserClick() {
+                    mainActivity.createChatRoom(
+                        sessionManager.getNameUsrToMessage().toString(),
+                        sessionManager.getUsername().toString()
+                    )
+                }
+            },
+            object : OpenedChatAdapter.OnChatDeleteClickListener {
+                override fun onDeleteChat(username: String, position: Int) {
+                    // Rimuovi dalla lista e notifica l'adapter
+                    mainActivity.openChats.removeAt(position)
+                    openedchatAdapter.notifyItemRemoved(position)
+                    ch = Chat()
+
+                    // Elimina da Firebase (se vuoi farlo qui)
+                    ch.deleteChatRoomBetweenUsers(sessionManager.getUsername().toString(), username)
+                }
+            },
+            requireContext()
+        )
+
         recyclerView.adapter = openedchatAdapter
 
     }

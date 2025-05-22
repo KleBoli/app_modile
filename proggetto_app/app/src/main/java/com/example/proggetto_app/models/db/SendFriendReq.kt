@@ -304,7 +304,7 @@ class SendFriendReq  {
         val friendRequest = hashMapOf(
             "senderId" to sender,  // current user's ID
             "receiverId" to receiver,  // the person who will receive the friend request
-            "message" to "$sender wants to be your friend",
+            "message" to "wants to be your friend",
             "timestamp" to FieldValue.serverTimestamp()  // Add a timestamp to track when the request was made
         )
 
@@ -326,7 +326,7 @@ class SendFriendReq  {
         val sessionManager = SessionManager(context)
         val localDateTime = sessionManager.getLastCheckedTime()
         val zonedDateTime = localDateTime.atZone(ZoneId.systemDefault())
-       // val timestamp = Timestamp(zonedDateTime.toEpochSecond(), zonedDateTime.nano)
+        // val timestamp = Timestamp(zonedDateTime.toEpochSecond(), zonedDateTime.nano)
 
         // Listen for new notifications in the 'notification' collection, based on timestamp
         db.collection("notification")
@@ -354,9 +354,44 @@ class SendFriendReq  {
     }
 
     fun showNotification(context: Context, senderName: String, message: String) {
-        /**val notificationHelper = NotificationHelper(context)
-        notificationHelper.showFriendRequestNotification(senderName, message)**/
+        val notificationHelper = NotificationHelper(context)
+        notificationHelper.showFriendRequestNotification(senderName, message)
     }
 
+    fun acceptedFriendReqNotifi(context: Context, user: String, owner: String) {
+        val sessionManager = SessionManager(context)
+        val db = FirebaseFirestore.getInstance()
+        val userRef = db.collection("users").document(owner)
+
+        userRef.collection("listaAmici")
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.w("Firestore", "Listen failed.", error)
+                    return@addSnapshotListener
+                }
+
+                if (snapshot != null && !snapshot.isEmpty) {
+                    for (docChange in snapshot.documentChanges) {
+
+                            // Mostra la notifica solo se l'utente loggato è il "proprietario" (owner)
+                            if (sessionManager.getUsername().toString() == owner) {
+                                showNotification(
+                                    context,
+                                    user,
+                                    "ha accettato la tua richiesta di amicizia"
+                                )
+                            }
+                    }
+                }
+            }
+    }
+
+
 }
+
+
+
+
+
+
 
