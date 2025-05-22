@@ -153,16 +153,17 @@ class ChatRoomActivity : AppCompatActivity() {
                 val latitude = location.latitude
                 val longitude = location.longitude
                 val mapsUrl = "https://www.google.com/maps?q=$latitude,$longitude"
+                val msgLocation = "Posizione: $mapsUrl"
 
                 val senderUsername = sessionManager.getUsername().toString()
                 val receiverUsername = sessionManager.getNameUsrToMessage().toString()
                 val currentTimestamp = System.currentTimeMillis()
 
                 // Optimistic update in chat
-                chatFragment.onNewMessage("Posizione: $mapsUrl", true, currentTimestamp)
+                chatFragment.onNewMessage(msgLocation, true, currentTimestamp)
 
                 // Send to DB
-                ch.writeMsgOnDb(senderUsername, receiverUsername, mapsUrl) { isSuccessful ->
+                ch.writeMsgOnDb(senderUsername, receiverUsername, msgLocation) { isSuccessful ->
                     if (isSuccessful) {
                         Toast.makeText(this, "Posizione inviata", Toast.LENGTH_SHORT).show()
                     } else {

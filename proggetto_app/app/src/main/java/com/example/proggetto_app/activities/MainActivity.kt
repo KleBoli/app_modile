@@ -1,5 +1,4 @@
     package com.example.proggetto_app.activities
-
     import FriendRequestsFragment
     import PageAdapter
     import android.animation.LayoutTransition
@@ -9,7 +8,6 @@
     import android.content.Intent
     import android.os.Bundle
     import android.util.Log
-
     import android.view.Gravity
     import android.view.LayoutInflater
     import android.view.View
@@ -22,7 +20,6 @@
     import android.widget.TableRow
     import android.widget.TextView
     import android.widget.Toast
-
     import androidx.appcompat.app.AppCompatActivity
     import androidx.core.view.GravityCompat
     import androidx.drawerlayout.widget.DrawerLayout
@@ -48,7 +45,6 @@
     import com.google.firebase.database.FirebaseDatabase
     import com.google.firebase.firestore.FirebaseFirestore
     import com.google.firebase.messaging.FirebaseMessaging
-
 
     class MainActivity : AppCompatActivity() {
         private lateinit var burgerMenu : ImageButton
