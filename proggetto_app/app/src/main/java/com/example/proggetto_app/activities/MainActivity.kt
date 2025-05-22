@@ -293,7 +293,8 @@
             super.onResume()
             if (sessionManager.shouldLoadChat()) {
                 //selectUserToMsg()
-                sessionManager.setShouldLoadChat(false)  // Resetta il flag
+                sessionManager.setloadChat(false)
+                sessionManager.setShouldLoadChat(true)  // Resetta il flag
             }
         }
 
