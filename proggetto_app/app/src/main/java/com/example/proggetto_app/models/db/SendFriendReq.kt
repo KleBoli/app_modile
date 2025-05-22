@@ -304,7 +304,7 @@ class SendFriendReq  {
         val friendRequest = hashMapOf(
             "senderId" to sender,  // current user's ID
             "receiverId" to receiver,  // the person who will receive the friend request
-            "message" to "$sender wants to be your friend",
+            "message" to "wants to be your friend",
             "timestamp" to FieldValue.serverTimestamp()  // Add a timestamp to track when the request was made
         )
 
@@ -354,9 +354,39 @@ class SendFriendReq  {
     }
 
     fun showNotification(context: Context, senderName: String, message: String) {
-        /**val notificationHelper = NotificationHelper(context)
-        notificationHelper.showFriendRequestNotification(senderName, message)**/
+        val notificationHelper = NotificationHelper(context)
+        notificationHelper.showFriendRequestNotification(senderName, message)
+    }
+
+    fun acceptedFirendReqNotifi(context: Context, user : String, owner : String){
+        val sessionManager : SessionManager = SessionManager(context)
+        val db = FirebaseFirestore.getInstance()
+
+
+
+        val userRef = db.collection("users").document(owner)
+        userRef.collection("listaAmici")
+            //.whereGreaterThan("timestamp", timestamp)  // Filter based on the last checked time
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.w("Firestore", "Listen failed.", error)
+                    return@addSnapshotListener
+                }
+                if (snapshot != null && !snapshot.isEmpty) {
+                    // Trigger a notification on the receiver's device
+                    //showNotification(context, senderId, message)
+                    if (sessionManager.getUsername() == owner){
+                        showNotification(context, user, "ha accettato la tua richiesta di amicizia ")
+                    }
+                }
+            }
     }
 
 }
+
+
+
+
+
+
 

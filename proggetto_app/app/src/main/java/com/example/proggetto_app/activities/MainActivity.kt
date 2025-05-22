@@ -323,7 +323,6 @@
                 istanza.addUser(this, usernameFieldAdd)
                 sessionManager.setUsernameReceiver(usernameFieldAdd.text.toString())
                 istanza.sendNotification(sessionManager.getUsername().toString(), sessionManager.getUserNameReceiver().toString())
-
             }
             // Show the dialog
             addUserDialog.show()

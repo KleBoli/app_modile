@@ -66,6 +66,34 @@ class NotificationHelper(private val context: Context) {
             .setAutoCancel(true)
             .build()
 
+
+        notificationManager.notify(notificationId, notification)
+    }
+
+    fun showFriendRequestNotificationAccepted(senderName: String, message: String) {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("open_friend_requests", true)
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(R.drawable.baseline_add_reaction_24)
+            .setColor(ContextCompat.getColor(context, R.color.main_theme_light))
+            .setContentTitle("Accepted friend request")
+            .setContentText("$senderName: ha accettato la tua richiesta di amicizia")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .build()
+
+
         notificationManager.notify(notificationId, notification)
     }
 
