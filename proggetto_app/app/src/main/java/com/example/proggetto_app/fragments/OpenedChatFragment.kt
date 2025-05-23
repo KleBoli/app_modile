@@ -48,13 +48,15 @@ class OpenedChatFragment : Fragment() {
             },
             object : OpenedChatAdapter.OnChatDeleteClickListener {
                 override fun onDeleteChat(username: String, position: Int) {
+                    val chatroomId = mainActivity.openChats[position].id
                     // Rimuovi dalla lista e notifica l'adapter
                     mainActivity.openChats.removeAt(position)
                     openedchatAdapter.notifyItemRemoved(position)
                     ch = Chat()
 
                     // Elimina da Firebase (se vuoi farlo qui)
-                    ch.deleteChatRoomBetweenUsers(sessionManager.getUsername().toString(), username)
+                   // ch.deleteChatRoomBetweenUsers(sessionManager.getUsername().toString(), username)
+                    ch.setChatBoxToFalse(chatroomId)
                 }
             },
             requireContext()

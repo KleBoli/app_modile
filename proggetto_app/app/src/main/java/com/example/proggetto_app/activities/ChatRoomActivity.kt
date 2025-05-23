@@ -112,7 +112,8 @@ class ChatRoomActivity : AppCompatActivity() {
                                         sessionManager.getNameUsrToMessage().toString(),
                                         messageText,
                                         formatTime.toString(),
-                                        uri.toString()
+                                        uri.toString(),
+                                        sessionManager.getChatRoomId().toString()
                                     )
                                     sessionManager.updateOpenChat(newChat)
                                 }

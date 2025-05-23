@@ -4,6 +4,7 @@ data class MessageOpenChatBox(
     var username: String,
     var lastMessage: String,
     var time: String,
-    var uri: String
+    var uri: String,
+    var id: String
 )
 

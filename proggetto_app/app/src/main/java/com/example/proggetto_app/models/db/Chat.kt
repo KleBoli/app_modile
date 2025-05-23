@@ -17,6 +17,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import com.example.proggetto_app.R
+import com.google.firebase.firestore.SetOptions
 
 class Chat {
     private lateinit var db : FirebaseFirestore
@@ -35,40 +36,73 @@ class Chat {
                     val chatRoomId = UUID.randomUUID().toString()
                     val entry = hashMapOf(
                         "chatRoomId" to chatRoomId,
-                        "lastMessageSent" to "ciao", // Default message
+                        "lastMessageSent" to "ciao",
                         "timeStamp" to FieldValue.serverTimestamp(),
                         "user1" to user1,
                         "user2" to user2
                     )
 
-                    // Create the new chatroom in Firestore
                     db.collection("chatrooms")
                         .document(chatRoomId)
                         .set(entry)
                         .addOnSuccessListener {
-                            Log.d("TAG", "Chatroom created with ID: $chatRoomId")
-                            // Return the chatRoomId via callback
-                            callback(chatRoomId)
-                            Toast.makeText(context, "Chatroom created successfully", Toast.LENGTH_SHORT).show()
+                            // Also set createChatBox = true
+                            val chatBoxData = hashMapOf(
+                                "createChatBox" to true
+                            )
+                            db.collection("chatrooms")
+                                .document(chatRoomId)
+                                .collection("chatBox")
+                                .document("chatBox")
+                                .set(chatBoxData)
+                                .addOnSuccessListener {
+                                    Log.d("TAG", "ChatBox created with createChatBox = true for $chatRoomId")
+                                    callback(chatRoomId)
+                                    Toast.makeText(context, "Chatroom created successfully", Toast.LENGTH_SHORT).show()
+                                }
+                                .addOnFailureListener { e ->
+                                    Log.w("TAG", "Failed to create ChatBox", e)
+                                    callback(null)
+                                }
                         }
                         .addOnFailureListener { e ->
                             Log.w("TAG", "Error creating chatroom", e)
                             Toast.makeText(context, "Failed to create Chatroom. Please try again.", Toast.LENGTH_SHORT).show()
-                            callback(null) // In case of failure, return null
+                            callback(null)
                         }
                 } else {
                     val existingChatRoomId = querySnapshot.documents.first().getString("chatRoomId")
-                    Log.d("TAG", "Chatroom already exists with ID: $existingChatRoomId")
-                    callback(existingChatRoomId)
-                    Toast.makeText(context, "A chatroom already exists for these users", Toast.LENGTH_SHORT).show()
+                    if (existingChatRoomId != null) {
+                        // Ensure createChatBox is also true for existing chat
+                        val chatBoxData = hashMapOf(
+                            "createChatBox" to true
+                        )
+                        db.collection("chatrooms")
+                            .document(existingChatRoomId)
+                            .collection("chatBox")
+                            .document("chatBox")
+                            .set(chatBoxData, SetOptions.merge()) // Don't overwrite existing fields
+                            .addOnSuccessListener {
+                                Log.d("TAG", "ChatBox updated to true for existing chat: $existingChatRoomId")
+                                callback(existingChatRoomId)
+                                Toast.makeText(context, "A chatroom already exists for these users", Toast.LENGTH_SHORT).show()
+                            }
+                            .addOnFailureListener { e ->
+                                Log.w("TAG", "Failed to update ChatBox for existing chatroom", e)
+                                callback(null)
+                            }
+                    } else {
+                        callback(null)
+                    }
                 }
             }
             .addOnFailureListener { e ->
                 Log.w("TAG", "Error checking existing chatrooms", e)
                 Toast.makeText(context, "Error checking existing chatrooms. Please try again.", Toast.LENGTH_SHORT).show()
-                callback(null) // In case of failure, return null
+                callback(null)
             }
     }
+
 
 
     fun writeMsgOnDb(user1: String, user2: String, message: String, callback: (Boolean) -> Unit) {
@@ -206,21 +240,20 @@ class Chat {
     fun getAllOpenedChat(context: Context, utente: String, callback: (MessageOpenChatBox) -> Unit) {
         val db = FirebaseFirestore.getInstance()
         val chatBoxRef = db.collection("chatrooms")
-
         val chats = mutableSetOf<String>() // Per evitare duplicati
 
         // Prima query: dove user1 == utente
         chatBoxRef.whereEqualTo("user1", utente).get()
             .addOnSuccessListener { result1 ->
                 for (chatroom in result1) {
-                    processChatroom(context,chatroom, utente, callback, chats)
+                    checkChatBoxAndProcess(context, chatroom, utente, callback, chats)
                 }
 
                 // Seconda query: dove user2 == utente
                 chatBoxRef.whereEqualTo("user2", utente).get()
                     .addOnSuccessListener { result2 ->
                         for (chatroom in result2) {
-                            processChatroom(context,chatroom, utente, callback, chats)
+                            checkChatBoxAndProcess(context, chatroom, utente, callback, chats)
                         }
                     }
                     .addOnFailureListener { e ->
@@ -231,6 +264,37 @@ class Chat {
                 Log.e("Firestore", "Errore nella prima query", e)
             }
     }
+
+    private fun checkChatBoxAndProcess(
+        context: Context,
+        chatroom: DocumentSnapshot,
+        utente: String,
+        callback: (MessageOpenChatBox) -> Unit,
+        seenChatrooms: MutableSet<String>
+    ) {
+        val db = FirebaseFirestore.getInstance()
+        val chatroomId = chatroom.id
+
+        val chatBoxDocRef = db.collection("chatrooms")
+            .document(chatroomId)
+            .collection("chatBox")
+            .document("chatBox")
+
+        chatBoxDocRef.get()
+            .addOnSuccessListener { chatBoxDoc ->
+                val createChatBox = chatBoxDoc.getBoolean("createChatBox") ?: false
+                if (createChatBox) {
+                    processChatroom(context, chatroom, utente, callback, seenChatrooms)
+                } else {
+                    Log.d("checkChatBox", "ChatBox non attiva per chatRoomId: $chatroomId")
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.e("checkChatBox", "Errore nel recupero del documento chatBox", e)
+            }
+    }
+
+
 
     private fun processChatroom(
         context: Context,
@@ -294,7 +358,8 @@ class Chat {
                                 username = otherUser,
                                 lastMessage = lastMessage,
                                 time = formattedTime,
-                                uri = profilePicUrl
+                                uri = profilePicUrl,
+                                id = chatroomId
                             )
 
                             callback(chat)
@@ -305,7 +370,8 @@ class Chat {
                                 username = otherUser,
                                 lastMessage = lastMessage,
                                 time = formattedTime,
-                                uri = ""
+                                uri = "",
+                                id = chatroomId
                             )
                             callback(chat)
                         }
@@ -423,6 +489,30 @@ class Chat {
                 Log.w("ChatDelete", "Error getting chatrooms", e)
             }
     }
+
+    fun setChatBoxToFalse(chatRoomId: String) {
+        val db = FirebaseFirestore.getInstance()
+
+        val chatBoxRef = db.collection("chatrooms")
+            .document(chatRoomId)
+            .collection("chatBox")
+            .document("chatBox")
+
+        val data = hashMapOf(
+            "createChatBox" to false
+        )
+
+        chatBoxRef.set(data, SetOptions.merge()) // Usa merge per aggiornare solo il campo indicato
+            .addOnSuccessListener {
+                Log.d("setChatBoxToFalse", "Campo 'createChatBox' impostato a false per chatRoomId: $chatRoomId")
+                //res(true)
+            }
+            .addOnFailureListener { e ->
+                Log.e("setChatBoxToFalse", "Errore durante l'impostazione del campo 'createChatBox' a false", e)
+                //res(null)
+            }
+    }
+
 
 
 
