@@ -40,16 +40,13 @@ class FriendRequestsFragment : Fragment() {
 
         adapter = FriendRequestAdapter(friendRequests, object : FriendRequestAdapter.OnRejectClickListener {
             override fun onRejectClick(friendRequest: FriendRequest) {
-                // Handle rejection logic (e.g., call a method to reject the request)
-                Toast.makeText(requireContext(), "Friend request rejected", Toast.LENGTH_SHORT).show()
                 val fr = SendFriendReq()
                 fr.cancelEntry(friendRequest.ID)
             }
         }, object : FriendRequestAdapter.OnAcceptClickListener {
             override fun onAcceptClick(friendRequest: FriendRequest) {
-                Toast.makeText(requireContext(), "Friend request accepted", Toast.LENGTH_SHORT).show()
                 val fr = SendFriendReq()
-                fr.acceptFriendReq(friendRequest.friendNameSender, friendRequest.friendNameReceiver)
+                fr.acceptFriendReq(requireContext(), friendRequest.friendNameSender, friendRequest.friendNameReceiver)
                 fr.acceptedFriendReqNotifi(requireContext(), friendRequest.friendNameReceiver, friendRequest.friendNameSender)
                 fr.cancelEntry(friendRequest.ID)
 

@@ -45,7 +45,13 @@ class SendFriendReq  {
                     )
                     getUtenteType(usernameMittente){ type ->
                         if (type == "Caregiver"){
-                            writeFriendReqOnDB(entry, context)
+                            onlyUsrNoCaregiver(userNameSearched) { res ->
+                                if (res){
+                                    Toast.makeText(context, "Puoi aggiungere solo Utenti e non Caregiver", Toast.LENGTH_SHORT).show()
+                                }else{
+                                    writeFriendReqOnDB(entry, context)
+                                }
+                            }
                         }else if (type == "Utente"){
                             checkifCaregiverIsAssigned(usernameMittente, context){ isCaregiverAssigned ->
                                 if (isCaregiverAssigned){
@@ -67,6 +73,27 @@ class SendFriendReq  {
             Toast.makeText(context, "No email found in session", Toast.LENGTH_SHORT).show()
         }
     }
+
+    fun onlyUsrNoCaregiver(username: String, callback: (Boolean) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("users")
+            .whereEqualTo("username", username)
+            .get()
+            .addOnSuccessListener { snapshot ->
+                if (!snapshot.isEmpty) {
+                    val userDoc = snapshot.documents.first()
+                    val userType = userDoc.getString("tipo")
+                    callback(userType == "Caregiver")
+                } else {
+                    callback(false) // Utente non trovato → non caregiver
+                }
+            }
+            .addOnFailureListener {
+                callback(false) // Errore → fallback su false
+            }
+    }
+
 
     fun writeFriendReqOnDB(entry: HashMap<String, String>, context: Context) {
         val senderId = entry["mittente"]
@@ -149,38 +176,80 @@ class SendFriendReq  {
                 Log.w("rejectReq", "rifiuto con successo")
             }
             .addOnFailureListener { e ->
-                Log.w("richieste", "Error lettura lista richieste", e)
+                Log.w("richieste", "Error rifiuto richiesta", e)
             }
     }
 
-    fun acceptFriendReq(utente1: String, utente2: String) {
+    fun acceptFriendReq(context: Context, utente1: String, utente2: String) {
         val db = FirebaseFirestore.getInstance()
         val user1Ref = db.collection("users").document(utente1)
         val user2Ref = db.collection("users").document(utente2)
 
-        // Ottieni il tipo di utente1
         getUtenteType(utente1) { tipoUser1 ->
-            // Ottieni il tipo di utente2
             getUtenteType(utente2) { tipoUser2 ->
-                // Dopo aver ottenuto entrambi i tipi, esegui l'operazione di accettazione
-                if (tipoUser1 != null && tipoUser2 != null) {
+
+                if (tipoUser1 == null || tipoUser2 == null) {
+                    Log.e("FriendReq", "Tipo utente non trovato")
+                    return@getUtenteType
+                }
+
+                fun proceedIfAllowed() {
                     val user1FriendsRef = user1Ref.collection("listaAmici")
                     val user2FriendsRef = user2Ref.collection("listaAmici")
 
                     val batch = db.batch()
 
-                    // Aggiungi i due utenti alla lista degli amici di ciascuno
-                    batch.set(user1FriendsRef.document(utente2), hashMapOf("username" to utente2, "tipo" to tipoUser2))
-                    batch.set(user2FriendsRef.document(utente1), hashMapOf("username" to utente1, "tipo" to tipoUser1))
+                    batch.set(
+                        user1FriendsRef.document(utente2),
+                        hashMapOf("username" to utente2, "tipo" to tipoUser2)
+                    )
+                    batch.set(
+                        user2FriendsRef.document(utente1),
+                        hashMapOf("username" to utente1, "tipo" to tipoUser1)
+                    )
 
-                    // Commit della batch
-                    batch.commit().addOnSuccessListener {
-                        Log.d("Friendreq", "Friend request accepted successfully.")
-                    }.addOnFailureListener { e ->
-                        println("Error accepting friend request: ${e.localizedMessage}")
+                    batch.commit()
+                        .addOnSuccessListener {
+                            Log.d("Friendreq", "Richiesta accettata con successo.")
+                        }
+                        .addOnFailureListener { e ->
+                            Log.e("Friendreq", "Errore: ${e.localizedMessage}")
+                        }
+                }
+
+                // Controlli logici
+                if (tipoUser1 == "Utente") {
+                    checkifCaregiverIsAssigned(utente1, context) { hasCaregiver ->
+                        if (hasCaregiver && tipoUser2 == "Caregiver") {
+                            Toast.makeText(context, "Utente ha già un caregiver", Toast.LENGTH_SHORT).show()
+                        } else {
+                            if (tipoUser2 == "Utente") {
+                                checkifCaregiverIsAssigned(utente2, context) { hasCaregiver2 ->
+                                    if (hasCaregiver2 && tipoUser1 == "Caregiver") {
+                                        Toast.makeText(context, "L'altro utente ha già un caregiver", Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        proceedIfAllowed()
+                                    }
+                                }
+                            } else {
+                                proceedIfAllowed()
+                            }
+                        }
                     }
-                } else {
-                    println("Errore nell'ottenere i tipi degli utenti.")
+                } else if (tipoUser1 == "Caregiver") {
+                    onlyUsrNoCaregiver(utente2) { isCaregiver ->
+                        if (isCaregiver) {
+                            Toast.makeText(context, "Un caregiver non può essere assegnato a un altro caregiver", Toast.LENGTH_SHORT).show()
+                        } else {
+                            checkifCaregiverIsAssigned(utente2, context) { hasCaregiver2 ->
+                                if (hasCaregiver2) {
+                                    Toast.makeText(context, "Utente ha già un caregiver", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    proceedIfAllowed()
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
