@@ -385,13 +385,4 @@ class SendFriendReq  {
                 }
             }
     }
-
-
 }
-
-
-
-
-
-
-

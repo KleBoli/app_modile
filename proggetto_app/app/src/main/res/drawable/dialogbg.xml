@@ -4,7 +4,6 @@
     <solid
         android:color="@color/white"/>
 
-
     <padding
         android:left="10dp"
         android:right="10dp"
@@ -14,5 +13,8 @@
     <stroke
         android:width="2dp"
         android:color="@color/main_theme_rose"/>
+
+    <corners
+        android:radius="12dp" />
 
 </shape>
