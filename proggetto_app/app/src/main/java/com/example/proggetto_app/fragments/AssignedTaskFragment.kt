@@ -13,6 +13,7 @@ import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.adapters.AssignedTaskAdapter
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.db.Chat
+import com.example.proggetto_app.models.db.Tasks
 
 class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
     private lateinit var recyclerView: RecyclerView
@@ -35,24 +36,9 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
     }
 
     private fun loadAssignedTasks() {
-        // Replace this with your actual data loading logic
-        val sampleTasks = listOf(
-            AssignedTask(
-                id = "1",
-                title = "Complete UI Design",
-                description = "Finish the dashboard interface",
-                dueDate = "2023-06-15",
-                status = "In Progress"
-            ),
-            AssignedTask(
-                id = "2",
-                title = "API Integration",
-                description = "Connect frontend to backend",
-                dueDate = "2023-06-20",
-                status = "Not Started"
-            )
-        )
-
-        assignedTaskAdapter.updateTasks(sampleTasks)
+        val ts = Tasks()
+        ts.getTaskOnUsernameRealtime(sessionManager.getUsername().toString()) { tasks ->
+            assignedTaskAdapter.updateTasks(tasks)
+        }
     }
 }

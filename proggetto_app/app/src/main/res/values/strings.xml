@@ -81,7 +81,8 @@
     <string name="password_effettiva">Password effettiva</string>
     <string name="geolocalizza">Posizione</string>
     <string name="title_activity_maps">MapsActivity</string>
-    
-    <string name="assegnato_per">Assegnato per : </string>
+
+    <string name="assigned_to">Assegnato a: %1$s</string>
+
     <string name="premi">Premi</string>
 </resources>

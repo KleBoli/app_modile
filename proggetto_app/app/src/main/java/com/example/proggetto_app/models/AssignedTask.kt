@@ -5,5 +5,6 @@ data class AssignedTask(
     val title: String,
     val description : String,
     val dueDate : String,
-    val status : String
+    val status : String,
+    val utente : String
 )

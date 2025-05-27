@@ -16,6 +16,7 @@
     import android.view.WindowManager
     import android.widget.BaseExpandableListAdapter
     import android.widget.Button
+    import android.widget.CalendarView
     import android.widget.EditText
     import android.widget.ExpandableListView
     import android.widget.ImageButton
@@ -23,6 +24,7 @@
     import android.widget.LinearLayout
     import android.widget.TableRow
     import android.widget.TextView
+    import android.widget.TimePicker
     import android.widget.Toast
     import androidx.appcompat.app.AppCompatActivity
     import androidx.core.view.GravityCompat
@@ -45,10 +47,15 @@
     import java.time.Instant
     import java.util.Date
     import com.bumptech.glide.Glide
+    import com.example.proggetto_app.models.AssignedTask
+    import com.example.proggetto_app.models.MakeTask
+    import com.example.proggetto_app.models.db.Messages
+    import com.example.proggetto_app.models.db.Tasks
     import com.google.firebase.auth.FirebaseAuth
     import com.google.firebase.database.FirebaseDatabase
     import com.google.firebase.firestore.FirebaseFirestore
     import com.google.firebase.messaging.FirebaseMessaging
+    import java.util.Calendar
 
     class MainActivity : AppCompatActivity() {
         private lateinit var burgerMenu : ImageButton
@@ -375,13 +382,13 @@
         }
 
 
+        @SuppressLint("DefaultLocale")
         fun createTask() {
             val createNewTaskView = LayoutInflater.from(this).inflate(R.layout.make_task, null)
-
             val createNewTaskDialog = Dialog(this)
             createNewTaskDialog.setContentView(createNewTaskView)
             createNewTaskDialog.setCancelable(true)
-
+            var selectedUser: String? = null
             val displayMetrics = resources.displayMetrics
             val screenHeight = displayMetrics.heightPixels
 
@@ -391,99 +398,97 @@
             )
             createNewTaskDialog.window?.setGravity(Gravity.CENTER)
             createNewTaskDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
-
+            val msgList = Messages()
             val listView = createNewTaskView.findViewById<ExpandableListView>(R.id.expandableListViewTask)
+            msgList.userToMessageList(this, sessionManager.getUsername().toString()) { amiciList ->
+                val groupList = listOf("Utenti")
+                val childNames = amiciList.map { it.userToMessage } // Estraggo solo gli username
+                val childMap = hashMapOf("Utenti" to childNames)
 
-            val groupList = listOf("Amici")
-            val childMap = hashMapOf("Amici" to listOf("Mario", "Luca", "Giulia", "Klejdi", "Steve", "Pa"))
+                val adapter = object : BaseExpandableListAdapter() {
+                    override fun getGroupCount(): Int = groupList.size
+                    override fun getChildrenCount(groupPosition: Int): Int =
+                        childMap[groupList[groupPosition]]?.size ?: 0
 
-            // Debug logging
-            Log.d("TaskDialog", "Groups: $groupList")
-            Log.d("TaskDialog", "Children: $childMap")
+                    override fun getGroup(groupPosition: Int): Any = groupList[groupPosition]
+                    override fun getChild(groupPosition: Int, childPosition: Int): Any =
+                        childMap[groupList[groupPosition]]?.get(childPosition) ?: ""
 
-            val adapter = object : BaseExpandableListAdapter() {
-                override fun getGroupCount(): Int {
-                    Log.d("TaskDialog", "Group count: ${groupList.size}")
-                    return groupList.size
-                }
+                    override fun getGroupId(groupPosition: Int): Long = groupPosition.toLong()
+                    override fun getChildId(groupPosition: Int, childPosition: Int): Long = childPosition.toLong()
+                    override fun hasStableIds(): Boolean = false
+                    override fun isChildSelectable(groupPosition: Int, childPosition: Int): Boolean = true
 
-                override fun getChildrenCount(groupPosition: Int): Int {
-                    val count = childMap[groupList[groupPosition]]?.size ?: 0
-                    Log.d("TaskDialog", "Children count for group $groupPosition: $count")
-                    return count
-                }
-
-                override fun getGroup(groupPosition: Int): Any = groupList[groupPosition]
-
-                override fun getChild(groupPosition: Int, childPosition: Int): Any =
-                    childMap[groupList[groupPosition]]?.get(childPosition) ?: ""
-
-                override fun getGroupId(groupPosition: Int): Long = groupPosition.toLong()
-
-                override fun getChildId(groupPosition: Int, childPosition: Int): Long = childPosition.toLong()
-
-                override fun hasStableIds(): Boolean = false
-
-                override fun isChildSelectable(groupPosition: Int, childPosition: Int): Boolean = true
-
-                override fun getGroupView(
-                    groupPosition: Int,
-                    isExpanded: Boolean,
-                    convertView: View?,
-                    parent: ViewGroup?
-                ): View {
-                    Log.d("TaskDialog", "Creating group view for position: $groupPosition")
-                    val textView = TextView(this@MainActivity)
-                    textView.text = getGroup(groupPosition).toString()
-                    textView.setPadding(80, 40, 0, 40)
-                    textView.textSize = 18f
-                    textView.setTextColor(Color.BLACK) // Add this to ensure text is visible
-                    return textView
-                }
-
-                override fun getChildView(
-                    groupPosition: Int,
-                    childPosition: Int,
-                    isLastChild: Boolean,
-                    convertView: View?,
-                    parent: ViewGroup?
-                ): View {
-                    Log.d("TaskDialog", "Creating child view for group: $groupPosition, child: $childPosition")
-
-                    try {
-                        val view = LayoutInflater.from(this@MainActivity).inflate(R.layout.item_list_child, parent, false)
-                        val textView = view.findViewById<TextView>(R.id.childTextView)
-                        val childText = getChild(groupPosition, childPosition).toString()
-                        textView.text = childText
-                        textView.setTextColor(Color.BLACK) // Add this to ensure text is visible
-                        Log.d("TaskDialog", "Child item created: $childText")
-                        return view
-                    } catch (e: Exception) {
-                        Log.e("TaskDialog", "Error creating child view", e)
-                        // Fallback: create a simple TextView
+                    override fun getGroupView(
+                        groupPosition: Int, isExpanded: Boolean, convertView: View?, parent: ViewGroup?
+                    ): View {
                         val textView = TextView(this@MainActivity)
-                        textView.text = getChild(groupPosition, childPosition).toString()
-                        textView.setPadding(120, 20, 0, 20)
-                        textView.textSize = 16f
+                        textView.text = getGroup(groupPosition).toString()
+                        textView.setPadding(80, 40, 0, 40)
+                        textView.textSize = 18f
                         return textView
                     }
+
+                    override fun getChildView(
+                        groupPosition: Int, childPosition: Int, isLastChild: Boolean, convertView: View?, parent: ViewGroup?
+                    ): View {
+                        val view = LayoutInflater.from(this@MainActivity).inflate(R.layout.item_list_child, parent, false)
+                        val textView = view.findViewById<TextView>(R.id.childTextView)
+                        textView.text = getChild(groupPosition, childPosition).toString()
+                        return view
+                    }
+                }
+
+                listView.setAdapter(adapter)
+                listView.expandGroup(0)
+                listView.setOnChildClickListener { _, _, groupPosition, childPosition, _ ->
+                    selectedUser = childMap[groupList[groupPosition]]?.get(childPosition)
+                    Toast.makeText(this, "Hai selezionato: $selectedUser", Toast.LENGTH_SHORT).show()
+                    true
                 }
             }
 
-            listView.setAdapter(adapter)
 
-            // Expand the group and add some delay to ensure it's rendered
-            listView.post {
-                listView.expandGroup(0)
-                Log.d("TaskDialog", "Group expanded")
-            }
+            val assignTaskBtn = createNewTaskView.findViewById<Button>(R.id.makeTaskButton)
+            val taskEditText = createNewTaskView.findViewById<EditText>(R.id.makeTaskEditText)
+            val calendarView = createNewTaskView.findViewById<CalendarView>(R.id.calendarView)
+            val timePicker = createNewTaskView.findViewById<TimePicker>(R.id.timePicker)
 
-            // Gestione del click sugli elementi figlio
-            listView.setOnChildClickListener { _, _, groupPosition, childPosition, _ ->
-                val selected = childMap[groupList[groupPosition]]?.get(childPosition)
-                Toast.makeText(this, "Hai selezionato: $selected", Toast.LENGTH_SHORT).show()
-                Log.d("TaskDialog", "Child clicked: $selected")
-                true
+            assignTaskBtn.setOnClickListener {
+                // Task name
+                val taskName = taskEditText.text.toString()
+
+                // Data dal CalendarView
+                val calendar = Calendar.getInstance()
+                calendar.timeInMillis = calendarView.date
+                val day = calendar.get(Calendar.DAY_OF_MONTH)
+                val month = calendar.get(Calendar.MONTH) + 1 // Mese è 0-based
+                val year = calendar.get(Calendar.YEAR)
+
+                // Ora e minuti dal TimePicker
+                val hour = timePicker.hour
+                val minute = timePicker.minute
+
+                // Visualizza i dati (o usali come vuoi)
+                val fullDateTime = String.format("%02d/%02d/%04d %02d:%02d", day, month, year, hour, minute)
+                Toast.makeText(this, "Task: $taskName\nScadenza: $fullDateTime", Toast.LENGTH_LONG).show()
+
+                if (selectedUser != null) {
+                    val ts = Tasks()
+                    ts.writeTaskOnDb(
+                        MakeTask(
+                            taskName,
+                            "Poi implemento la descrizione",
+                            fullDateTime,
+                            "Not started",
+                            sessionManager.getUsername().toString(),
+                            selectedUser!!
+                        )
+                    )
+                } else {
+                    Toast.makeText(this, "Seleziona un utente prima di assegnare il task", Toast.LENGTH_SHORT).show()
+                }
+                createNewTaskDialog.dismiss()
             }
 
             val closeButton = createNewTaskView.findViewById<Button>(R.id.button_indietro_maketask)

@@ -46,6 +46,7 @@ class AssignedTaskAdapter(
         private val taskDescription: TextView = itemView.findViewById(R.id.task_description)
         private val taskDueDate: TextView = itemView.findViewById(R.id.task_due_date)
         private val taskStatus: TextView = itemView.findViewById(R.id.task_status)
+        private val assegnatoAd: TextView = itemView.findViewById(R.id.task_assegnato)
         private val cardView: CardView = itemView.findViewById(R.id.task_card_view)
 
         fun bind(task: AssignedTask) {
@@ -53,6 +54,7 @@ class AssignedTaskAdapter(
             taskDescription.text = task.description
             taskDueDate.text = formatDate(task.dueDate)
             taskStatus.text = task.status
+            assegnatoAd.text = itemView.context.getString(R.string.assigned_to, task.utente)
 
 
             // Set click listener if needed
@@ -61,15 +63,17 @@ class AssignedTaskAdapter(
             }
         }
 
-        private fun formatDate(dateString: String): String {
+        private fun formatDate(dateString: String?): String {
+            if (dateString.isNullOrEmpty()) return ""
             return try {
                 val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                 val outputFormat = SimpleDateFormat("MMM dd", Locale.getDefault())
                 val date = inputFormat.parse(dateString)
-                outputFormat.format(date)
+                outputFormat.format(date ?: return dateString)
             } catch (e: Exception) {
                 dateString
             }
         }
+
     }
 }
