@@ -98,6 +98,12 @@ class CreateAccountActivity : AppCompatActivity() {
             buttonCreate.isEnabled = false
             writeNewUserOnDb()
         }
+
+        val btnBack : Button = findViewById<Button>(R.id.button_indietro)
+        btnBack.setOnClickListener{
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+        }
     }
 
 

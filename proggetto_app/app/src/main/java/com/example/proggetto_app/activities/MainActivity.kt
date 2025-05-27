@@ -6,14 +6,18 @@
     import android.app.Dialog
     import android.content.Context
     import android.content.Intent
+    import android.graphics.Color
     import android.os.Bundle
     import android.util.Log
     import android.view.Gravity
     import android.view.LayoutInflater
     import android.view.View
+    import android.view.ViewGroup
     import android.view.WindowManager
+    import android.widget.BaseExpandableListAdapter
     import android.widget.Button
     import android.widget.EditText
+    import android.widget.ExpandableListView
     import android.widget.ImageButton
     import android.widget.ImageView
     import android.widget.LinearLayout
@@ -89,8 +93,6 @@
             val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
             tabLayout.setupWithViewPager(viewPager)
 
-            val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
-
             // Find the DrawerLayout and the ImageButton
             drawerLayout = findViewById(R.id.drawer_layout)
             burgerMenu = findViewById(R.id.burgerMenu)
@@ -143,30 +145,44 @@
                 openBurgerMenu(navigationView)
             }
 
+            val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
+            val userType = sessionManager.getUserType()
+
+            bottomNav.menu.clear() // Rimuove il menu attuale
+
+            if (userType == "Caregiver") {
+                bottomNav.inflateMenu(R.menu.bottom_nav_caregiver)
+            } else {
+                bottomNav.inflateMenu(R.menu.bottom_nav_utente)
+            }
+
             bottomNav.setOnItemSelectedListener { item ->
                 when (item.itemId) {
                     R.id.nav_msg -> {
-                        //Toast.makeText(this, "Home", Toast.LENGTH_SHORT).show()
                         selectUserToMsg()
                         true
                     }
-                    R.id.nav_geo -> {
-                        //Toast.makeText(this, "Posizione", Toast.LENGTH_SHORT).show()
-                        mostraPosizione()
-                        true
-                    }
+
                     R.id.nav_addFirend -> {
                         searchFriendtoAdd()
                         true
                     }
+
                     R.id.nav_makeTask -> {
-                        //Toast.makeText(this, "Profilo", Toast.LENGTH_SHORT).show()
                         createTask()
                         true
                     }
+
+                    R.id.nav_premi -> {
+                        Toast.makeText(this, "Premi selezionato", Toast.LENGTH_SHORT).show()
+                        true
+                    }
+
                     else -> false
                 }
             }
+
+
             getFCMToken()
         }
 
@@ -359,42 +375,124 @@
         }
 
 
-        fun createTask(){
-            // Inflate the new user view
+        fun createTask() {
             val createNewTaskView = LayoutInflater.from(this).inflate(R.layout.make_task, null)
 
-            // Create a Dialog for the new user view
             val createNewTaskDialog = Dialog(this)
             createNewTaskDialog.setContentView(createNewTaskView)
+            createNewTaskDialog.setCancelable(true)
 
-            // Set the dialog to appear in the center of the screen
+            val displayMetrics = resources.displayMetrics
+            val screenHeight = displayMetrics.heightPixels
+
             createNewTaskDialog.window?.setLayout(
                 WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.WRAP_CONTENT
+                (screenHeight * 0.85).toInt()
             )
             createNewTaskDialog.window?.setGravity(Gravity.CENTER)
-
-            // Apply the custom animation to the dialog
             createNewTaskDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
 
+            val listView = createNewTaskView.findViewById<ExpandableListView>(R.id.expandableListViewTask)
 
-            /*val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
-            addUserButton.setOnClickListener{
-                val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
-                var istanza : SendFriendReq = SendFriendReq()
-                istanza.addUser(this, usernameFieldAdd)
-            }*/
+            val groupList = listOf("Amici")
+            val childMap = hashMapOf("Amici" to listOf("Mario", "Luca", "Giulia", "Klejdi", "Steve", "Pa"))
 
+            // Debug logging
+            Log.d("TaskDialog", "Groups: $groupList")
+            Log.d("TaskDialog", "Children: $childMap")
+
+            val adapter = object : BaseExpandableListAdapter() {
+                override fun getGroupCount(): Int {
+                    Log.d("TaskDialog", "Group count: ${groupList.size}")
+                    return groupList.size
+                }
+
+                override fun getChildrenCount(groupPosition: Int): Int {
+                    val count = childMap[groupList[groupPosition]]?.size ?: 0
+                    Log.d("TaskDialog", "Children count for group $groupPosition: $count")
+                    return count
+                }
+
+                override fun getGroup(groupPosition: Int): Any = groupList[groupPosition]
+
+                override fun getChild(groupPosition: Int, childPosition: Int): Any =
+                    childMap[groupList[groupPosition]]?.get(childPosition) ?: ""
+
+                override fun getGroupId(groupPosition: Int): Long = groupPosition.toLong()
+
+                override fun getChildId(groupPosition: Int, childPosition: Int): Long = childPosition.toLong()
+
+                override fun hasStableIds(): Boolean = false
+
+                override fun isChildSelectable(groupPosition: Int, childPosition: Int): Boolean = true
+
+                override fun getGroupView(
+                    groupPosition: Int,
+                    isExpanded: Boolean,
+                    convertView: View?,
+                    parent: ViewGroup?
+                ): View {
+                    Log.d("TaskDialog", "Creating group view for position: $groupPosition")
+                    val textView = TextView(this@MainActivity)
+                    textView.text = getGroup(groupPosition).toString()
+                    textView.setPadding(80, 40, 0, 40)
+                    textView.textSize = 18f
+                    textView.setTextColor(Color.BLACK) // Add this to ensure text is visible
+                    return textView
+                }
+
+                override fun getChildView(
+                    groupPosition: Int,
+                    childPosition: Int,
+                    isLastChild: Boolean,
+                    convertView: View?,
+                    parent: ViewGroup?
+                ): View {
+                    Log.d("TaskDialog", "Creating child view for group: $groupPosition, child: $childPosition")
+
+                    try {
+                        val view = LayoutInflater.from(this@MainActivity).inflate(R.layout.item_list_child, parent, false)
+                        val textView = view.findViewById<TextView>(R.id.childTextView)
+                        val childText = getChild(groupPosition, childPosition).toString()
+                        textView.text = childText
+                        textView.setTextColor(Color.BLACK) // Add this to ensure text is visible
+                        Log.d("TaskDialog", "Child item created: $childText")
+                        return view
+                    } catch (e: Exception) {
+                        Log.e("TaskDialog", "Error creating child view", e)
+                        // Fallback: create a simple TextView
+                        val textView = TextView(this@MainActivity)
+                        textView.text = getChild(groupPosition, childPosition).toString()
+                        textView.setPadding(120, 20, 0, 20)
+                        textView.textSize = 16f
+                        return textView
+                    }
+                }
+            }
+
+            listView.setAdapter(adapter)
+
+            // Expand the group and add some delay to ensure it's rendered
+            listView.post {
+                listView.expandGroup(0)
+                Log.d("TaskDialog", "Group expanded")
+            }
+
+            // Gestione del click sugli elementi figlio
+            listView.setOnChildClickListener { _, _, groupPosition, childPosition, _ ->
+                val selected = childMap[groupList[groupPosition]]?.get(childPosition)
+                Toast.makeText(this, "Hai selezionato: $selected", Toast.LENGTH_SHORT).show()
+                Log.d("TaskDialog", "Child clicked: $selected")
+                true
+            }
 
             val closeButton = createNewTaskView.findViewById<Button>(R.id.button_indietro_maketask)
             closeButton.setOnClickListener {
-                createNewTaskDialog.dismiss() // Close the dialog
+                createNewTaskDialog.dismiss()
             }
 
-            // Show the dialog
             createNewTaskDialog.show()
         }
-
 
         fun createChatRoom(user1: String, user2: String) {
             val ch = Chat()

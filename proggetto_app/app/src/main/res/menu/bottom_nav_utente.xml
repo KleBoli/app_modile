@@ -3,17 +3,12 @@
         android:id="@+id/nav_msg"
         android:icon="@drawable/chat_conversation_svgrepo_com"
         android:title="@string/messaggia" />
-
-    <item
-        android:id="@+id/nav_geo"
-        android:icon="@drawable/globe"
-        android:title="@string/geolocalizza" />
     <item
         android:id="@+id/nav_addFirend"
         android:icon="@drawable/baseline_add_reaction_24"
         android:title="@string/aggingi_utente" />
     <item
-        android:id="@+id/nav_makeTask"
-        android:icon="@drawable/new_document_svgrepo_com"
-        android:title="@string/assegna_task" />
+        android:id="@+id/nav_premi"
+        android:icon="@drawable/achivement_svgrepo_com"
+        android:title="@string/premi" />
 </menu>

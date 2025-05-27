@@ -265,6 +265,18 @@
             android:id="@+id/button_create"
             android:text="@string/register"
             android:theme="@style/AppTheme"
-            android:backgroundTint="@color/main_theme_light" />
+            android:backgroundTint="@color/main_theme_light"
+            android:textColor="@color/white"/>
+
+        <Button
+            style="?android:attr/buttonBarButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/indietro"
+            android:theme="@style/AppTheme"
+            android:textColor="@color/main_theme_light"
+            android:backgroundTint="@color/white"
+            android:id="@+id/button_indietro"/>
     </LinearLayout>
 </ScrollView>

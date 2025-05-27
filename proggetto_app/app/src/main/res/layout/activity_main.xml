@@ -108,7 +108,7 @@
             android:background="@color/white"
             app:itemIconTint="@color/main_theme_light"
             app:itemTextColor="@color/main_theme_light"
-            app:menu="@menu/bottom_nav_menu"
+            app:menu="@menu/bottom_nav_caregiver"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
