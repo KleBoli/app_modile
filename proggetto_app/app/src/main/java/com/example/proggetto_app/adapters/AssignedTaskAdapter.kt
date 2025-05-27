@@ -1,0 +1,75 @@
+package com.example.proggetto_app.adapters
+
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.example.proggetto_app.R
+import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.models.AssignedTask
+import com.example.proggetto_app.models.MessageOpenChatBox
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+class AssignedTaskAdapter(
+    private val assignedTasks: MutableList<AssignedTask>,
+    private val context: Context
+) : RecyclerView.Adapter<AssignedTaskAdapter.AssignedTaskViewHolder>() {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AssignedTaskViewHolder {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_task_box, parent, false) // Changed to item_task_card
+        return AssignedTaskViewHolder(view)
+    }
+
+    override fun onBindViewHolder(holder: AssignedTaskViewHolder, position: Int) {
+        holder.bind(assignedTasks[position])
+    }
+
+    override fun getItemCount(): Int = assignedTasks.size
+
+    fun updateTasks(newTasks: List<AssignedTask>) {
+        assignedTasks.clear()
+        assignedTasks.addAll(newTasks)
+        notifyDataSetChanged()
+    }
+
+    inner class AssignedTaskViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val taskTitle: TextView = itemView.findViewById(R.id.task_title)
+        private val taskDescription: TextView = itemView.findViewById(R.id.task_description)
+        private val taskDueDate: TextView = itemView.findViewById(R.id.task_due_date)
+        private val taskStatus: TextView = itemView.findViewById(R.id.task_status)
+        private val cardView: CardView = itemView.findViewById(R.id.task_card_view)
+
+        fun bind(task: AssignedTask) {
+            taskTitle.text = task.title
+            taskDescription.text = task.description
+            taskDueDate.text = formatDate(task.dueDate)
+            taskStatus.text = task.status
+
+
+            // Set click listener if needed
+            cardView.setOnClickListener {
+                // Handle task click
+            }
+        }
+
+        private fun formatDate(dateString: String): String {
+            return try {
+                val inputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                val outputFormat = SimpleDateFormat("MMM dd", Locale.getDefault())
+                val date = inputFormat.parse(dateString)
+                outputFormat.format(date)
+            } catch (e: Exception) {
+                dateString
+            }
+        }
+    }
+}

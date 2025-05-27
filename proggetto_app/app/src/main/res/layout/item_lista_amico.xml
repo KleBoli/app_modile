@@ -53,8 +53,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Rimuovi"
-                android:backgroundTint="#EF0A0A"
-                android:textColor="@android:color/white"
+                android:backgroundTint="@android:color/white"
+                android:textColor="@android:color/holo_red_dark"
                 android:layout_marginStart="4dp"/>
         </LinearLayout>
     </LinearLayout>

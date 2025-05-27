@@ -3,11 +3,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <TextView
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/assignedTaskRecyclerView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="Frammento2"
-        android:gravity="center"
-        android:textSize="20sp"
-        android:textColor="#000000" />
+        android:layout_height="match_parent"/>
+
 </FrameLayout>

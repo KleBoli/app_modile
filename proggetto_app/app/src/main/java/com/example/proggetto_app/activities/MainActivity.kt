@@ -70,7 +70,7 @@
                 redirectToLogin()
                 return
             }
-            notification.recieveNotification(sessionManager.getUsername().toString(), this)
+           // notification.recieveNotification(sessionManager.getUsername().toString(), this)
             setContentView(R.layout.activity_main)
 
             val viewPager = findViewById<ViewPager>(R.id.viewPager)
@@ -323,7 +323,7 @@
                 var istanza : SendFriendReq = SendFriendReq()
                 istanza.addUser(this, usernameFieldAdd)
                 sessionManager.setUsernameReceiver(usernameFieldAdd.text.toString())
-                istanza.sendNotification(sessionManager.getUsername().toString(), sessionManager.getUserNameReceiver().toString())
+                //istanza.sendNotification(sessionManager.getUsername().toString(), sessionManager.getUserNameReceiver().toString())
             }
             // Show the dialog
             addUserDialog.show()
