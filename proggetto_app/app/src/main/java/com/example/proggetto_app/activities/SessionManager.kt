@@ -2,6 +2,7 @@ package com.example.proggetto_app.activities
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MessageOpenChatBox
 import com.google.common.reflect.TypeToken
 import com.google.firebase.Timestamp
@@ -32,7 +33,8 @@ class SessionManager(context: Context) {
         private const val KEY_PROFILE_PIC_URL = "profilePicUrl"
         private const val KEY_PROFILE_PIC_URL_USR_TO_MSG = "profilePicUrlUsrToMsg"
         private const val KEY_NOTIFICATIONS_ENABLED = "notificationsEnabled"
-
+        private const val KEY_GET_TASK = "assignedTask"
+        private const val KEY_PAGE_INDEX = "pageIndex"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -193,6 +195,24 @@ class SessionManager(context: Context) {
         sharedPreferences.edit().remove(KEY_PROFILE_PIC_URL).apply()
     }
 
+    fun setTask(task: AssignedTask) {
+        val gson = Gson()
+        val json = gson.toJson(task)
+        sharedPreferences.edit().putString(KEY_GET_TASK, json).apply()
+    }
+
+
+    fun getTask(): AssignedTask? {
+        val json = sharedPreferences.getString(KEY_GET_TASK, null)
+        return if (json != null) Gson().fromJson(json, AssignedTask::class.java) else null
+    }
+
+
+    fun clearTask() {
+        sharedPreferences.edit().remove(KEY_GET_TASK).apply()
+    }
+
+
     fun setProfilePicUrlUsrTomsg(url: String) {
         sharedPreferences.edit().putString(KEY_PROFILE_PIC_URL_USR_TO_MSG, url).apply()
     }
@@ -216,5 +236,18 @@ class SessionManager(context: Context) {
     fun clearNotificationSetting() {
         sharedPreferences.edit().remove(KEY_NOTIFICATIONS_ENABLED).apply()
     }
+
+    fun setPageIndex(index: Int) {
+        sharedPreferences.edit().putInt(KEY_PAGE_INDEX, index).apply()
+    }
+
+    fun getPageIndex(): Int {
+        return sharedPreferences.getInt(KEY_PAGE_INDEX, 0) // Default is 0
+    }
+
+    fun clearPageIndex() {
+        sharedPreferences.edit().remove(KEY_PAGE_INDEX).apply()
+    }
+
 
 } 

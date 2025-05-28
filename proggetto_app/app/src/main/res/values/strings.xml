@@ -85,4 +85,14 @@
     <string name="assigned_to">Assegnato a: %1$s</string>
 
     <string name="premi">Premi</string>
+    <string name="edit_task">Modifica task</string>
+    <string name="description_task">Descrizione</string>
+    <string name="hint_descrizione">Inserisci descrizione...</string>
+    <string name="rimuovi">Rimuovi\n</string>
+    <string name="scadenza_task">Scadenza %1$s</string>
+    <string name="not_started">In attesa</string>
+    <string name="mia_posizione">La mia posizione</string>
+    <string name="utente_selezionato_nessuno">Utente selezionato: Nessuno</string>
+    <string name="utente_selezionato">Utente selezionato: %1$s</string>
+
 </resources>

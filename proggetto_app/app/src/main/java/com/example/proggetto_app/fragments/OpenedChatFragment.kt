@@ -40,6 +40,7 @@ class OpenedChatFragment : Fragment() {
             mainActivity.openChats,
             object : OpenedChatAdapter.OnOpenChatClickListener {
                 override fun onOpenChatUserClick() {
+                    sessionManager.setPageIndex(1)
                     mainActivity.createChatRoom(
                         sessionManager.getNameUsrToMessage().toString(),
                         sessionManager.getUsername().toString()

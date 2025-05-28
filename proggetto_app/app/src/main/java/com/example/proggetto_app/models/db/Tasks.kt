@@ -80,4 +80,59 @@ class Tasks {
                 updateCallback()
             }
     }
+
+    fun deleteTask(task: AssignedTask?) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("tasks")
+            .whereEqualTo("user", task?.utente)
+            .whereEqualTo("dueDate", task?.dueDate)
+            .whereEqualTo("title", task?.title)
+            .get()
+            .addOnSuccessListener { documents ->
+                for (doc in documents) {
+                    db.collection("tasks").document(doc.id)
+                        .delete()
+                        .addOnSuccessListener {
+                            Log.d("Firestore", "Task deleted successfully")
+                        }
+                        .addOnFailureListener { e ->
+                            Log.w("Firestore", "Error deleting task", e)
+                        }
+                }
+                if (documents.isEmpty) {
+                    Log.d("Firestore", "No matching task found")
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.w("Firestore", "Error finding task to delete", e)
+            }
+    }
+
+    fun modifyTask(task: AssignedTask?, caregiver: String) {
+        if (task == null) return
+
+        val db = FirebaseFirestore.getInstance()
+
+        val taskRef = db.collection("tasks").document(task.id)
+
+        val updatedData = mapOf(
+            "caregiver" to caregiver,
+            "description" to task.description,
+            "dueDate" to task.dueDate,
+            "status" to task.status,
+            "title" to task.title,
+            "user" to task.utente // Assicurati che `utente` sia correttamente mappato
+        )
+
+        taskRef.update(updatedData)
+            .addOnSuccessListener {
+                Log.d("Firestore", "Task modificato con successo.")
+            }
+            .addOnFailureListener { e ->
+                Log.w("Firestore", "Errore durante la modifica del task", e)
+            }
+    }
+
+
 }

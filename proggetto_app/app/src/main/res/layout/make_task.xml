@@ -39,6 +39,26 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:text="@string/description_task"
+                    android:textColor="@android:color/black"
+                    android:layout_marginTop="5dp"/>
+
+                <EditText
+                    android:id="@+id/makeTaskdescriczione"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/hint_descrizione"
+                    android:padding="12dp"
+                    android:background="@drawable/edittext_box"
+                    android:minLines="4"
+                    android:gravity="top|start"
+                    android:inputType="textMultiLine" />
+
+
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/activity_horizontal_margin"
                     android:text="@string/date_expire_task_title"
                     android:textColor="@android:color/black"/>
@@ -80,6 +100,16 @@
                     android:nestedScrollingEnabled="true"
                     android:focusable="true"
                     android:focusableInTouchMode="true"/>
+
+                <TextView
+                    android:id="@+id/selectedUserTextView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/utente_selezionato_nessuno"
+                    android:textSize="14sp"
+                    android:layout_marginBottom="8dp"
+                    android:textColor="@color/main_theme_dark"/>
+
 
                 <Button
                     android:layout_width="match_parent"

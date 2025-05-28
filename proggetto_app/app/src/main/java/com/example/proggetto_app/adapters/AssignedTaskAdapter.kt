@@ -25,6 +25,7 @@ import java.util.Locale
 class AssignedTaskAdapter(
     private val assignedTasks: MutableList<AssignedTask>,
     private val onAssignedTaskClickListener: OnAssignedTaskClickListener,
+    private val onModifyTaskClickListener: OnModifyTaskClickListener,
     private val context: Context
 ) : RecyclerView.Adapter<AssignedTaskAdapter.AssignedTaskViewHolder>() {
 
@@ -33,6 +34,11 @@ class AssignedTaskAdapter(
     interface OnAssignedTaskClickListener {
         fun onAssignedTaskUserClick()
     }
+
+    interface OnModifyTaskClickListener {
+        fun onModifyTaskUserClick(task: AssignedTask)
+    }
+
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AssignedTaskViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -59,6 +65,8 @@ class AssignedTaskAdapter(
         private val taskStatus: TextView = itemView.findViewById(R.id.task_status)
         private val assegnatoAd: TextView = itemView.findViewById(R.id.task_assegnato)
         private val cardView: CardView = itemView.findViewById(R.id.task_card_view)
+        private val iconModifica: ImageView = itemView.findViewById(R.id.icon_modifica_task)
+
 
 
         fun bind(task: AssignedTask) {
@@ -69,15 +77,23 @@ class AssignedTaskAdapter(
             taskStatus.text = task.status
 
             if (sessionManager.getUserType() == "Caregiver") {
+                iconModifica.visibility = View.VISIBLE
                 assegnatoAd.visibility = View.VISIBLE
                 assegnatoAd.text = itemView.context.getString(R.string.assigned_to, task.utente)
             } else {
+                iconModifica.visibility = View.GONE
                 assegnatoAd.visibility = View.GONE
             }
 
             // Set click listener if needed
             cardView.setOnClickListener {
+                sessionManager.setTask(AssignedTask(task.id.toString(), task.title.toString() , task.description.toString(),
+                                            task.dueDate.toString(), task.status.toString(), task.utente.toString()))
                 onAssignedTaskClickListener.onAssignedTaskUserClick()
+            }
+
+            iconModifica.setOnClickListener{
+                onModifyTaskClickListener.onModifyTaskUserClick(task)
             }
         }
 

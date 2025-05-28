@@ -31,9 +31,16 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
         assignedTaskAdapter = AssignedTaskAdapter(mutableListOf(),
             object : AssignedTaskAdapter.OnAssignedTaskClickListener {
                 override fun onAssignedTaskUserClick() {
+                    sessionManager.setPageIndex(0)
                     mainActivity.openTaskActivity()
                 }
-            },requireContext())
+            },
+            object : AssignedTaskAdapter.OnModifyTaskClickListener {
+                override fun onModifyTaskUserClick(task: AssignedTask) {
+                    mainActivity.createTask(task)
+                }
+            },
+            requireContext())
         recyclerView.adapter = assignedTaskAdapter
 
         // Load tasks (example - replace with your actual data loading)

@@ -31,6 +31,7 @@
     import androidx.drawerlayout.widget.DrawerLayout
     import androidx.fragment.app.Fragment
     import androidx.viewpager.widget.ViewPager
+    import androidx.viewpager2.widget.ViewPager2
     import com.example.proggetto_app.R
     import com.example.proggetto_app.activities.login.LoginActivity
     import com.example.proggetto_app.fragments.ListaAmiciFragment
@@ -55,7 +56,9 @@
     import com.google.firebase.database.FirebaseDatabase
     import com.google.firebase.firestore.FirebaseFirestore
     import com.google.firebase.messaging.FirebaseMessaging
+    import java.text.SimpleDateFormat
     import java.util.Calendar
+    import java.util.Locale
 
     class MainActivity : AppCompatActivity() {
         private lateinit var burgerMenu : ImageButton
@@ -84,9 +87,28 @@
            // notification.recieveNotification(sessionManager.getUsername().toString(), this)
             setContentView(R.layout.activity_main)
 
+
             val viewPager = findViewById<ViewPager>(R.id.viewPager)
             val adapter = PageAdapter(supportFragmentManager, this)
             viewPager.adapter = adapter
+
+            // Load saved page index from SessionManager
+            sessionManager = SessionManager(this)
+            val savedPage = sessionManager.getPageIndex()
+            viewPager.currentItem = savedPage
+
+            // Save page index on change
+            viewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
+                override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
+
+                override fun onPageSelected(position: Int) {
+                    sessionManager.setPageIndex(position)
+                }
+
+                override fun onPageScrollStateChanged(state: Int) {}
+            })
+
+
 
             ch = Chat()
             ch.getAllOpenedChat(this, sessionManager.getUsername()!!) { chat ->
@@ -104,9 +126,6 @@
             drawerLayout = findViewById(R.id.drawer_layout)
             burgerMenu = findViewById(R.id.burgerMenu)
             buttonNotfication = findViewById(R.id.notificationOn)
-
-
-            sessionManager = SessionManager(this)
 
             // Inizializzazione icona all'avvio
             val currentState = sessionManager.isNotificationEnabled()
@@ -197,6 +216,11 @@
         fun openBurgerMenu(navigationView: NavigationView) {
             navigationView.setNavigationItemSelectedListener { menuItem ->
                 when (menuItem.itemId) {
+                    R.id.menu_mia_posizione -> {
+                        Log.d("MenuDebug", "Mia posizione")
+                        Toast.makeText(this, "Mia posizione Clicked", Toast.LENGTH_SHORT).show()
+                        mostraPosizione()
+                    }
                     R.id.menu_lista_amici -> {
                         Log.d("MenuDebug", "Lista amici Clicked")
                         Toast.makeText(this, "Lista amici Clicked", Toast.LENGTH_SHORT).show()
@@ -382,8 +406,8 @@
         }
 
 
-        @SuppressLint("DefaultLocale")
-        fun createTask() {
+        @SuppressLint("DefaultLocale", "StringFormatInvalid", "SetTextI18n")
+        fun createTask(existingTask: AssignedTask? = null) {
             val createNewTaskView = LayoutInflater.from(this).inflate(R.layout.make_task, null)
             val createNewTaskDialog = Dialog(this)
             createNewTaskDialog.setContentView(createNewTaskView)
@@ -391,6 +415,7 @@
             var selectedUser: String? = null
             val displayMetrics = resources.displayMetrics
             val screenHeight = displayMetrics.heightPixels
+            val selectedUserTextView = createNewTaskView.findViewById<TextView>(R.id.selectedUserTextView)
 
             createNewTaskDialog.window?.setLayout(
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -443,6 +468,7 @@
                 listView.expandGroup(0)
                 listView.setOnChildClickListener { _, _, groupPosition, childPosition, _ ->
                     selectedUser = childMap[groupList[groupPosition]]?.get(childPosition)
+                    selectedUserTextView.text = getString(R.string.utente_selezionato, selectedUser)
                     Toast.makeText(this, "Hai selezionato: $selectedUser", Toast.LENGTH_SHORT).show()
                     true
                 }
@@ -453,10 +479,30 @@
             val taskEditText = createNewTaskView.findViewById<EditText>(R.id.makeTaskEditText)
             val calendarView = createNewTaskView.findViewById<CalendarView>(R.id.calendarView)
             val timePicker = createNewTaskView.findViewById<TimePicker>(R.id.timePicker)
+            val descrizioneEditText = createNewTaskView.findViewById<EditText>(R.id.makeTaskdescriczione)
+
+            taskEditText.setText(existingTask?.title ?: "")
+            descrizioneEditText.setText(existingTask?.description ?: "")
+
+
+            if (existingTask != null) {
+                selectedUser = existingTask.utente
+                selectedUserTextView.text = getString(R.string.utente_selezionato, selectedUser)
+                val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+                val date = sdf.parse(existingTask.dueDate)
+                if (date != null) {
+                    calendarView.date = date.time
+                    val cal = Calendar.getInstance().apply { time = date }
+                    timePicker.hour = cal.get(Calendar.HOUR_OF_DAY)
+                    timePicker.minute = cal.get(Calendar.MINUTE)
+                }
+            }
+
 
             assignTaskBtn.setOnClickListener {
                 // Task name
                 val taskName = taskEditText.text.toString()
+                val descrizione = descrizioneEditText.text.toString()
 
                 // Data dal CalendarView
                 val calendar = Calendar.getInstance()
@@ -472,20 +518,31 @@
                 // Visualizza i dati (o usali come vuoi)
                 val fullDateTime = String.format("%02d/%02d/%04d %02d:%02d", day, month, year, hour, minute)
                 Toast.makeText(this, "Task: $taskName\nScadenza: $fullDateTime", Toast.LENGTH_LONG).show()
-
-                if (selectedUser != null) {
-                    val ts = Tasks()
+                val ts = Tasks()
+                if (selectedUser != null && existingTask == null) {
                     ts.writeTaskOnDb(
                         MakeTask(
                             taskName,
-                            "Poi implemento la descrizione",
+                            descrizione,
                             fullDateTime,
-                            "Not started",
+                            getString(R.string.not_started),
                             sessionManager.getUsername().toString(),
                             selectedUser!!
                         )
                     )
-                } else {
+                } else if(existingTask != null){
+                    //tood modifica task nel db
+                    ts.modifyTask(AssignedTask(
+                        existingTask.id,
+                        taskName,
+                        descrizione,
+                        fullDateTime,
+                        getString(R.string.not_started),
+                        selectedUser!!
+                    ), sessionManager.getUsername().toString())
+                    Toast.makeText(this, "Task modificato con successo.", Toast.LENGTH_LONG).show()
+                }
+                else {
                     Toast.makeText(this, "Seleziona un utente prima di assegnare il task", Toast.LENGTH_SHORT).show()
                 }
                 createNewTaskDialog.dismiss()
@@ -538,6 +595,4 @@
             startActivity(intent)
             finish()
         }
-
-
     }
