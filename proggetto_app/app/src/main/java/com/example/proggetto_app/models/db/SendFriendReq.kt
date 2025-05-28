@@ -25,26 +25,23 @@ import kotlin.collections.hashMapOf
 
 class SendFriendReq  {
     private lateinit var db: FirebaseFirestore
-
+    private lateinit var sessionManager: SessionManager
 
     fun addUser(context: Context, usernameField: EditText) {
         val userNameSearched = usernameField.text.toString().trim()
-        val sharedPreferences = context.getSharedPreferences("UserPrefs", MODE_PRIVATE)
-        val email = sharedPreferences.getString("userEmail", null)
         val fb = FirebaseUtil()
-        if (email != null) {
-            fb.findUsernameMittente(email) { usernameMittente ->
-                if (usernameMittente != null) {
+        sessionManager = SessionManager(context)
+        if (sessionManager.getUsername() != null) {
+                if (sessionManager.getUsername() != null) {
                     val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
                     val dateFormatted = dateFormat.format(Date())
                     val entry = hashMapOf(
                         "ID" to UUID.randomUUID().toString(),
                         "destinatario" to userNameSearched,
-                        "mittente" to usernameMittente,
+                        "mittente" to sessionManager.getUsername().toString(),
                         "ora" to dateFormatted
                     )
-                    getUtenteType(usernameMittente){ type ->
-                        if (type == "Caregiver"){
+                        if (sessionManager.getUserType() == "Caregiver"){
                             onlyUsrNoCaregiver(userNameSearched) { res ->
                                 if (res){
                                     Toast.makeText(context, "Puoi aggiungere solo Utenti e non Caregiver", Toast.LENGTH_SHORT).show()
@@ -52,8 +49,8 @@ class SendFriendReq  {
                                     writeFriendReqOnDB(entry, context)
                                 }
                             }
-                        }else if (type == "Utente"){
-                            checkifCaregiverIsAssigned(usernameMittente, context){ isCaregiverAssigned ->
+                        }else if (sessionManager.getUserType() == "Utente"){
+                            checkifCaregiverIsAssigned(sessionManager.getUsername().toString(), context){ isCaregiverAssigned ->
                                 if (isCaregiverAssigned){
                                     Toast.makeText(context, "Possiedi già un Caregiver toglilo dalla tua lista", Toast.LENGTH_SHORT).show()
                                 }else{
@@ -62,12 +59,12 @@ class SendFriendReq  {
                             }
                         }
 
-                    }
+
                 } else {
                     Log.d("Entry", "Error: Unable to fetch mittente")
                     Toast.makeText(context, "Failed to fetch user information", Toast.LENGTH_SHORT).show()
                 }
-            }
+
         } else {
             Log.d("EmailUser", "No email found in SharedPreferences.")
             Toast.makeText(context, "No email found in session", Toast.LENGTH_SHORT).show()

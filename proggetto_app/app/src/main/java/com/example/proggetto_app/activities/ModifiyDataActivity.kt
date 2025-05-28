@@ -23,6 +23,7 @@ import com.example.proggetto_app.models.Profile
 import com.example.proggetto_app.models.db.Account
 import com.example.proggetto_app.models.db.Tasks
 import com.google.firebase.storage.FirebaseStorage
+import com.hbb20.CountryCodePicker
 
 class ModifiyDataActivity : AppCompatActivity() {
 
@@ -63,10 +64,13 @@ class ModifiyDataActivity : AppCompatActivity() {
             val nome = editNome.text.toString()
             val cognome = editSurname.text.toString()
             val telefono = editPhone.text.toString()
+            val countryCodePicker: CountryCodePicker = findViewById(R.id.login_countrycode)
+            val countryCode = countryCodePicker.selectedCountryCode
+            val fullPhoneNumber = "+$countryCode$telefono"
             val password = editpassword.text.toString()
             val email = editEmail.text.toString()
 
-            val profile = Profile(nome, cognome, email, sessionManager.getUserType().toString(), telefono, password)
+            val profile = Profile(nome, cognome, email, sessionManager.getUserType().toString(), fullPhoneNumber, password)
             ac.modifiyData(this, profile, sessionManager.getUsername().toString())
             goToMain()
         }

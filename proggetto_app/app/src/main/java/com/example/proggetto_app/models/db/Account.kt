@@ -82,7 +82,7 @@ class Account {
 
         sessionManager = SessionManager(context)
         val storageRef = FirebaseStorage.getInstance().reference
-        val profilePicRef = storageRef.child("profile_pics/${sessionManager.getUsername()}.jpg")
+        val profilePicRef = storageRef.child("profile_pictures/${sessionManager.getUsername()}.jpg")
 
         profilePicRef.putFile(imageUri)
             .addOnSuccessListener {
