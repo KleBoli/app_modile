@@ -1,6 +1,8 @@
 package com.example.proggetto_app.adapters
 
+import OpenedChatAdapter.OnOpenChatClickListener
 import android.content.Context
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,7 +14,9 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
+import com.example.proggetto_app.activities.ChatRoomActivity
 import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.activities.TaskActivity
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MessageOpenChatBox
 import java.text.SimpleDateFormat
@@ -20,8 +24,15 @@ import java.util.Locale
 
 class AssignedTaskAdapter(
     private val assignedTasks: MutableList<AssignedTask>,
+    private val onAssignedTaskClickListener: OnAssignedTaskClickListener,
     private val context: Context
 ) : RecyclerView.Adapter<AssignedTaskAdapter.AssignedTaskViewHolder>() {
+
+
+
+    interface OnAssignedTaskClickListener {
+        fun onAssignedTaskUserClick()
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AssignedTaskViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -49,17 +60,24 @@ class AssignedTaskAdapter(
         private val assegnatoAd: TextView = itemView.findViewById(R.id.task_assegnato)
         private val cardView: CardView = itemView.findViewById(R.id.task_card_view)
 
+
         fun bind(task: AssignedTask) {
+            var sessionManager: SessionManager = SessionManager(context)
             taskTitle.text = task.title
             taskDescription.text = task.description
             taskDueDate.text = formatDate(task.dueDate)
             taskStatus.text = task.status
-            assegnatoAd.text = itemView.context.getString(R.string.assigned_to, task.utente)
 
+            if (sessionManager.getUserType() == "Caregiver") {
+                assegnatoAd.visibility = View.VISIBLE
+                assegnatoAd.text = itemView.context.getString(R.string.assigned_to, task.utente)
+            } else {
+                assegnatoAd.visibility = View.GONE
+            }
 
             // Set click listener if needed
             cardView.setOnClickListener {
-                // Handle task click
+                onAssignedTaskClickListener.onAssignedTaskUserClick()
             }
         }
 

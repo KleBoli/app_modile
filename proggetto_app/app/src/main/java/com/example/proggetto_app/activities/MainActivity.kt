@@ -518,6 +518,11 @@
             }
         }
 
+        fun openTaskActivity(){
+            startActivity(Intent(this, TaskActivity::class.java))
+            finish()
+        }
+
         // Handle the logout logic
         fun logout() {
             sessionManager.clearSession()

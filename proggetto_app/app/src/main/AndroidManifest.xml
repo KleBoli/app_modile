@@ -93,6 +93,10 @@
             android:name=".activities.ProfileActivity"
             android:exported="true"
             android:theme="@style/AppTheme"></activity>
+        <activity
+            android:name=".activities.TaskActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme"></activity>
     </application>
 
 </manifest>

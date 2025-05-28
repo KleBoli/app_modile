@@ -26,9 +26,14 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
         recyclerView = view.findViewById(R.id.assignedTaskRecyclerView)
         sessionManager = SessionManager(requireContext())
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-
+        val mainActivity = requireActivity() as MainActivity
         // Initialize with empty list - you'll populate this from your data source
-        assignedTaskAdapter = AssignedTaskAdapter(mutableListOf(), requireContext())
+        assignedTaskAdapter = AssignedTaskAdapter(mutableListOf(),
+            object : AssignedTaskAdapter.OnAssignedTaskClickListener {
+                override fun onAssignedTaskUserClick() {
+                    mainActivity.openTaskActivity()
+                }
+            },requireContext())
         recyclerView.adapter = assignedTaskAdapter
 
         // Load tasks (example - replace with your actual data loading)

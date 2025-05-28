@@ -13,8 +13,8 @@ class PageAdapter(fm: FragmentManager, val context: Context) : FragmentPagerAdap
 
     override fun getItem(position: Int): Fragment {
         return when (position) {
-            0 -> openedChatFragment
-            1 -> taskViewFragment
+            0 -> taskViewFragment
+            1 -> openedChatFragment
             2 -> scoreFragment
             else -> openedChatFragment
         }
@@ -22,8 +22,8 @@ class PageAdapter(fm: FragmentManager, val context: Context) : FragmentPagerAdap
 
     override fun getPageTitle(position: Int): CharSequence? {
         return when (position) {
-            0 -> "Chat"
-            1 -> "Tasks"
+            0 -> "Tasks"
+            1 -> "Chat"
             2 -> "Score"
             else -> null
         }
