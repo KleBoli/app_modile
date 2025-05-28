@@ -269,15 +269,24 @@
             </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
-
         <Button
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginTop="20dp"
-            android:text="@string/indietro"
+            android:text="@string/modifica_dati"
             android:textColor="@color/white"
-            android:backgroundTint="@color/lavender"
+            android:backgroundTint="@color/main_theme_light"
+            android:id="@+id/button_modifica_dati"/>
+
+        <Button
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="2dp"
+            android:text="@string/indietro"
+            android:textColor="@color/main_theme_light"
+            android:backgroundTint="@color/white"
             android:id="@+id/button_indietro_profile"/>
 
     </LinearLayout>

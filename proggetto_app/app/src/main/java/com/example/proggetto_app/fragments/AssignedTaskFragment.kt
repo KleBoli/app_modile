@@ -19,10 +19,11 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
     private lateinit var recyclerView: RecyclerView
     private lateinit var assignedTaskAdapter: AssignedTaskAdapter
     private lateinit var sessionManager: SessionManager
+    private lateinit var ts : Tasks
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        ts = Tasks()
         recyclerView = view.findViewById(R.id.assignedTaskRecyclerView)
         sessionManager = SessionManager(requireContext())
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -30,7 +31,10 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
         // Initialize with empty list - you'll populate this from your data source
         assignedTaskAdapter = AssignedTaskAdapter(mutableListOf(),
             object : AssignedTaskAdapter.OnAssignedTaskClickListener {
-                override fun onAssignedTaskUserClick() {
+                override fun onAssignedTaskUserClick(task: AssignedTask) {
+                    if (sessionManager.getUserType() == "Utente"){
+                        ts.changeStatusTask(task, "Iniziato")
+                    }
                     sessionManager.setPageIndex(0)
                     mainActivity.openTaskActivity()
                 }

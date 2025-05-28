@@ -130,7 +130,8 @@
         android:layout_gravity="start"
         android:fitsSystemWindows="true"
         app:headerLayout="@layout/burger_menu_header"
-        app:menu="@menu/burger_menu" />
+        app:menu="@menu/burger_menu"
+        app:itemTextAppearance="@style/NavigationDrawerTextStyle"/>
 
 
 

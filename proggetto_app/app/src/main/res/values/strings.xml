@@ -94,5 +94,10 @@
     <string name="mia_posizione">La mia posizione</string>
     <string name="utente_selezionato_nessuno">Utente selezionato: Nessuno</string>
     <string name="utente_selezionato">Utente selezionato: %1$s</string>
+    <string name="conferma">Conferma</string>
+    <string name="finito">Finito</string>
+    <string name="task">Attivita</string>
+    <string name="modifica_dati">Modifica dati</string>
+    <string name="lista_sotto_att">Lista sotto attivita</string>
 
 </resources>

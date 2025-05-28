@@ -32,7 +32,7 @@ class AssignedTaskAdapter(
 
 
     interface OnAssignedTaskClickListener {
-        fun onAssignedTaskUserClick()
+        fun onAssignedTaskUserClick(task: AssignedTask)
     }
 
     interface OnModifyTaskClickListener {
@@ -76,6 +76,15 @@ class AssignedTaskAdapter(
             taskDueDate.text = formatDate(task.dueDate)
             taskStatus.text = task.status
 
+            // Cambia lo sfondo in base allo status
+            when (task.status.lowercase()) {
+                "in attesa", "not started" -> taskStatus.setBackgroundResource(R.drawable.rounded_status_not_started)
+                "iniziato", "in progress" -> taskStatus.setBackgroundResource(R.drawable.rounded_status_in_progress)
+                "finito", "completed" -> taskStatus.setBackgroundResource(R.drawable.round_status_finished)
+                "scaduto", "expired" -> taskStatus.setBackgroundResource(R.drawable.round_status_expired)
+                else -> taskStatus.setBackgroundResource(R.drawable.rounded_status_not_started) // fallback
+            }
+
             if (sessionManager.getUserType() == "Caregiver") {
                 iconModifica.visibility = View.VISIBLE
                 assegnatoAd.visibility = View.VISIBLE
@@ -89,7 +98,7 @@ class AssignedTaskAdapter(
             cardView.setOnClickListener {
                 sessionManager.setTask(AssignedTask(task.id.toString(), task.title.toString() , task.description.toString(),
                                             task.dueDate.toString(), task.status.toString(), task.utente.toString()))
-                onAssignedTaskClickListener.onAssignedTaskUserClick()
+                onAssignedTaskClickListener.onAssignedTaskUserClick(task)
             }
 
             iconModifica.setOnClickListener{

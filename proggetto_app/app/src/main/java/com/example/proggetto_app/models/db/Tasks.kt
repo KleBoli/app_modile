@@ -134,5 +134,20 @@ class Tasks {
             }
     }
 
+    fun changeStatusTask(task: AssignedTask, newStatus: String) {
+        val db = FirebaseFirestore.getInstance()
+
+        val taskRef = db.collection("tasks").document(task.id)
+
+        taskRef.update("status", newStatus)
+            .addOnSuccessListener {
+                Log.d("Firestore", "Stato del task aggiornato a: $newStatus")
+            }
+            .addOnFailureListener { e ->
+                Log.w("Firestore", "Errore durante l'aggiornamento dello stato", e)
+            }
+    }
+
+
 
 }

@@ -1,9 +1,12 @@
 package com.example.proggetto_app.models.db
 
 import android.app.ProgressDialog
+import android.content.Context
+import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import androidx.recyclerview.widget.AsyncListUtil.DataCallback
+import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.Profile
 import com.google.android.datatransport.runtime.scheduling.persistence.EventStoreModule_DbNameFactory
 import com.google.firebase.firestore.FirebaseFirestore
@@ -11,11 +14,10 @@ import com.google.firebase.storage.FirebaseStorage
 
 class Account {
     private lateinit var db : FirebaseFirestore
+    private lateinit var sessionManager: SessionManager
 
     fun getProfileData(username: String, callback: (Profile) -> Unit) {
-
         db = FirebaseFirestore.getInstance()
-
         db.collection("users")
             .document(username)
             .get()
@@ -48,6 +50,49 @@ class Account {
                 // Handle errors
                 Log.w("Firestore", "Error getting profile data", exception)
                 // You might want to call the callback with an empty profile or handle this differently
+            }
+    }
+
+    fun modifiyData(context: Context, profile: Profile, username: String) {
+        val db = FirebaseFirestore.getInstance()
+
+        val userData = hashMapOf(
+            "nome" to profile.nome,
+            "cognome" to profile.cognome,
+            "email" to profile.email,
+            "tipo" to profile.tipo,
+            "phoneNumber" to profile.numerTelefono,
+            "password" to profile.pass
+        )
+
+        db.collection("users")
+            .document(username)
+            .set(userData)
+            .addOnSuccessListener {
+                Toast.makeText(context, "Dati aggiornati con successo", Toast.LENGTH_SHORT).show()
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(context, "Errore: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+    }
+
+
+    fun uploadProfilePicToFirebase(imageUri: Uri?, context: Context) {
+        if (imageUri == null) return
+
+        sessionManager = SessionManager(context)
+        val storageRef = FirebaseStorage.getInstance().reference
+        val profilePicRef = storageRef.child("profile_pics/${sessionManager.getUsername()}.jpg")
+
+        profilePicRef.putFile(imageUri)
+            .addOnSuccessListener {
+                profilePicRef.downloadUrl.addOnSuccessListener { uri ->
+                    sessionManager.setProfilePicUrl(uri.toString())
+                    Toast.makeText(context, "Foto profilo aggiornata", Toast.LENGTH_SHORT).show()
+                }
+            }
+            .addOnFailureListener {
+                Toast.makeText(context, "Errore caricamento immagine", Toast.LENGTH_SHORT).show()
             }
     }
 

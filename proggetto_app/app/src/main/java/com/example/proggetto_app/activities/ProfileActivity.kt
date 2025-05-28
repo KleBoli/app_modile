@@ -22,6 +22,7 @@ import com.google.firebase.storage.FirebaseStorage
 
 class ProfileActivity : AppCompatActivity(){
     private lateinit var buttonIndietro : Button
+    private lateinit var buttonModifica : Button
     private lateinit var sessionManager: SessionManager
     private lateinit var ac : Account
     private lateinit var profilePic : ImageView
@@ -36,6 +37,7 @@ class ProfileActivity : AppCompatActivity(){
         setContentView(R.layout.activity_profile_page)
 
         buttonIndietro = findViewById<Button>(R.id.button_indietro_profile)
+        buttonModifica = findViewById<Button>(R.id.button_modifica_dati)
 
         profilePic = findViewById(R.id.imageProfilePicCHange)
         if (savedInstanceState == null) {
@@ -71,6 +73,11 @@ class ProfileActivity : AppCompatActivity(){
                     passwordTextView.text = profile.pass
                 }
             }
+        }
+
+        buttonModifica.setOnClickListener{
+            startActivity(Intent(this, ModifiyDataActivity::class.java))
+            finish()
         }
 
         buttonIndietro.setOnClickListener{
@@ -118,7 +125,7 @@ class ProfileActivity : AppCompatActivity(){
         }
     }
 
-    private fun uploadProfilePicToFirebase(uri: Uri?) {
+    fun uploadProfilePicToFirebase(uri: Uri?) {
         val username = sessionManager.getUsername()
 
         // Mostra schermata di caricamento

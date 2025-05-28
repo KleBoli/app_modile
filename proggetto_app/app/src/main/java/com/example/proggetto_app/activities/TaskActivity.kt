@@ -25,21 +25,22 @@ class TaskActivity : AppCompatActivity() {
         val taskTitle: TextView = findViewById(R.id.label_task_title)
         val taskDescription: TextView = findViewById(R.id.label_task_Description)
         val taskDueDate: TextView = findViewById(R.id.scadenza_task)
-        val taskStatus: TextView = findViewById(R.id.task_status)
         val assegnatoAd: TextView = findViewById(R.id.label_task_assegnato_ad)
         val deleteTask : Button = findViewById(R.id.deleteTask)
+        val finshTask : Button = findViewById(R.id.button_finish_task)
 
         if (task != null) {
             taskTitle.text = task.title.toString()
             taskDescription.text = task.description.toString()
             taskDueDate.text = getString(R.string.scadenza_task, task.dueDate)
-            taskStatus.text = task.status.toString()
 
             if (sessionManager.getUserType() == "Caregiver") {
+                finshTask.visibility = View.GONE
                 deleteTask.visibility = View.VISIBLE
                 assegnatoAd.visibility = View.VISIBLE
                 assegnatoAd.text = getString(R.string.assigned_to, task.utente)
             } else {
+                finshTask.visibility = View.VISIBLE
                 deleteTask.visibility = View.GONE
                 assegnatoAd.visibility = View.GONE
             }
@@ -54,7 +55,7 @@ class TaskActivity : AppCompatActivity() {
         deleteTask.setOnClickListener {
             androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Rimuovi task")
-                .setMessage("Sei sicuro di voler rimuovere la task?")
+                .setMessage("Sei sicuro di voler rimuovere l'attivita?")
                 .setPositiveButton("Sì") { _, _ ->
                     ts.deleteTask(task)
                     sessionManager.clearTask()

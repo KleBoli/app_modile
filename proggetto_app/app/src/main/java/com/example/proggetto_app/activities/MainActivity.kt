@@ -480,6 +480,7 @@
             val calendarView = createNewTaskView.findViewById<CalendarView>(R.id.calendarView)
             val timePicker = createNewTaskView.findViewById<TimePicker>(R.id.timePicker)
             val descrizioneEditText = createNewTaskView.findViewById<EditText>(R.id.makeTaskdescriczione)
+            timePicker.setIs24HourView(true) // Imposta la modalità 24 ore
 
             taskEditText.setText(existingTask?.title ?: "")
             descrizioneEditText.setText(existingTask?.description ?: "")

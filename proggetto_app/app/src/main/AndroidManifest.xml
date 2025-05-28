@@ -97,6 +97,10 @@
             android:name=".activities.TaskActivity"
             android:exported="true"
             android:theme="@style/AppTheme"></activity>
+        <activity
+            android:name=".activities.ModifiyDataActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme"></activity>
     </application>
 
 </manifest>
