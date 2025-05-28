@@ -139,12 +139,14 @@ class ModifiyDataActivity : AppCompatActivity() {
                         .circleCrop()
                         .into(profilePic)
                 }
+                // Rimuovi tutto prima e incluso il primo spazio
+                val cleanedPhone = profile.numerTelefono.substringAfter(" ")
                 editUsername.setText(sessionManager.getUsername())
                 editUsername.setText(sessionManager.getUsername())
                 editEmail.setText(profile.email)
                 editNome.setText(profile.nome)
                 editSurname.setText(profile.cognome)
-                editPhone.setText(profile.numerTelefono)
+                editPhone.setText(cleanedPhone)
                 editpassword.setText(profile.pass)
             }
         }
