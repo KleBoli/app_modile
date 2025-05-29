@@ -72,11 +72,10 @@
             android:paddingTop="10dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/viewPager"
             app:tabIndicatorColor="@color/main_theme_light_background"
             app:tabSelectedTextColor="@color/main_theme_light" />
 
-        <!-- ViewPager below the TabLayout -->
+        <!-- ViewPager below the TabLayout and above BottomNavigation -->
         <androidx.viewpager.widget.ViewPager
             android:id="@+id/viewPager"
             android:layout_width="0dp"
@@ -84,43 +83,34 @@
             app:layout_constraintTop_toBottomOf="@id/tabLayout"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:layout_constraintBottom_toTopOf="@id/bottom_navigation" />
 
-        <!-- FloatingActionButton -->
-       <!-- <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fab_button"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:src="@android:drawable/ic_menu_add"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            android:backgroundTint="@color/main_theme_light"
-            android:background="@drawable/fab_border"
-            app:tint="@color/main_theme_dark"
-            android:layout_marginBottom="16dp" />-->
-
+        <!-- BottomNavigationView positioned at bottom -->
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottom_navigation"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
             android:background="@color/white"
             app:itemIconTint="@color/main_theme_light"
             app:itemTextColor="@color/main_theme_light"
             app:menu="@menu/bottom_nav_caregiver"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            />
+            app:layout_constraintEnd_toEndOf="parent" />
 
-        <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        <!-- Fragment container for overlaying fragments (like dialogs) -->
+        <!-- This should be positioned ABOVE ViewPager when visible -->
+        <FrameLayout
             android:id="@+id/fragment_container"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/tabLayout"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/bottom_navigation" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-
 
     <!-- NavigationView (Side menu) -->
     <com.google.android.material.navigation.NavigationView
@@ -132,9 +122,5 @@
         app:headerLayout="@layout/burger_menu_header"
         app:menu="@menu/burger_menu"
         app:itemTextAppearance="@style/NavigationDrawerTextStyle"/>
-
-
-
-
 
 </androidx.drawerlayout.widget.DrawerLayout>

@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.activities.MainActivity
+import com.example.proggetto_app.activities.MakeTaskActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.adapters.AssignedTaskAdapter
 import com.example.proggetto_app.models.AssignedTask
@@ -28,6 +29,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
         sessionManager = SessionManager(requireContext())
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         val mainActivity = requireActivity() as MainActivity
+        val makeTaskActivity = requireActivity() as MakeTaskActivity
         // Initialize with empty list - you'll populate this from your data source
         assignedTaskAdapter = AssignedTaskAdapter(mutableListOf(),
             object : AssignedTaskAdapter.OnAssignedTaskClickListener {
@@ -41,7 +43,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
             },
             object : AssignedTaskAdapter.OnModifyTaskClickListener {
                 override fun onModifyTaskUserClick(task: AssignedTask) {
-                    mainActivity.createTask(task)
+                    makeTaskActivity.createTask(task)
                 }
             },
             requireContext())

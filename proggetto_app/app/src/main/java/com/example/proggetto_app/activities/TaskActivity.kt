@@ -10,6 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
 import com.example.proggetto_app.R
+import com.example.proggetto_app.fragments.SottoTaskFragment
 import com.example.proggetto_app.models.db.Tasks
 
 class TaskActivity : AppCompatActivity() {
@@ -20,6 +21,11 @@ class TaskActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_task)
         sessionManager = SessionManager(this)
+
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.sotto_task_fragment_container, SottoTaskFragment())
+            .commit()
+
         val task = sessionManager.getTask()
         ts = Tasks()
         val taskTitle: TextView = findViewById(R.id.label_task_title)

@@ -19,6 +19,7 @@
     import android.widget.CalendarView
     import android.widget.EditText
     import android.widget.ExpandableListView
+    import android.widget.FrameLayout
     import android.widget.ImageButton
     import android.widget.ImageView
     import android.widget.LinearLayout
@@ -195,7 +196,9 @@
                     }
 
                     R.id.nav_makeTask -> {
-                        createTask()
+                       // createTask()
+                        startActivity(Intent(this, MakeTaskActivity::class.java))
+                        finish()
                         true
                     }
 
@@ -282,27 +285,23 @@
 
 
 
-        override fun onBackPressed() {
-            if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                drawerLayout.closeDrawer(GravityCompat.START)
-            } else {
-                // Check if the current fragment is FriendRequestsFragment
-                val currentFragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
-                if (currentFragment is FriendRequestsFragment) {
-                    // Restore visibility of the views when navigating back
-                    setVisibility(false)  // Restore views
-                }
-                super.onBackPressed() // Proceed with normal back press
-            }
-        }
-
+        // Add this to your MainActivity class - Updated methods only
 
         fun openFragment(fragment: Fragment, hideActivityLayout: Boolean = false) {
-            // Hide the Activity layout if needed
+            // Show/hide the fragment container
+            val fragmentContainer = findViewById<FrameLayout>(R.id.fragment_container)
+            val viewPager = findViewById<ViewPager>(R.id.viewPager)
+
             if (hideActivityLayout) {
+                // Hide main content and show fragment container
                 setVisibility(true)
+                fragmentContainer.visibility = View.VISIBLE
+                viewPager.visibility = View.GONE
             } else {
+                // Show main content and hide fragment container
                 setVisibility(false)
+                fragmentContainer.visibility = View.GONE
+                viewPager.visibility = View.VISIBLE
             }
 
             // Add the fragment transaction
@@ -314,19 +313,37 @@
 
         public fun setVisibility(hideActivityLayout: Boolean){
             if (hideActivityLayout){
-                // Hide DrawerLayout, TabLayout, ViewPager, and FloatingActionButton
-                //drawerLayout.visibility = View.GONE
+                // Hide UI elements but keep ViewPager handling separate
                 findViewById<TableRow>(R.id.tableRow).visibility = View.GONE
                 findViewById<TabLayout>(R.id.tabLayout).visibility = View.GONE
-                findViewById<ViewPager>(R.id.viewPager).visibility = View.GONE
                 findViewById<BottomNavigationView>(R.id.bottom_navigation).visibility = View.GONE
+                // ViewPager visibility handled in openFragment
             }else{
                 // Restore visibility of the views
-                drawerLayout.visibility = View.VISIBLE
                 findViewById<TableRow>(R.id.tableRow).visibility = View.VISIBLE
                 findViewById<TabLayout>(R.id.tabLayout).visibility = View.VISIBLE
-                findViewById<ViewPager>(R.id.viewPager).visibility = View.VISIBLE
                 findViewById<BottomNavigationView>(R.id.bottom_navigation).visibility = View.VISIBLE
+                // ViewPager visibility handled in openFragment
+            }
+        }
+
+        override fun onBackPressed() {
+            if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                drawerLayout.closeDrawer(GravityCompat.START)
+            } else {
+                // Check if the current fragment is in fragment_container
+                val currentFragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
+                if (currentFragment != null) {
+                    // We have a fragment open, close it and restore main content
+                    supportFragmentManager.popBackStack()
+
+                    // Restore main content visibility
+                    findViewById<FrameLayout>(R.id.fragment_container).visibility = View.GONE
+                    findViewById<ViewPager>(R.id.viewPager).visibility = View.VISIBLE
+                    setVisibility(false)  // Restore other views
+                } else {
+                    super.onBackPressed() // Proceed with normal back press
+                }
             }
         }
 

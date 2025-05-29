@@ -99,5 +99,6 @@
     <string name="task">Attivita</string>
     <string name="modifica_dati">Modifica dati</string>
     <string name="lista_sotto_att">Lista sotto attivita</string>
+    <string name="aggiungi_sotto_attivita">Aggiungi sotto-attivita</string>
 
 </resources>

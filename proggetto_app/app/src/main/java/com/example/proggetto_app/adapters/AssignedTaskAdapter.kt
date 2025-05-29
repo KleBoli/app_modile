@@ -29,8 +29,6 @@ class AssignedTaskAdapter(
     private val context: Context
 ) : RecyclerView.Adapter<AssignedTaskAdapter.AssignedTaskViewHolder>() {
 
-
-
     interface OnAssignedTaskClickListener {
         fun onAssignedTaskUserClick(task: AssignedTask)
     }
@@ -38,7 +36,6 @@ class AssignedTaskAdapter(
     interface OnModifyTaskClickListener {
         fun onModifyTaskUserClick(task: AssignedTask)
     }
-
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AssignedTaskViewHolder {
         val view = LayoutInflater.from(parent.context)

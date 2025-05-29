@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <ScrollView android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -9,6 +10,35 @@
         android:layout_height="wrap_content"
         android:padding="20dp"
         android:orientation="vertical">
+
+        <!-- Toolbar -->
+        <RelativeLayout
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/main_theme_light"
+            android:padding="20dp">
+
+            <ImageButton
+                android:id="@+id/back_btn_make_task"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic__arrow_back_24"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:layout_centerVertical="true" />
+
+            <TextView
+                android:id="@+id/other_username"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Attivita"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:layout_toEndOf="@id/back_btn_make_task"
+                android:layout_marginStart="12dp"
+                android:layout_centerVertical="true" />
+        </RelativeLayout>
 
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
@@ -122,11 +152,13 @@
                     android:layout_marginTop="20dp"
                     app:cornerRadius="20dp"/>
 
+
+                <!-- diventa bottone aggiungi sotto attivita-->
                 <Button
                     style="?android:attr/buttonBarButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/indietro"
+                    android:text="@string/aggiungi_sotto_attivita"
                     android:theme="@style/AppTheme"
                     android:backgroundTint="@color/main_theme_light"
                     android:textColor="@color/main_theme_light"

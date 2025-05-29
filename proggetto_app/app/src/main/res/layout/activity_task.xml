@@ -136,16 +136,12 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- Add your content here that needs to scroll -->
-                    <TextView
+                    <FrameLayout
+                        android:id="@+id/sotto_task_fragment_container"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Contenuto scrollabile della seconda ScrollView"
-                        android:textSize="16sp"
-                        android:textColor="@android:color/black"
-                        android:padding="8dp" />
+                        />
 
-                    <!-- Add more content as needed -->
 
                 </LinearLayout>
 
