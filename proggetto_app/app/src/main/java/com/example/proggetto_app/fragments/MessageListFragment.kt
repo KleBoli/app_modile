@@ -55,6 +55,7 @@ class MessageListFragment : Fragment() {
         val buttonIndietro = view.findViewById<Button>(R.id.ChiudiMessageListButton)
         buttonIndietro.setOnClickListener {
             // Handle button click here
+            mainActivity.restoreMainView()
             onButtonClicked()
         }
     }

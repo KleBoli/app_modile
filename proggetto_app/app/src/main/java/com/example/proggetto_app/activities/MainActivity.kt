@@ -31,6 +31,7 @@
     import androidx.core.view.GravityCompat
     import androidx.drawerlayout.widget.DrawerLayout
     import androidx.fragment.app.Fragment
+    import androidx.fragment.app.FragmentManager
     import androidx.viewpager.widget.ViewPager
     import androidx.viewpager2.widget.ViewPager2
     import com.example.proggetto_app.R
@@ -49,6 +50,7 @@
     import java.time.Instant
     import java.util.Date
     import com.bumptech.glide.Glide
+    import com.example.proggetto_app.fragments.MakeTaskFragment
     import com.example.proggetto_app.models.AssignedTask
     import com.example.proggetto_app.models.MakeTask
     import com.example.proggetto_app.models.db.Messages
@@ -197,8 +199,8 @@
 
                     R.id.nav_makeTask -> {
                        // createTask()
-                        startActivity(Intent(this, MakeTaskActivity::class.java))
-                        finish()
+                        val makeTaskFragment = MakeTaskFragment()
+                        openFragment(makeTaskFragment, hideActivityLayout = true)
                         true
                     }
 
@@ -214,7 +216,6 @@
 
             getFCMToken()
         }
-
 
         fun openBurgerMenu(navigationView: NavigationView) {
             navigationView.setNavigationItemSelectedListener { menuItem ->
@@ -233,7 +234,8 @@
                     R.id.menu_home -> {
                         Log.d("MenuDebug", "Home Clicked")
                         Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
-
+                        // Torna alla vista principale
+                        restoreMainView()
                     }
                     R.id.menu_settings -> {
                         Log.d("MenuDebug", "Settings Clicked")
@@ -252,6 +254,88 @@
                 }
                 drawerLayout.closeDrawer(GravityCompat.START)
                 true // Restituisce true per segnare l'azione come gestita
+            }
+        }
+
+        fun openFragment(fragment: Fragment, hideActivityLayout: Boolean = false) {
+            val fragmentContainer = findViewById<FrameLayout>(R.id.fragment_container)
+            val viewPager = findViewById<ViewPager>(R.id.viewPager)
+
+            if (hideActivityLayout) {
+                // Nascondi il layout principale e mostra il container del fragment
+                setVisibility(hideMainLayout = true)
+                fragmentContainer.visibility = View.VISIBLE
+                viewPager.visibility = View.GONE
+            } else {
+                // Mostra il layout principale e nascondi il container del fragment
+                setVisibility(hideMainLayout = false)
+                fragmentContainer.visibility = View.GONE
+                viewPager.visibility = View.VISIBLE
+            }
+
+            // Aggiungi la transazione del fragment
+            supportFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .addToBackStack(fragment.javaClass.simpleName)  // Usa un tag più significativo
+                .commit()
+        }
+
+        fun setVisibility(hideMainLayout: Boolean) {
+            val texviewTitle = findViewById<TextView>(R.id.textView_nome_app)
+            val tableRow = findViewById<TableRow>(R.id.tableRow)
+            val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
+            val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottom_navigation)
+
+            if (hideMainLayout) {
+                // Nascondi gli elementi dell'UI principale
+                tableRow.visibility = View.GONE
+                tabLayout.visibility = View.GONE
+                bottomNavigation.visibility = View.GONE
+                texviewTitle.visibility = View.GONE
+            } else {
+                // Ripristina la visibilità degli elementi
+                tableRow.visibility = View.VISIBLE
+                tabLayout.visibility = View.VISIBLE
+                bottomNavigation.visibility = View.VISIBLE
+                texviewTitle.visibility = View.VISIBLE
+            }
+        }
+
+        // Funzione di utilità per tornare alla vista principale
+        fun restoreMainView() {
+            // Rimuovi tutti i fragment dal back stack
+            supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+
+            // Ripristina la visibilità del layout principale
+            setVisibility(hideMainLayout = false)
+
+            val fragmentContainer = findViewById<FrameLayout>(R.id.fragment_container)
+            val viewPager = findViewById<ViewPager>(R.id.viewPager)
+
+            fragmentContainer.visibility = View.GONE
+            viewPager.visibility = View.VISIBLE
+        }
+
+        // Override del metodo onBackPressed per gestire la navigazione
+        override fun onBackPressed() {
+            when {
+                drawerLayout.isDrawerOpen(GravityCompat.START) -> {
+                    // Se il drawer è aperto, chiudilo
+                    drawerLayout.closeDrawer(GravityCompat.START)
+                }
+                supportFragmentManager.backStackEntryCount > 0 -> {
+                    // Se ci sono fragment nel back stack, torna indietro
+                    supportFragmentManager.popBackStack()
+
+                    // Se è l'ultimo fragment, ripristina la vista principale
+                    if (supportFragmentManager.backStackEntryCount == 1) {
+                        restoreMainView()
+                    }
+                }
+                else -> {
+                    // Comportamento normale del back button
+                    super.onBackPressed()
+                }
             }
         }
 
@@ -285,146 +369,9 @@
 
 
 
-        // Add this to your MainActivity class - Updated methods only
-
-        fun openFragment(fragment: Fragment, hideActivityLayout: Boolean = false) {
-            // Show/hide the fragment container
-            val fragmentContainer = findViewById<FrameLayout>(R.id.fragment_container)
-            val viewPager = findViewById<ViewPager>(R.id.viewPager)
-
-            if (hideActivityLayout) {
-                // Hide main content and show fragment container
-                setVisibility(true)
-                fragmentContainer.visibility = View.VISIBLE
-                viewPager.visibility = View.GONE
-            } else {
-                // Show main content and hide fragment container
-                setVisibility(false)
-                fragmentContainer.visibility = View.GONE
-                viewPager.visibility = View.VISIBLE
-            }
-
-            // Add the fragment transaction
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
-                .addToBackStack(null)  // Add to back stack to handle back navigation
-                .commit()
-        }
-
-        public fun setVisibility(hideActivityLayout: Boolean){
-            if (hideActivityLayout){
-                // Hide UI elements but keep ViewPager handling separate
-                findViewById<TableRow>(R.id.tableRow).visibility = View.GONE
-                findViewById<TabLayout>(R.id.tabLayout).visibility = View.GONE
-                findViewById<BottomNavigationView>(R.id.bottom_navigation).visibility = View.GONE
-                // ViewPager visibility handled in openFragment
-            }else{
-                // Restore visibility of the views
-                findViewById<TableRow>(R.id.tableRow).visibility = View.VISIBLE
-                findViewById<TabLayout>(R.id.tabLayout).visibility = View.VISIBLE
-                findViewById<BottomNavigationView>(R.id.bottom_navigation).visibility = View.VISIBLE
-                // ViewPager visibility handled in openFragment
-            }
-        }
-
-        override fun onBackPressed() {
-            if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                drawerLayout.closeDrawer(GravityCompat.START)
-            } else {
-                // Check if the current fragment is in fragment_container
-                val currentFragment = supportFragmentManager.findFragmentById(R.id.fragment_container)
-                if (currentFragment != null) {
-                    // We have a fragment open, close it and restore main content
-                    supportFragmentManager.popBackStack()
-
-                    // Restore main content visibility
-                    findViewById<FrameLayout>(R.id.fragment_container).visibility = View.GONE
-                    findViewById<ViewPager>(R.id.viewPager).visibility = View.VISIBLE
-                    setVisibility(false)  // Restore other views
-                } else {
-                    super.onBackPressed() // Proceed with normal back press
-                }
-            }
-        }
-
-        fun selectUserToMsg(){
-            val messageListFragment = MessageListFragment()
-            sessionManager.setloadChat(false)
-            openFragment(messageListFragment, hideActivityLayout = true)
-        }
-
-        override fun onResume() {
-            super.onResume()
-            if (sessionManager.shouldLoadChat()) {
-                //selectUserToMsg()
-                sessionManager.setloadChat(false)
-                sessionManager.setShouldLoadChat(true)  // Resetta il flag
-            }
-        }
-
-
-        fun searchFriendtoAdd(){
-            // Inflate the new user view
-            val addNewUserView = LayoutInflater.from(this).inflate(R.layout.add_user, null)
-
-            // Create a Dialog for the new user view
-            val addUserDialog = Dialog(this)
-            addUserDialog.setContentView(addNewUserView)
-
-            // Set the dialog to appear in the center of the screen
-            addUserDialog.window?.setLayout(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.WRAP_CONTENT
-            )
-            addUserDialog.window?.setGravity(Gravity.CENTER)
-
-            // Apply the custom animation to the dialog
-            addUserDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
-
-            val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
-            addUserButton.setOnClickListener{
-                val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
-                var istanza : SendFriendReq = SendFriendReq()
-                istanza.addUser(this, usernameFieldAdd)
-                sessionManager.setUsernameReceiver(usernameFieldAdd.text.toString())
-                //istanza.sendNotification(sessionManager.getUsername().toString(), sessionManager.getUserNameReceiver().toString())
-            }
-            // Show the dialog
-            addUserDialog.show()
-        }
-
-        fun getFCMToken() {
-            FirebaseMessaging.getInstance().token
-                .addOnSuccessListener { token ->
-                    Log.d("FCM Token", token)
-
-                    // Salva il token nel database (se vuoi)
-                    val db = FirebaseFirestore.getInstance()
-                    val userId = sessionManager.getUsername()
-                    if (userId != null) {
-                        db.collection("users").document(userId)
-                            .update("fcmToken", token)
-                            .addOnSuccessListener {
-                                Log.d("FCM Token", "Token aggiornato in Firestore")
-                            }
-                            .addOnFailureListener { e ->
-                                Log.e("FCM Token", "Errore nell'aggiornare il token", e)
-                            }
-                    }
-                }
-                .addOnFailureListener { e ->
-                    Log.e("FCM Token", "Errore nel recuperare il token", e)
-                }
-        }
-
-        fun mostraPosizione(){
-            startActivity(Intent(this, MapsActivity::class.java))
-            finish()
-        }
-
-
         @SuppressLint("DefaultLocale", "StringFormatInvalid", "SetTextI18n")
         fun createTask(existingTask: AssignedTask? = null) {
+            sessionManager = SessionManager(this)
             val createNewTaskView = LayoutInflater.from(this).inflate(R.layout.make_task, null)
             val createNewTaskDialog = Dialog(this)
             createNewTaskDialog.setContentView(createNewTaskView)
@@ -574,6 +521,84 @@
             createNewTaskDialog.show()
         }
 
+
+
+        fun selectUserToMsg(){
+            val messageListFragment = MessageListFragment()
+            sessionManager.setloadChat(false)
+            openFragment(messageListFragment, hideActivityLayout = true)
+        }
+
+        override fun onResume() {
+            super.onResume()
+            if (sessionManager.shouldLoadChat()) {
+                //selectUserToMsg()
+                sessionManager.setloadChat(false)
+                sessionManager.setShouldLoadChat(true)  // Resetta il flag
+            }
+        }
+
+
+        fun searchFriendtoAdd(){
+            // Inflate the new user view
+            val addNewUserView = LayoutInflater.from(this).inflate(R.layout.add_user, null)
+
+            // Create a Dialog for the new user view
+            val addUserDialog = Dialog(this)
+            addUserDialog.setContentView(addNewUserView)
+
+            // Set the dialog to appear in the center of the screen
+            addUserDialog.window?.setLayout(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.WRAP_CONTENT
+            )
+            addUserDialog.window?.setGravity(Gravity.CENTER)
+
+            // Apply the custom animation to the dialog
+            addUserDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
+
+            val addUserButton : Button = addNewUserView.findViewById<Button>(R.id.addUserButton)
+            addUserButton.setOnClickListener{
+                val usernameFieldAdd : EditText = addNewUserView.findViewById<EditText>(R.id.addUserEditText)
+                var istanza : SendFriendReq = SendFriendReq()
+                istanza.addUser(this, usernameFieldAdd)
+                sessionManager.setUsernameReceiver(usernameFieldAdd.text.toString())
+                //istanza.sendNotification(sessionManager.getUsername().toString(), sessionManager.getUserNameReceiver().toString())
+            }
+            // Show the dialog
+            addUserDialog.show()
+        }
+
+        fun getFCMToken() {
+            FirebaseMessaging.getInstance().token
+                .addOnSuccessListener { token ->
+                    Log.d("FCM Token", token)
+
+                    // Salva il token nel database (se vuoi)
+                    val db = FirebaseFirestore.getInstance()
+                    val userId = sessionManager.getUsername()
+                    if (userId != null) {
+                        db.collection("users").document(userId)
+                            .update("fcmToken", token)
+                            .addOnSuccessListener {
+                                Log.d("FCM Token", "Token aggiornato in Firestore")
+                            }
+                            .addOnFailureListener { e ->
+                                Log.e("FCM Token", "Errore nell'aggiornare il token", e)
+                            }
+                    }
+                }
+                .addOnFailureListener { e ->
+                    Log.e("FCM Token", "Errore nel recuperare il token", e)
+                }
+        }
+
+        fun mostraPosizione(){
+            startActivity(Intent(this, MapsActivity::class.java))
+            finish()
+        }
+
+
         fun createChatRoom(user1: String, user2: String) {
             val ch = Chat()
             ch.createChatRoomDb(user1, user2, this) { chatRoomId ->
@@ -593,10 +618,7 @@
             }
         }
 
-        fun openTaskActivity(){
-            startActivity(Intent(this, TaskActivity::class.java))
-            finish()
-        }
+
 
         // Handle the logout logic
         fun logout() {

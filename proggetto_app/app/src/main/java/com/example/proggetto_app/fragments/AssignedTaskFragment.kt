@@ -1,4 +1,5 @@
 
+import android.content.Intent
 import com.example.proggetto_app.R
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -9,12 +10,14 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.activities.MainActivity
-import com.example.proggetto_app.activities.MakeTaskActivity
+
 import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.activities.TaskActivity
 import com.example.proggetto_app.adapters.AssignedTaskAdapter
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.db.Chat
 import com.example.proggetto_app.models.db.Tasks
+import com.google.rpc.RequestInfo
 
 class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
     private lateinit var recyclerView: RecyclerView
@@ -29,24 +32,24 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
         sessionManager = SessionManager(requireContext())
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         val mainActivity = requireActivity() as MainActivity
-        val makeTaskActivity = requireActivity() as MakeTaskActivity
         // Initialize with empty list - you'll populate this from your data source
-        assignedTaskAdapter = AssignedTaskAdapter(mutableListOf(),
+        assignedTaskAdapter = AssignedTaskAdapter(
+            mutableListOf(),
             object : AssignedTaskAdapter.OnAssignedTaskClickListener {
                 override fun onAssignedTaskUserClick(task: AssignedTask) {
-                    if (sessionManager.getUserType() == "Utente"){
+                    if (sessionManager.getUserType() == "Utente") {
                         ts.changeStatusTask(task, "Iniziato")
                     }
                     sessionManager.setPageIndex(0)
-                    mainActivity.openTaskActivity()
+                    startActivity(Intent(requireContext(), TaskActivity::class.java))
+                    requireActivity().finish()
                 }
             },
             object : AssignedTaskAdapter.OnModifyTaskClickListener {
                 override fun onModifyTaskUserClick(task: AssignedTask) {
-                    makeTaskActivity.createTask(task)
+                    mainActivity.createTask(task)
                 }
-            },
-            requireContext())
+            },requireContext())
         recyclerView.adapter = assignedTaskAdapter
 
         // Load tasks (example - replace with your actual data loading)

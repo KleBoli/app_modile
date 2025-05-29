@@ -37,7 +37,7 @@ class FriendRequestsFragment : Fragment() {
         // Configura il RecyclerView
         recyclerView = view.findViewById<RecyclerView>(R.id.friendReqestRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-
+        val mainActivity = requireActivity() as MainActivity
         adapter = FriendRequestAdapter(friendRequests, object : FriendRequestAdapter.OnRejectClickListener {
             override fun onRejectClick(friendRequest: FriendRequest) {
                 val fr = SendFriendReq()
@@ -59,6 +59,7 @@ class FriendRequestsFragment : Fragment() {
         val buttonIndietro = view.findViewById<Button>(R.id.buttonIndietroRichieste)
         buttonIndietro.setOnClickListener {
             // Handle button click here
+            mainActivity.restoreMainView()
             onButtonClicked()
         }
     }

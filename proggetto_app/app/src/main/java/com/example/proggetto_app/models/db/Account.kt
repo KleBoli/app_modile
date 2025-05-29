@@ -55,12 +55,13 @@ class Account {
 
     fun modifiyData(context: Context, profile: Profile, username: String) {
         val db = FirebaseFirestore.getInstance()
-
+        sessionManager = SessionManager(context)
         val userData = hashMapOf(
             "nome" to profile.nome,
             "cognome" to profile.cognome,
             "email" to profile.email,
             "tipo" to profile.tipo,
+            "profilePicUrl" to sessionManager.getProfilePicUrl().toString(),
             "phoneNumber" to profile.numerTelefono,
             "password" to profile.pass
         )
@@ -77,24 +78,8 @@ class Account {
     }
 
 
-    fun uploadProfilePicToFirebase(imageUri: Uri?, context: Context) {
-        if (imageUri == null) return
 
-        sessionManager = SessionManager(context)
-        val storageRef = FirebaseStorage.getInstance().reference
-        val profilePicRef = storageRef.child("profile_pictures/${sessionManager.getUsername()}.jpg")
 
-        profilePicRef.putFile(imageUri)
-            .addOnSuccessListener {
-                profilePicRef.downloadUrl.addOnSuccessListener { uri ->
-                    sessionManager.setProfilePicUrl(uri.toString())
-                    Toast.makeText(context, "Foto profilo aggiornata", Toast.LENGTH_SHORT).show()
-                }
-            }
-            .addOnFailureListener {
-                Toast.makeText(context, "Errore caricamento immagine", Toast.LENGTH_SHORT).show()
-            }
-    }
 
 
 }

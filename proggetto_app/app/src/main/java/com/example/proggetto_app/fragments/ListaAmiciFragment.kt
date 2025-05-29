@@ -40,6 +40,7 @@ class ListaAmiciFragment : Fragment() {
         // Configura il RecyclerView
         recyclerView = view.findViewById<RecyclerView>(R.id.listaAmiciReqestRecyclerView)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        val maincitivity = requireActivity() as MainActivity
 
         adapter = ListaAmiciAdapter(lista, object : ListaAmiciAdapter.OnDeleteFriendClickListener {
             override fun onDeleteClick(amicoSelected: Amico) {
@@ -68,6 +69,7 @@ class ListaAmiciFragment : Fragment() {
         val buttonIndietro = view.findViewById<Button>(R.id.buttonIndietroRichieste)
         buttonIndietro.setOnClickListener {
             // Handle button click here
+            maincitivity.restoreMainView()
             onButtonClicked()
         }
     }

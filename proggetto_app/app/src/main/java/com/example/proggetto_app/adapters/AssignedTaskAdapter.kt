@@ -35,6 +35,8 @@ class AssignedTaskAdapter(
 
     interface OnModifyTaskClickListener {
         fun onModifyTaskUserClick(task: AssignedTask)
+
+
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AssignedTaskViewHolder {
