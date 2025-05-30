@@ -64,159 +64,336 @@
     import java.util.Locale
 
     class MainActivity : AppCompatActivity() {
-        private lateinit var burgerMenu : ImageButton
-        private lateinit var buttonNotfication : ImageButton
-        private lateinit var drawerLayout : DrawerLayout;
+        private lateinit var burgerMenu: ImageButton
+        private lateinit var buttonNotfication: ImageButton
+        private lateinit var drawerLayout: DrawerLayout
         private lateinit var labelUsernameBurger: TextView
         private lateinit var labelEmailBurger: TextView
-        private lateinit var profilePic : ImageView
+        private lateinit var profilePic: ImageView
         private var isBurgerMenuInitialized = false
         private lateinit var sessionManager: SessionManager
         private lateinit var notification: SendFriendReq
         var openChats: MutableList<MessageOpenChatBox> = mutableListOf()
-        private lateinit var ch : Chat
+        private lateinit var ch: Chat
 
         override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
 
+            // Inizializza SessionManager per primo
             sessionManager = SessionManager(this)
             notification = SendFriendReq()
 
-
+            // Controlla la sessione prima di procedere
             if (!sessionManager.isValidSession()) {
                 redirectToLogin()
                 return
             }
-           // notification.recieveNotification(sessionManager.getUsername().toString(), this)
+
+            // Imposta il layout
             setContentView(R.layout.activity_main)
 
+            // Inizializza le viste con controlli null-safety
+            initializeViews()
 
-            val viewPager = findViewById<ViewPager>(R.id.viewPager)
-            val adapter = PageAdapter(supportFragmentManager, this)
-            viewPager.adapter = adapter
+            // Configura ViewPager
+            setupViewPager()
 
-            // Load saved page index from SessionManager
-            sessionManager = SessionManager(this)
-            val savedPage = sessionManager.getPageIndex()
-            viewPager.currentItem = savedPage
+            // Configura Chat
+            setupChat()
 
-            // Save page index on change
-            viewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
-                override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
+            // Configura UI elements
+            setupUI()
 
-                override fun onPageSelected(position: Int) {
-                    sessionManager.setPageIndex(position)
+            // Configura Bottom Navigation
+            setupBottomNavigation()
+
+            // Ottieni FCM Token
+            getFCMToken()
+        }
+
+        private fun initializeViews() {
+            try {
+                drawerLayout = findViewById(R.id.drawer_layout)
+                burgerMenu = findViewById(R.id.burgerMenu)
+                buttonNotfication = findViewById(R.id.notificationOn)
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nell'inizializzazione delle view: ${e.message}")
+                // Gestisci l'errore o mostra un messaggio all'utente
+                Toast.makeText(this, "Errore nell'inizializzazione dell'interfaccia", Toast.LENGTH_SHORT).show()
+                finish()
+                return
+            }
+        }
+
+        private fun setupViewPager() {
+            try {
+                val viewPager = findViewById<ViewPager>(R.id.viewPager)
+                val adapter = PageAdapter(supportFragmentManager, this)
+                viewPager.adapter = adapter
+
+                // Carica la pagina salvata
+                val savedPage = sessionManager.getPageIndex()
+                viewPager.currentItem = savedPage
+
+                // Salva l'indice della pagina al cambio
+                viewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
+                    override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
+
+                    override fun onPageSelected(position: Int) {
+                        sessionManager.setPageIndex(position)
+                    }
+
+                    override fun onPageScrollStateChanged(state: Int) {}
+                })
+
+                val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
+                tabLayout.setupWithViewPager(viewPager)
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nel setup ViewPager: ${e.message}")
+            }
+        }
+
+        private fun setupChat() {
+            try {
+                ch = Chat()
+                val username = sessionManager.getUsername()
+                if (username != null) {
+                    ch.getAllOpenedChat(this, username) { chat ->
+                        sessionManager.updateOpenChat(chat)
+                        openChats.add(chat)
+
+                        // Controlla se l'adapter e il fragment esistono
+                        val viewPager = findViewById<ViewPager>(R.id.viewPager)
+                        val adapter = viewPager.adapter as? PageAdapter
+                        adapter?.openedChatFragment?.updateChatList()
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nel setup Chat: ${e.message}")
+            }
+        }
+
+        private fun setupUI() {
+            try {
+                // Inizializzazione icona notifica
+                val currentState = sessionManager.isNotificationEnabled()
+                val initialIcon = if (currentState) {
+                    R.drawable.notification_bell_on_svgrepo_com
+                } else {
+                    R.drawable.notification_bell_off_svgrepo_com
+                }
+                buttonNotfication.setImageResource(initialIcon)
+
+                // Listener per le notifiche
+                buttonNotfication.setOnClickListener {
+                    toggleNotifications()
                 }
 
-                override fun onPageScrollStateChanged(state: Int) {}
-            })
-
-
-
-            ch = Chat()
-            ch.getAllOpenedChat(this, sessionManager.getUsername()!!) { chat ->
-                sessionManager.updateOpenChat(chat)
-                openChats.add(chat)
-
-                // Ora puoi accedere direttamente al fragment
-                adapter.openedChatFragment.updateChatList()
+                // Listener per il burger menu
+                burgerMenu.setOnClickListener {
+                    openDrawerMenu()
+                }
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nel setup UI: ${e.message}")
             }
+        }
 
-            val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
-            tabLayout.setupWithViewPager(viewPager)
-
-            // Find the DrawerLayout and the ImageButton
-            drawerLayout = findViewById(R.id.drawer_layout)
-            burgerMenu = findViewById(R.id.burgerMenu)
-            buttonNotfication = findViewById(R.id.notificationOn)
-
-            // Inizializzazione icona all'avvio
-            val currentState = sessionManager.isNotificationEnabled()
-            val initialIcon = if (currentState) {
-                R.drawable.notification_bell_on_svgrepo_com
-            } else {
-                R.drawable.notification_bell_off_svgrepo_com
-            }
-            buttonNotfication.setImageResource(initialIcon)
-
-            buttonNotfication.setOnClickListener {
+        private fun toggleNotifications() {
+            try {
                 val enabled = sessionManager.isNotificationEnabled()
                 val newState = !enabled
 
                 sessionManager.setNotificationEnabled(newState)
 
-                // Cambia icona con animazione fade-in
                 val newIcon = if (newState) {
                     R.drawable.notification_bell_on_svgrepo_com
                 } else {
                     R.drawable.notification_bell_off_svgrepo_com
                 }
 
-                // Fai una semplice animazione di fade-out + setImageResource + fade-in
+                // Animazione fade per cambio icona
                 buttonNotfication.animate().alpha(0f).setDuration(150).withEndAction {
                     buttonNotfication.setImageResource(newIcon)
                     buttonNotfication.animate().alpha(1f).setDuration(150).start()
                 }.start()
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nel toggle notifiche: ${e.message}")
             }
+        }
 
-
-
-            // Set up the burger menu to open the drawer
-            burgerMenu.setOnClickListener {
+        private fun openDrawerMenu() {
+            try {
                 val navigationView: NavigationView = findViewById(R.id.nav_view)
-                // Open the drawer when the burger menu is clicked
                 drawerLayout.openDrawer(GravityCompat.START)
-                // Initialize email and username only once
+
+                // Inizializza email e username solo una volta
                 if (!isBurgerMenuInitialized) {
                     setEmailUsernameBurgerMenu(this)
                     isBurgerMenuInitialized = true
                 }
                 openBurgerMenu(navigationView)
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nell'apertura drawer: ${e.message}")
             }
+        }
 
-            val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
-            val userType = sessionManager.getUserType()
+        private fun setupBottomNavigation() {
+            try {
+                val bottomNav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
+                val userType = sessionManager.getUserType()
 
-            bottomNav.menu.clear() // Rimuove il menu attuale
+                bottomNav.menu.clear()
 
-            if (userType == "Caregiver") {
-                bottomNav.inflateMenu(R.menu.bottom_nav_caregiver)
-            } else {
-                bottomNav.inflateMenu(R.menu.bottom_nav_utente)
+                if (userType == "Caregiver") {
+                    bottomNav.inflateMenu(R.menu.bottom_nav_caregiver)
+                } else {
+                    bottomNav.inflateMenu(R.menu.bottom_nav_utente)
+                }
+
+                bottomNav.setOnItemSelectedListener { item ->
+                    handleBottomNavSelection(item.itemId)
+                }
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nel setup bottom navigation: ${e.message}")
             }
+        }
 
-            bottomNav.setOnItemSelectedListener { item ->
-                when (item.itemId) {
+        private fun handleBottomNavSelection(itemId: Int): Boolean {
+            return try {
+                when (itemId) {
                     R.id.nav_msg -> {
                         selectUserToMsg()
                         true
                     }
-
                     R.id.nav_addFirend -> {
                         searchFriendtoAdd()
                         true
                     }
-
                     R.id.nav_makeTask -> {
-                       // createTask()
                         val makeTaskFragment = MakeTaskFragment()
                         openFragment(makeTaskFragment, hideActivityLayout = true)
                         true
                     }
-
                     R.id.nav_premi -> {
                         Toast.makeText(this, "Premi selezionato", Toast.LENGTH_SHORT).show()
                         true
                     }
-
                     else -> false
                 }
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nella selezione bottom nav: ${e.message}")
+                false
             }
-
-
-            getFCMToken()
         }
 
+        fun openFragment(fragment: Fragment, hideActivityLayout: Boolean = false) {
+            try {
+                val fragmentContainer = findViewById<FrameLayout>(R.id.fragment_container)
+                val viewPager = findViewById<ViewPager>(R.id.viewPager)
+
+                if (hideActivityLayout) {
+                    setVisibility(hideMainLayout = true)
+                    fragmentContainer.visibility = View.VISIBLE
+                    viewPager.visibility = View.GONE
+                } else {
+                    setVisibility(hideMainLayout = false)
+                    fragmentContainer.visibility = View.GONE
+                    viewPager.visibility = View.VISIBLE
+                }
+
+                supportFragmentManager.beginTransaction()
+                    .replace(R.id.fragment_container, fragment)
+                    .addToBackStack(fragment.javaClass.simpleName)
+                    .commit()
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nell'apertura fragment: ${e.message}")
+                Toast.makeText(this, "Errore nell'apertura della schermata", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        fun setVisibility(hideMainLayout: Boolean) {
+            try {
+                val textViewTitle = findViewById<TextView>(R.id.textView_nome_app)
+                val tableRow = findViewById<TableRow>(R.id.tableRow)
+                val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
+                val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottom_navigation)
+
+                val visibility = if (hideMainLayout) View.GONE else View.VISIBLE
+
+                textViewTitle?.visibility = visibility
+                tableRow?.visibility = visibility
+                tabLayout?.visibility = visibility
+                bottomNavigation?.visibility = visibility
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nel set visibility: ${e.message}")
+            }
+        }
+
+        fun restoreMainView() {
+            try {
+                supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                setVisibility(hideMainLayout = false)
+
+                val fragmentContainer = findViewById<FrameLayout>(R.id.fragment_container)
+                val viewPager = findViewById<ViewPager>(R.id.viewPager)
+
+                fragmentContainer?.visibility = View.GONE
+                viewPager?.visibility = View.VISIBLE
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nel restore main view: ${e.message}")
+            }
+        }
+
+        override fun onBackPressed() {
+            try {
+                when {
+                    drawerLayout.isDrawerOpen(GravityCompat.START) -> {
+                        drawerLayout.closeDrawer(GravityCompat.START)
+                    }
+                    supportFragmentManager.backStackEntryCount > 0 -> {
+                        supportFragmentManager.popBackStack()
+                        if (supportFragmentManager.backStackEntryCount == 1) {
+                            restoreMainView()
+                        }
+                    }
+                    else -> {
+                        super.onBackPressed()
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore in onBackPressed: ${e.message}")
+                super.onBackPressed()
+            }
+        }
+
+        fun setEmailUsernameBurgerMenu(context: Context) {
+            try {
+                profilePic = findViewById(R.id.imageProfilePic)
+                labelUsernameBurger = findViewById(R.id.usernameBurgerMenu)
+                labelEmailBurger = findViewById(R.id.emailBurgerMenu)
+
+                labelEmailBurger.text = sessionManager.getUserEmail() ?: "No email found"
+                labelUsernameBurger.text = sessionManager.getUsername() ?: "Guest"
+
+                // Carica immagine del profilo se presente
+                val profilePicUrl = sessionManager.getProfilePicUrl()
+                if (!profilePicUrl.isNullOrEmpty()) {
+                    Glide.with(this)
+                        .load(profilePicUrl)
+                        .circleCrop()
+                        .into(profilePic)
+                }
+
+                profilePic.setOnClickListener {
+                    startActivity(Intent(this, ProfileActivity::class.java))
+                    finish()
+                }
+            } catch (e: Exception) {
+                Log.e("MainActivity", "Errore nel setup burger menu: ${e.message}")
+            }
+        }
+
+        // Resto delle funzioni rimangono uguali...
         fun openBurgerMenu(navigationView: NavigationView) {
             navigationView.setNavigationItemSelectedListener { menuItem ->
                 when (menuItem.itemId) {
@@ -234,7 +411,6 @@
                     R.id.menu_home -> {
                         Log.d("MenuDebug", "Home Clicked")
                         Toast.makeText(this, "Home Clicked", Toast.LENGTH_SHORT).show()
-                        // Torna alla vista principale
                         restoreMainView()
                     }
                     R.id.menu_settings -> {
@@ -253,118 +429,9 @@
                     }
                 }
                 drawerLayout.closeDrawer(GravityCompat.START)
-                true // Restituisce true per segnare l'azione come gestita
+                true
             }
         }
-
-        fun openFragment(fragment: Fragment, hideActivityLayout: Boolean = false) {
-            val fragmentContainer = findViewById<FrameLayout>(R.id.fragment_container)
-            val viewPager = findViewById<ViewPager>(R.id.viewPager)
-
-            if (hideActivityLayout) {
-                // Nascondi il layout principale e mostra il container del fragment
-                setVisibility(hideMainLayout = true)
-                fragmentContainer.visibility = View.VISIBLE
-                viewPager.visibility = View.GONE
-            } else {
-                // Mostra il layout principale e nascondi il container del fragment
-                setVisibility(hideMainLayout = false)
-                fragmentContainer.visibility = View.GONE
-                viewPager.visibility = View.VISIBLE
-            }
-
-            // Aggiungi la transazione del fragment
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
-                .addToBackStack(fragment.javaClass.simpleName)  // Usa un tag più significativo
-                .commit()
-        }
-
-        fun setVisibility(hideMainLayout: Boolean) {
-            val texviewTitle = findViewById<TextView>(R.id.textView_nome_app)
-            val tableRow = findViewById<TableRow>(R.id.tableRow)
-            val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
-            val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottom_navigation)
-
-            if (hideMainLayout) {
-                // Nascondi gli elementi dell'UI principale
-                tableRow.visibility = View.GONE
-                tabLayout.visibility = View.GONE
-                bottomNavigation.visibility = View.GONE
-                texviewTitle.visibility = View.GONE
-            } else {
-                // Ripristina la visibilità degli elementi
-                tableRow.visibility = View.VISIBLE
-                tabLayout.visibility = View.VISIBLE
-                bottomNavigation.visibility = View.VISIBLE
-                texviewTitle.visibility = View.VISIBLE
-            }
-        }
-
-        // Funzione di utilità per tornare alla vista principale
-        fun restoreMainView() {
-            // Rimuovi tutti i fragment dal back stack
-            supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-
-            // Ripristina la visibilità del layout principale
-            setVisibility(hideMainLayout = false)
-
-            val fragmentContainer = findViewById<FrameLayout>(R.id.fragment_container)
-            val viewPager = findViewById<ViewPager>(R.id.viewPager)
-
-            fragmentContainer.visibility = View.GONE
-            viewPager.visibility = View.VISIBLE
-        }
-
-        // Override del metodo onBackPressed per gestire la navigazione
-        override fun onBackPressed() {
-            when {
-                drawerLayout.isDrawerOpen(GravityCompat.START) -> {
-                    // Se il drawer è aperto, chiudilo
-                    drawerLayout.closeDrawer(GravityCompat.START)
-                }
-                supportFragmentManager.backStackEntryCount > 0 -> {
-                    // Se ci sono fragment nel back stack, torna indietro
-                    supportFragmentManager.popBackStack()
-
-                    // Se è l'ultimo fragment, ripristina la vista principale
-                    if (supportFragmentManager.backStackEntryCount == 1) {
-                        restoreMainView()
-                    }
-                }
-                else -> {
-                    // Comportamento normale del back button
-                    super.onBackPressed()
-                }
-            }
-        }
-
-
-        fun setEmailUsernameBurgerMenu(context: Context) {
-            profilePic = findViewById(R.id.imageProfilePic)
-            labelUsernameBurger = findViewById(R.id.usernameBurgerMenu)
-            labelEmailBurger = findViewById(R.id.emailBurgerMenu)
-            val sessionManager = SessionManager(context)
-            labelEmailBurger.text = sessionManager.getUserEmail() ?: "No email found"
-            labelUsernameBurger.text = sessionManager.getUsername() ?: "Guest"
-
-            // Carica immagine del profilo se presente
-            val profilePicUrl = sessionManager.getProfilePicUrl()
-            if (!profilePicUrl.isNullOrEmpty()) {
-                Glide.with(this)
-                    .load(profilePicUrl)
-                    .circleCrop()
-                    .into(profilePic)
-            }else{
-                //profilePic.setImageResource(R.drawable.logo_login)
-            }
-
-            profilePic.setOnClickListener{
-                startActivity(Intent(this, ProfileActivity::class.java))
-                finish()
-            }
-        }
-
 
 
 

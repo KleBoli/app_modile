@@ -37,7 +37,8 @@ class Account {
                         email = document.getString("email") ?: "",
                         tipo = document.getString("tipo") ?: "",
                         numerTelefono = formattedPhoneNumber,
-                        pass = document.getString("password") ?: ""
+                        pass = document.getString("password") ?: "",
+                        username = document.getString("username") ?: ""
                     )
                     callback(profile)
                 } else {
@@ -63,7 +64,8 @@ class Account {
             "tipo" to profile.tipo,
             "profilePicUrl" to sessionManager.getProfilePicUrl().toString(),
             "phoneNumber" to profile.numerTelefono,
-            "password" to profile.pass
+            "password" to profile.pass,
+            "username" to profile.username
         )
 
         db.collection("users")

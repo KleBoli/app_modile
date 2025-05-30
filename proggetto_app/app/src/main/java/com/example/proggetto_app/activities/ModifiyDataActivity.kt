@@ -47,6 +47,7 @@ class ModifiyDataActivity : AppCompatActivity() {
         val editPhone : EditText = findViewById(R.id.phone_field)
         val editpassword : EditText = findViewById(R.id.password_field)
         val editEmail : EditText = findViewById(R.id.email_field)
+        val editusername : EditText = findViewById(R.id.username_field)
         val buttonConferma : Button = findViewById(R.id.button_create)
         sessionManager = SessionManager(this)
 
@@ -61,13 +62,14 @@ class ModifiyDataActivity : AppCompatActivity() {
             val nome = editNome.text.toString()
             val cognome = editSurname.text.toString()
             val telefono = editPhone.text.toString()
+            val username = editusername.text.toString()
             val countryCodePicker: CountryCodePicker = findViewById(R.id.login_countrycode)
             val countryCode = countryCodePicker.selectedCountryCode
             val fullPhoneNumber = "+$countryCode$telefono"
             val password = editpassword.text.toString()
             val email = editEmail.text.toString()
 
-            val profile = Profile(nome, cognome, email, sessionManager.getUserType().toString(), fullPhoneNumber, password)
+            val profile = Profile(nome, cognome, email, sessionManager.getUserType().toString(), fullPhoneNumber, password, username)
             ac.modifiyData(this, profile, sessionManager.getUsername().toString())
             goToMain()
         }

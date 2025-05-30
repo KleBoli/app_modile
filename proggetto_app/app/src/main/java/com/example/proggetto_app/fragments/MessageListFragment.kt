@@ -45,6 +45,7 @@ class MessageListFragment : Fragment() {
 
         adapter = MessageListAdapter(messageList, object : MessageListAdapter.OnMessageClickListener {
             override fun onMessageUserClick() {
+                sessionManager.setPageIndex(1)
                 mainActivity.createChatRoom(sessionManager.getNameUsrToMessage().toString(), sessionManager.getUsername().toString())
             }
         }, requireContext())
