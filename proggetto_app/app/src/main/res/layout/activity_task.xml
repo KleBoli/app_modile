@@ -51,7 +51,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Your scrollable content goes here -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -77,8 +76,6 @@
                 android:scaleType="centerCrop"
                 android:background="?android:attr/selectableItemBackground" />
 
-            <!-->ProgressBar<-->
-
             <TextView
                 android:id="@+id/label_task_title"
                 android:layout_width="wrap_content"
@@ -99,7 +96,6 @@
                 android:layout_marginBottom="30dp"
                 android:layout_marginTop="@dimen/activity_horizontal_margin"/>
 
-            <!-- Due Date Section -->
             <TextView
                 android:id="@+id/scadenza_task"
                 android:layout_width="wrap_content"
@@ -121,7 +117,6 @@
                 android:layout_marginTop="23dp"
                 android:layout_marginBottom="4dp"/>
 
-            <!-- Second ScrollView positioned below scadenza_task -->
             <ScrollView
                 android:id="@+id/second_scroll_view"
                 android:layout_width="match_parent"
@@ -130,6 +125,7 @@
                 android:layout_marginBottom="24dp"
                 android:background="@drawable/edittext_box"
                 android:padding="16dp">
+
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -143,11 +139,10 @@
                         />
 
 
-                </LinearLayout>
 
+                </LinearLayout>
             </ScrollView>
 
-            <!-- Buttons Section -->
             <Button
                 android:id="@+id/deleteTask"
                 android:layout_width="wrap_content"
@@ -167,9 +162,17 @@
                 android:theme="@style/AppTheme"
                 android:textColor="@color/white"
                 android:backgroundTint="@color/main_theme_light" />
-
         </LinearLayout>
-
     </ScrollView>
 
+    <!-- ✅ Questo FrameLayout è il container per i tuoi Fragment -->
+    <FrameLayout
+        android:id="@+id/sotto_task_layout_fragment_container"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"/>
 </androidx.constraintlayout.widget.ConstraintLayout>

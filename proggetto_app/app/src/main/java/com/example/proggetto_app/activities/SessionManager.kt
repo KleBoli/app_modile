@@ -35,6 +35,7 @@ class SessionManager(context: Context) {
         private const val KEY_NOTIFICATIONS_ENABLED = "notificationsEnabled"
         private const val KEY_GET_TASK = "assignedTask"
         private const val KEY_PAGE_INDEX = "pageIndex"
+        private const val KEY_FLAG_MODIFY_TASK = "flagModifyTask"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -249,5 +250,13 @@ class SessionManager(context: Context) {
         sharedPreferences.edit().remove(KEY_PAGE_INDEX).apply()
     }
 
+
+    fun setFlagModifyTask(value : Int){
+        sharedPreferences.edit().putInt(KEY_FLAG_MODIFY_TASK, value).apply()
+    }
+
+    fun getFlagModifyTask() : Int{
+        return sharedPreferences.getInt(KEY_FLAG_MODIFY_TASK, 0)
+    }
 
 } 

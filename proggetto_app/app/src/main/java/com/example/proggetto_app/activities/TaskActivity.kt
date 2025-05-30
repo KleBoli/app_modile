@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
@@ -56,8 +57,6 @@ class TaskActivity : AppCompatActivity() {
             finish() // or disable UI
         }
 
-
-
         deleteTask.setOnClickListener {
             androidx.appcompat.app.AlertDialog.Builder(this)
                 .setTitle("Rimuovi task")
@@ -74,10 +73,6 @@ class TaskActivity : AppCompatActivity() {
                 .setNegativeButton("Annulla", null)
                 .show()
         }
-
-
-
-
 
         val backBtn : ImageButton = findViewById(R.id.back_btn_task)
 

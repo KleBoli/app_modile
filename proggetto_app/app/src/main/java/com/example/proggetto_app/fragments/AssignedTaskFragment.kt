@@ -14,6 +14,7 @@ import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.activities.TaskActivity
 import com.example.proggetto_app.adapters.AssignedTaskAdapter
+import com.example.proggetto_app.fragments.MakeTaskFragment
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.db.Chat
 import com.example.proggetto_app.models.db.Tasks
@@ -47,7 +48,11 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
             },
             object : AssignedTaskAdapter.OnModifyTaskClickListener {
                 override fun onModifyTaskUserClick(task: AssignedTask) {
-                    mainActivity.createTask(task)
+                    sessionManager.setFlagModifyTask(1)
+                    sessionManager.setTask(AssignedTask(task.id.toString(), task.title.toString() , task.description.toString(),
+                        task.dueDate.toString(), task.status.toString(), task.utente.toString()))
+                    val makeTaskFragment = MakeTaskFragment()
+                    mainActivity.openFragment(makeTaskFragment, hideActivityLayout = true)
                 }
             },requireContext())
         recyclerView.adapter = assignedTaskAdapter

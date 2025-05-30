@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activities.TaskActivity">
+
+    <!-- Toolbar RelativeLayout -->
+    <RelativeLayout
+        android:id="@+id/toolbarSottoAttivita"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/main_theme_light"
+        android:padding="20dp"
+        android:elevation="4dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <ImageButton
+            android:id="@+id/back_btn_sotto_task"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic__arrow_back_24"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_centerVertical="true" />
+
+        <TextView
+            android:id="@+id/other_username"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/sotto_attivita"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:layout_toEndOf="@id/back_btn_sotto_task"
+            android:layout_marginStart="12dp"
+            android:layout_centerVertical="true" />
+    </RelativeLayout>
+
+    <!-- Main ScrollView positioned below toolbar -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="@color/white"
+        android:padding="16dp"
+        app:layout_constraintTop_toBottomOf="@id/toolbarSottoAttivita"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Your scrollable content goes here -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-->ProgressBar<-->
+
+            <TextView
+                android:id="@+id/label_task_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="Title"
+                android:textSize="24sp"
+                android:textColor="#000000" />
+
+            <TextView
+                android:id="@+id/label_task_Description"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="Sotto Task description goes here..."
+                android:textSize="20sp"
+                android:textColor="@color/my_grey"
+                android:layout_marginBottom="20dp"
+                android:layout_marginTop="@dimen/activity_horizontal_margin"/>
+            <!--<TextView
+                android:id="@+id/label_foto_conferma"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="Foto di conferma per una sotto attivita"
+                android:textSize="20sp"
+                android:textColor="@color/my_grey"
+                android:layout_marginBottom="20dp"
+                android:layout_marginTop="@dimen/activity_horizontal_margin"/>-->
+
+            <ImageView
+                android:id="@+id/image_foto_conferma"
+                android:layout_width="250dp"
+                android:layout_height="250dp"
+                android:layout_gravity="center"
+                android:src="@drawable/baseline_chat_24"
+                android:scaleType="centerCrop"
+                android:layout_marginBottom="16dp"
+            />
+
+            <TextView
+                android:id="@+id/commenti"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/commenti"
+                android:textSize="17sp"
+                android:textColor="@color/black"
+                android:layout_marginBottom="4dp"
+                android:layout_marginTop="@dimen/activity_horizontal_margin"/>
+
+
+            <!-- Second ScrollView positioned below scadenza_task -->
+            <ScrollView
+                android:id="@+id/second_scroll_view"
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="24dp"
+                android:background="@drawable/edittext_box"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <FrameLayout
+                        android:id="@+id/sotto_task_fragment_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        />
+
+
+                </LinearLayout>
+
+            </ScrollView>
+
+            <Button
+                android:id="@+id/button_finish_sotto_task"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="@string/foto"
+                android:theme="@style/AppTheme"
+                android:textColor="@color/main_theme_light"
+                android:backgroundTint="@color/white" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

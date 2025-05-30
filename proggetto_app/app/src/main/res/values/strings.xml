@@ -100,5 +100,8 @@
     <string name="modifica_dati">Modifica dati</string>
     <string name="lista_sotto_att">Lista sotto attivita</string>
     <string name="aggiungi_sotto_attivita">Aggiungi sotto-attivita</string>
+    <string name="sotto_attivita">Sotto attivita</string>
+    <string name="foto">Foto</string>
+    <string name="commenti">Commenti</string>
 
 </resources>
