@@ -365,10 +365,6 @@
             }
         }
 
-
-
-
-
         @SuppressLint("DefaultLocale", "StringFormatInvalid", "SetTextI18n")
         fun createTask(existingTask: AssignedTask? = null) {
             sessionManager = SessionManager(this)
