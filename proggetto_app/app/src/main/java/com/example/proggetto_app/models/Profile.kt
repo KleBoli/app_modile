@@ -7,4 +7,5 @@ data class Profile(
     var tipo : String,
     var numerTelefono : String,
     var pass : String,
+    var username : String
 )

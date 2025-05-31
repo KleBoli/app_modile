@@ -2,6 +2,8 @@ package com.example.proggetto_app.fragments
 
 import android.os.Bundle
 import android.view.View
+import android.widget.FrameLayout
+import android.widget.RelativeLayout
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -29,7 +31,17 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
         sottoTaskAdapter = SottoTaskAdapter(mutableListOf(),
             object : SottoTaskAdapter.OnSottoTaskClickListener {
                 override fun onSottoTaskUserClick(task: SottoTask) {
-                    // Handle click if needed
+                    // Trova il container e rendilo visibile
+                    val fragmentContainer = requireActivity().findViewById<FrameLayout>(R.id.sotto_task_layout_fragment_container)
+                    fragmentContainer.visibility = View.VISIBLE
+                    // Nascondi la toolbar principale
+                    val mainToolbar = requireActivity().findViewById<RelativeLayout>(R.id.toolbar)
+                    mainToolbar?.visibility = View.GONE
+                    val makeTaskFragment = SottoTaskLayoutFragment()
+                    parentFragmentManager.beginTransaction()
+                        .replace(R.id.sotto_task_layout_fragment_container, makeTaskFragment)
+                        .addToBackStack(null)
+                        .commit()
                 }
             }, requireContext()
         )

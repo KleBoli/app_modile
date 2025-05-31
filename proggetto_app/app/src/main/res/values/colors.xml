@@ -3,10 +3,10 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="main_theme_light_background">#D97FF2</color>
-    <color name="main_theme_light">#B90DEA</color>
-    <color name="main_theme_dark">#301934</color>
-    <color name="main_theme_rose">#EFCD1CAC</color>
-    <color name="lavender">#9572EC</color>
+    <color name="main_theme_light">#C962F3</color>
+    <color name="main_theme_dark">#581872</color>
+    <color name="main_theme_rose">#C70BD2</color>
+    <color name="lavender">#D39CEF</color>
     <color name="my_grey">#646467</color>
-    <color name="light_rose">#FEBEFE</color>
+    <color name="light_rose">#F6B0DE</color>
 </resources>
