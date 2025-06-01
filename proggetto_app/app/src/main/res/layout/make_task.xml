@@ -80,7 +80,7 @@
                     android:hint="@string/hint_descrizione"
                     android:padding="12dp"
                     android:background="@drawable/edittext_box"
-                    android:minLines="4"
+                    android:minLines="3"
                     android:gravity="top|start"
                     android:inputType="textMultiLine" />
 
@@ -140,6 +140,15 @@
                     android:layout_marginBottom="8dp"
                     android:textColor="@color/main_theme_dark"/>
 
+                <TextView
+                    android:id="@+id/sotto_task"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/lista_sotto_att"
+                    android:textSize="19sp"
+                    android:layout_marginBottom="8dp"
+                    android:textColor="@color/main_theme_dark"/>
+
 
                 <Button
                     android:layout_width="match_parent"
@@ -160,9 +169,9 @@
                     android:layout_height="wrap_content"
                     android:text="@string/aggiungi_sotto_attivita"
                     android:theme="@style/AppTheme"
-                    android:backgroundTint="@color/main_theme_light"
+                    android:backgroundTint="@color/white"
                     android:textColor="@color/main_theme_light"
-                    android:id="@+id/button_indietro_maketask" />
+                    android:id="@+id/aggiungiSottoTask" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
     </LinearLayout>

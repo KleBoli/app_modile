@@ -1,10 +1,16 @@
 package com.example.proggetto_app.fragments
 
+import android.app.Dialog
 import androidx.fragment.app.Fragment
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.BaseExpandableListAdapter
 import android.widget.Button
 import android.widget.CalendarView
@@ -23,6 +29,7 @@ import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MakeTask
 import com.example.proggetto_app.models.db.Messages
+import com.example.proggetto_app.models.db.SendFriendReq
 import com.example.proggetto_app.models.db.Tasks
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -93,7 +100,23 @@ class MakeTaskFragment : Fragment() {
             }
 
             listView.setAdapter(adapter)
-            listView.expandGroup(0)
+
+            setListViewHeight(listView, -1)
+            listView.setOnGroupExpandListener { groupPosition ->
+                Handler(Looper.getMainLooper()).post {
+                    setListViewHeight(listView, groupPosition)
+                }
+            }
+
+            listView.setOnGroupCollapseListener { groupPosition ->
+                Handler(Looper.getMainLooper()).post {
+                    setListViewHeight(listView, -1) // o usa groupPosition se vuoi misurare ancora quel gruppo
+                }
+            }
+
+
+
+
             listView.setOnChildClickListener { _, _, groupPosition, childPosition, _ ->
                 selectedUser = childMap[groupList[groupPosition]]?.get(childPosition) ?: ""
                 selectedUserTextView.text = getString(R.string.utente_selezionato, selectedUser)
@@ -187,10 +210,71 @@ class MakeTaskFragment : Fragment() {
             sessionManager.setFlagModifyTask(0)
             goBackToMain()
         }
+
+        val createSottoTask : Button = view.findViewById(R.id.aggiungiSottoTask)
+
+        createSottoTask.setOnClickListener{
+            showDialog()
+        }
     }
 
     fun goBackToMain(){
         (activity as? MainActivity)?.restoreMainView()
         parentFragmentManager.popBackStack()
+    }
+
+    fun setListViewHeight(expandableListView: ExpandableListView, expandedGroup: Int) {
+        val adapter = expandableListView.expandableListAdapter ?: return
+
+        var totalHeight = 0
+        val desiredWidth = View.MeasureSpec.makeMeasureSpec(expandableListView.width, View.MeasureSpec.UNSPECIFIED)
+
+        for (i in 0 until adapter.groupCount) {
+            val groupView = adapter.getGroupView(i, false, null, expandableListView)
+            groupView.measure(desiredWidth, View.MeasureSpec.UNSPECIFIED)
+            totalHeight += groupView.measuredHeight
+
+            if (i == expandedGroup || expandableListView.isGroupExpanded(i)) {
+                for (j in 0 until adapter.getChildrenCount(i)) {
+                    val childView = adapter.getChildView(i, j, false, null, expandableListView)
+                    childView.measure(desiredWidth, View.MeasureSpec.UNSPECIFIED)
+                    totalHeight += childView.measuredHeight
+                }
+            }
+        }
+
+        val params = expandableListView.layoutParams
+        params.height = totalHeight + (expandableListView.dividerHeight * (adapter.groupCount - 1))
+        expandableListView.layoutParams = params
+        expandableListView.requestLayout()
+    }
+
+
+    fun showDialog(){
+        // Inflate the new user view
+        val addNewUserView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_sotto_task, null)
+
+        // Create a Dialog for the new user view
+        val addUserDialog = Dialog(requireContext())
+        addUserDialog.setContentView(addNewUserView)
+
+        // Set the dialog to appear in the center of the screen
+        addUserDialog.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+        addUserDialog.window?.setGravity(Gravity.CENTER)
+
+        // Apply the custom animation to the dialog
+        addUserDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
+
+        val creaSottoTask : Button = addNewUserView.findViewById<Button>(R.id.button_crea_sotto_task)
+        creaSottoTask.setOnClickListener{
+            val descrizioneSottoTask : EditText = addNewUserView.findViewById<EditText>(R.id.descriozione_sotto_task)
+
+
+        }
+        // Show the dialog
+        addUserDialog.show()
     }
 }

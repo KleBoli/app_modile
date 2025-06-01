@@ -103,5 +103,9 @@
     <string name="sotto_attivita">Sotto attivita</string>
     <string name="foto">Foto</string>
     <string name="commenti">Commenti</string>
+    <string name="task_finite">Attivita finite</string>
+    <string name="task_scadute">Attivita scadute</string>
+    <string name="crea">Crea</string>
+    <string name="metti_descrizione">Metti descrizione</string>
 
 </resources>

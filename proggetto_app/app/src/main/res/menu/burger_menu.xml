@@ -15,6 +15,12 @@
         android:id="@+id/menu_settings"
         android:title="@string/burger_menu_settigns" />
     <item
+        android:id="@+id/menu_task_finite"
+        android:title="@string/task_finite" />
+    <item
+        android:id="@+id/menu_task_scadute"
+        android:title="@string/task_scadute" />
+    <item
         android:id="@+id/menu_logout"
         android:title="@string/burger_menu_logout" />
 </menu>
