@@ -149,6 +149,16 @@
                     android:layout_marginBottom="8dp"
                     android:textColor="@color/main_theme_dark"/>
 
+                <TextView
+                    android:id="@+id/sotto_task_item"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/sotto_attivita"
+                    android:textSize="15sp"
+                    android:layout_marginBottom="8dp"
+                    android:textColor="@color/main_theme_dark"/>
+
+
 
                 <Button
                     android:layout_width="match_parent"

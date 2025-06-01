@@ -28,13 +28,16 @@ import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MakeTask
+import com.example.proggetto_app.models.SottoTask
 import com.example.proggetto_app.models.db.Messages
 import com.example.proggetto_app.models.db.SendFriendReq
+import com.example.proggetto_app.models.db.SottoTasks
 import com.example.proggetto_app.models.db.Tasks
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
 class MakeTaskFragment : Fragment() {
@@ -179,8 +182,21 @@ class MakeTaskFragment : Fragment() {
                     selectedUser
                 )
                 Tasks().writeTaskOnDb(task)
-                Toast.makeText(main, "Task creato con successo!", Toast.LENGTH_LONG).show()
-                goBackToMain()
+                lifecycleScope.launch {
+                    Toast.makeText(main, "Task creato con successo!", Toast.LENGTH_LONG).show()
+                    delay(1000) // 1500 millisecondi = 1.5 secondi
+                    val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+                    val tempoInvio = formatter.format(Date())
+                    val sottoTask = SottoTask(
+                        nome = "Le scarpe sono in camera",
+                        tempoInvio = tempoInvio,
+                        tempoInizio = "2025-06-01T10:35:00", // dummy
+                        tempoFine = "2025-06-01T10:45:00"
+                    )
+                    SottoTasks().writeSottoTaskOnDb(sottoTask , task)
+                    Toast.makeText(main, "Sotto task creato con successo!", Toast.LENGTH_LONG).show()
+                    goBackToMain()
+                }
             }else if(sessionManager.getFlagModifyTask() == 1){
                 //tood modifica task nel db
                 if (task != null) {
@@ -242,7 +258,6 @@ class MakeTaskFragment : Fragment() {
                 }
             }
         }
-
         val params = expandableListView.layoutParams
         params.height = totalHeight + (expandableListView.dividerHeight * (adapter.groupCount - 1))
         expandableListView.layoutParams = params

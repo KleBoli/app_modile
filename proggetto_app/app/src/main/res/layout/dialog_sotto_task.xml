@@ -40,7 +40,7 @@
                     android:id="@+id/descriozione_sotto_task"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="@string/hint_descrizione"
+                    android:hint="@string/hint_descrizione_sotto_taks"
                     android:padding="12dp"
                     android:background="@drawable/edittext_box"
                     android:minLines="3"

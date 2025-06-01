@@ -107,5 +107,6 @@
     <string name="task_scadute">Attivita scadute</string>
     <string name="crea">Crea</string>
     <string name="metti_descrizione">Metti descrizione</string>
+    <string name="hint_descrizione_sotto_taks">Descrizione sotto task...</string>
 
 </resources>

@@ -14,12 +14,14 @@ import com.example.proggetto_app.adapters.AssignedTaskAdapter
 import com.example.proggetto_app.adapters.SottoTaskAdapter
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.SottoTask
+import com.example.proggetto_app.models.db.SottoTasks
 import com.example.proggetto_app.models.db.Tasks
 
 class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
     private lateinit var sottoTaskAdapter: SottoTaskAdapter
     private lateinit var sessionManager: SessionManager
     private var recyclerView: RecyclerView? = null
+    private lateinit var st : SottoTasks
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -46,19 +48,29 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
             }, requireContext()
         )
         val dummyTasks = listOf(
-            SottoTask(nome = "Compilare questionario"),
-            SottoTask(nome = "Esercizio di memoria"),
-            SottoTask(nome = "Compilare questionario"),
-            SottoTask(nome = "Esercizio di memoria"),
-            SottoTask(nome = "Compilare questionario"),
-            SottoTask(nome = "Esercizio di memoria"),
-            SottoTask(nome = "Compilare questionario"),
-            SottoTask(nome = "Esercizio di memoria"),
-            SottoTask(nome = "Compilare questionario"),
-            SottoTask(nome = "Esercizio di memoria"),
-            SottoTask(nome = "Compilare questionario"),
-            SottoTask(nome = "Esercizio di memoria")
+            SottoTask(nome = "Compilare questionario", "", "", ""),
+            SottoTask(nome = "Esercizio di memoria", "", "", ""),
+            SottoTask(nome = "Compilare questionario", "", "", ""),
+            SottoTask(nome = "Esercizio di memoria", "", "", ""),
+            SottoTask(nome = "Compilare questionario", "", "", ""),
+            SottoTask(nome = "Esercizio di memoria", "", "", ""),
+            SottoTask(nome = "Compilare questionario", "", "", ""),
+            SottoTask(nome = "Esercizio di memoria", "", "", ""),
+            SottoTask(nome = "Compilare questionario", "", "", ""),
+            SottoTask(nome = "Esercizio di memoria", "", "", ""),
+            SottoTask(nome = "Compilare questionario", "", "", ""),
+            SottoTask(nome = "Esercizio di memoria", "", "", ""),
+            SottoTask(nome = "Compilare questionario", "", "", ""),
+            SottoTask(nome = "Esercizio di memoria", "", "", ""),
+            SottoTask(nome = "Compilare questionario", "", "", ""),
+            SottoTask(nome = "Esercizio di memoria", "", "", "")
+
         )
+
+        st = SottoTasks()
+
+        //st.listenToSottoTasks()
+
 
         sottoTaskAdapter.updateSottoTasks(dummyTasks)
         recyclerView?.adapter = sottoTaskAdapter
