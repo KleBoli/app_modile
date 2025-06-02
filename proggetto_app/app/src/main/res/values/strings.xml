@@ -108,5 +108,6 @@
     <string name="crea">Crea</string>
     <string name="metti_descrizione">Metti descrizione</string>
     <string name="hint_descrizione_sotto_taks">Descrizione sotto task...</string>
+    <string name="sotto_attivita_in_parallello">Sottoattivita in parallelo</string>
 
 </resources>

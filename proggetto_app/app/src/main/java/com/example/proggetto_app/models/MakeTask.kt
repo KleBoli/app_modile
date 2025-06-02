@@ -6,5 +6,6 @@ data class MakeTask(
     val dueDate : String,
     val status : String,
     val caregiver: String,
-    val user: String
+    val user: String,
+    val parallelo : Boolean
 )

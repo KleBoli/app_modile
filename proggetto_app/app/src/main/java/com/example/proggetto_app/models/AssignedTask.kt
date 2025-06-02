@@ -6,5 +6,6 @@ data class AssignedTask(
     val description : String,
     val dueDate : String,
     val status : String,
-    val utente : String
+    val utente : String,
+    val parallelo : Boolean
 )

@@ -10,7 +10,7 @@ import com.google.firebase.firestore.DocumentChange
 class SottoTasks {
 
 
-    fun writeSottoTaskOnDb(sottoTask: SottoTask, task: MakeTask) {
+    fun writeAllSottoTasksOnDb(sottoTasks: List<SottoTask>, task: MakeTask) {
         val db = FirebaseFirestore.getInstance()
 
         Log.d("Firestore", "Inizio ricerca task con caregiver=${task.caregiver}, user=${task.user}, dueDate=${task.dueDate}")
@@ -22,21 +22,22 @@ class SottoTasks {
             .get()
             .addOnSuccessListener { querySnapshot ->
                 if (!querySnapshot.isEmpty) {
-                    val document = querySnapshot.documents[0] // Assumiamo che sia unico
+                    val document = querySnapshot.documents[0]
                     val taskId = document.id
 
-                    Log.d("sottoTask", "Task trovato con ID: $taskId. Aggiunta del sottoTask in corso...")
+                    Log.d("sottoTask", "Task trovato con ID: $taskId. Aggiunta dei sottoTasks in corso...")
 
-                    db.collection("tasks")
-                        .document(taskId)
-                        .collection("sottoTasks") // nome della sottocollezione
-                        .add(sottoTask)
-                        .addOnSuccessListener {
-                            Log.d("sottoTask", "SottoTask aggiunto con successo.")
-                        }
-                        .addOnFailureListener { e ->
-                            Log.e("sottoTask", "Errore nell'aggiunta del SottoTask: ${e.message}", e)
-                        }
+                    val sottoTasksCollection = db.collection("tasks").document(taskId).collection("sottoTasks")
+
+                    for (sottoTask in sottoTasks) {
+                        sottoTasksCollection.add(sottoTask)
+                            .addOnSuccessListener {
+                                Log.d("sottoTask", "SottoTask aggiunto con successo: ${sottoTask.nome}")
+                            }
+                            .addOnFailureListener { e ->
+                                Log.e("sottoTask", "Errore nell'aggiunta del SottoTask '${sottoTask.nome}': ${e.message}", e)
+                            }
+                    }
                 } else {
                     Log.w("sottoTask", "Nessun task trovato con i parametri specificati.")
                 }
@@ -45,6 +46,7 @@ class SottoTasks {
                 Log.e("sottoTask", "Errore nella ricerca del task: ${e.message}", e)
             }
     }
+
 
     fun listenToSottoTasks(task: MakeTask) {
         val db = FirebaseFirestore.getInstance()
@@ -94,6 +96,16 @@ class SottoTasks {
     }
 
 
-
-
+    fun readSottoTasksFromDb(taskId: String, onResult: (List<SottoTask>) -> Unit, onError: (Exception) -> Unit = {}) {
+        val db = FirebaseFirestore.getInstance()
+        db.collection("tasks")
+            .document(taskId)
+            .collection("sottoTasks")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val sottoTasks = snapshot.documents.mapNotNull { it.toObject(SottoTask::class.java) }
+                onResult(sottoTasks)
+            }
+            .addOnFailureListener { e -> onError(e) }
+    }
 }

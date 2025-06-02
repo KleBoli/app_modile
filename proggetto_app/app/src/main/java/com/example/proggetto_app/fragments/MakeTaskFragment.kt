@@ -17,6 +17,7 @@ import android.widget.CalendarView
 import android.widget.EditText
 import android.widget.ExpandableListView
 import android.widget.ImageButton
+import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.TimePicker
 import android.widget.Toast
@@ -184,7 +185,8 @@ class MakeTaskFragment : Fragment() {
                     fullDateTime,
                     getString(R.string.not_started),
                     sessionManager.getUsername().toString(),
-                    selectedUser
+                    selectedUser,
+                    sessionManager.getRadioBtnSottoA()
                 )
                 Tasks().writeTaskOnDb(task)
                 lifecycleScope.launch {
@@ -192,13 +194,8 @@ class MakeTaskFragment : Fragment() {
                     delay(1000) // 1500 millisecondi = 1.5 secondi
                     val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
                     val tempoInvio = formatter.format(Date())
-                    val sottoTask = SottoTask(
-                        nome = "Le scarpe sono in camera",
-                        tempoInvio = tempoInvio,
-                        tempoInizio = "2025-06-01T10:35:00", // dummy
-                        tempoFine = "2025-06-01T10:45:00"
-                    )
-                    SottoTasks().writeSottoTaskOnDb(sottoTask , task)
+                    val sottoTasks = sharedTaskViewModel.sottoTasks.value ?: emptyList()
+                    SottoTasks().writeAllSottoTasksOnDb(sottoTasks, task)
                     Toast.makeText(main, "Sotto task creato con successo!", Toast.LENGTH_LONG).show()
                     goBackToMain()
                 }
@@ -212,11 +209,13 @@ class MakeTaskFragment : Fragment() {
                             descrizione,
                             fullDateTime,
                             getString(R.string.not_started),
-                            selectedUser!!
+                            selectedUser!!,
+                            sessionManager.getRadioBtnSottoA()
                         ), sessionManager.getUsername().toString())
                 }
                 Toast.makeText(requireContext(), "Task modificato con successo.", Toast.LENGTH_LONG).show()
                 sessionManager.setFlagModifyTask(0)
+                sessionManager.clearRadioBtnSottoA()
                 lifecycleScope.launch {
                     delay(1000) // 1500 millisecondi = 1.5 secondi
                     goBackToMain()
@@ -289,15 +288,39 @@ class MakeTaskFragment : Fragment() {
         sottoTaskDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
 
         val creaSottoTask : Button = addNewUserView.findViewById<Button>(R.id.button_crea_sotto_task)
+        val radioButton: RadioButton = addNewUserView.findViewById(R.id.radio_button_sotto_attivita)
+
+
+        // Imposta lo stato iniziale del RadioButton dal SessionManager
+        radioButton.isChecked = sessionManager.getRadioBtnSottoA() // assumendo che esista questo metodo
+
+        // Variabile per tenere traccia dello stato precedente
+        var previousState = radioButton.isChecked
+
+        radioButton.setOnClickListener{
+            // Se era già checked, lo deseleziona
+            if (previousState) {
+                radioButton.isChecked = false
+                sessionManager.setRadioBtnSottoA(false)
+            } else {
+                // Se non era checked, ora è checked (automaticamente)
+                sessionManager.setRadioBtnSottoA(true)
+            }
+            // Aggiorna lo stato precedente
+            previousState = radioButton.isChecked
+        }
+
+
         creaSottoTask.setOnClickListener{
             val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
             val tempoInvio = formatter.format(Date())
             val descrizioneSottoTask : EditText = addNewUserView.findViewById<EditText>(R.id.descriozione_sotto_task)
-            sharedTaskViewModel.addSottoTask(SottoTask(
-                descrizioneSottoTask.text.toString(),
-                tempoInvio = tempoInvio,
-                tempoInizio = "2025-06-01T10:35:00", // dummy
-                tempoFine = "2025-06-01T10:45:00")
+            sharedTaskViewModel.addSottoTask(
+                SottoTask(
+                    descrizioneSottoTask.text.toString(),
+                    tempoInvio = tempoInvio,
+                    tempoInizio = "non inziato", // dummy
+                    tempoFine = "non concluso")
             )
             val fragment = LabelSottoTaskFragment()
             childFragmentManager.beginTransaction()

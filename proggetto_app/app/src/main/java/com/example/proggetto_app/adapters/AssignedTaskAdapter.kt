@@ -96,7 +96,7 @@ class AssignedTaskAdapter(
             // Set click listener if needed
             cardView.setOnClickListener {
                 sessionManager.setTask(AssignedTask(task.id.toString(), task.title.toString() , task.description.toString(),
-                                            task.dueDate.toString(), task.status.toString(), task.utente.toString()))
+                                            task.dueDate.toString(), task.status.toString(), task.utente.toString(), task.parallelo))
                 onAssignedTaskClickListener.onAssignedTaskUserClick(task)
             }
 

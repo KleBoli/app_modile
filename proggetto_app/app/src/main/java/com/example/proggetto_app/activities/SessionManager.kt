@@ -36,6 +36,7 @@ class SessionManager(context: Context) {
         private const val KEY_GET_TASK = "assignedTask"
         private const val KEY_PAGE_INDEX = "pageIndex"
         private const val KEY_FLAG_MODIFY_TASK = "flagModifyTask"
+        private const val KEY_RADIO_BTN_SOTTOATTIVITA = "rdoBtnSottoA"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -257,6 +258,19 @@ class SessionManager(context: Context) {
 
     fun getFlagModifyTask() : Int{
         return sharedPreferences.getInt(KEY_FLAG_MODIFY_TASK, 0)
+    }
+
+    fun setRadioBtnSottoA(flag: Boolean) {
+        sharedPreferences.edit().putBoolean(KEY_RADIO_BTN_SOTTOATTIVITA, flag).apply()
+    }
+
+    // Check if user is logged in
+    fun getRadioBtnSottoA(): Boolean {
+        return sharedPreferences.getBoolean(KEY_RADIO_BTN_SOTTOATTIVITA, false)
+    }
+
+    fun clearRadioBtnSottoA() {
+        sharedPreferences.edit().remove(KEY_RADIO_BTN_SOTTOATTIVITA).apply()
     }
 
 } 

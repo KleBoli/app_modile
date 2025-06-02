@@ -50,7 +50,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
                 override fun onModifyTaskUserClick(task: AssignedTask) {
                     sessionManager.setFlagModifyTask(1)
                     sessionManager.setTask(AssignedTask(task.id.toString(), task.title.toString() , task.description.toString(),
-                        task.dueDate.toString(), task.status.toString(), task.utente.toString()))
+                        task.dueDate.toString(), task.status.toString(), task.utente.toString(), task.parallelo))
                     val makeTaskFragment = MakeTaskFragment()
                     mainActivity.openFragment(makeTaskFragment, hideActivityLayout = true)
                 }

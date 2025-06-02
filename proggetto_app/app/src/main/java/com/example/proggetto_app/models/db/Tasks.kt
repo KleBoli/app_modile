@@ -49,7 +49,8 @@ class Tasks {
                             description = doc.getString("description") ?: "",
                             dueDate = doc.getString("dueDate") ?: "",
                             status = doc.getString("status") ?: "",
-                            utente = doc.getString("user") ?: ""
+                            utente = doc.getString("user") ?: "",
+                            parallelo = true
                         )
                     )
                 }
@@ -73,7 +74,8 @@ class Tasks {
                             description = doc.getString("description") ?: "",
                             dueDate = doc.getString("dueDate") ?: "",
                             status = doc.getString("status") ?: "",
-                            utente = doc.getString("user") ?: ""
+                            utente = doc.getString("user") ?: "",
+                            parallelo = true
                         )
                     )
                 }
@@ -90,24 +92,46 @@ class Tasks {
             .whereEqualTo("title", task?.title)
             .get()
             .addOnSuccessListener { documents ->
-                for (doc in documents) {
-                    db.collection("tasks").document(doc.id)
-                        .delete()
-                        .addOnSuccessListener {
-                            Log.d("Firestore", "Task deleted successfully")
-                        }
-                        .addOnFailureListener { e ->
-                            Log.w("Firestore", "Error deleting task", e)
-                        }
-                }
                 if (documents.isEmpty) {
                     Log.d("Firestore", "No matching task found")
+                    return@addOnSuccessListener
+                }
+
+                for (doc in documents) {
+                    val taskRef = db.collection("tasks").document(doc.id)
+                    val sottoTasksRef = taskRef.collection("sottoTasks")
+
+                    // Elimina tutti i sottoTask prima
+                    sottoTasksRef.get()
+                        .addOnSuccessListener { sottoTaskDocs ->
+                            val batch = db.batch()
+                            for (sottoDoc in sottoTaskDocs) {
+                                batch.delete(sottoDoc.reference)
+                            }
+
+                            // Dopo aver eliminato tutti i sottoTask, elimina il task
+                            batch.commit().addOnSuccessListener {
+                                taskRef.delete()
+                                    .addOnSuccessListener {
+                                        Log.d("Firestore", "Task e sottoTasks eliminati con successo")
+                                    }
+                                    .addOnFailureListener { e ->
+                                        Log.w("Firestore", "Errore eliminando il task", e)
+                                    }
+                            }.addOnFailureListener { e ->
+                                Log.w("Firestore", "Errore eliminando sottoTasks", e)
+                            }
+                        }
+                        .addOnFailureListener { e ->
+                            Log.w("Firestore", "Errore leggendo sottoTasks", e)
+                        }
                 }
             }
             .addOnFailureListener { e ->
-                Log.w("Firestore", "Error finding task to delete", e)
+                Log.w("Firestore", "Errore nella ricerca del task da eliminare", e)
             }
     }
+
 
     fun modifyTask(task: AssignedTask?, caregiver: String) {
         if (task == null) return
@@ -122,7 +146,8 @@ class Tasks {
             "dueDate" to task.dueDate,
             "status" to task.status,
             "title" to task.title,
-            "user" to task.utente // Assicurati che `utente` sia correttamente mappato
+            "user" to task.utente, // Assicurati che `utente` sia correttamente mappato
+            "parallelo" to task.parallelo
         )
 
         taskRef.update(updatedData)

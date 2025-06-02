@@ -19,4 +19,9 @@ class SharedTaskViewModel : ViewModel() {
         _sottoTasks.value?.remove(task)
         _sottoTasks.value = _sottoTasks.value
     }
+
+    fun updateList(newList: MutableList<SottoTask>) {
+        _sottoTasks.value = newList
+    }
+
 }
