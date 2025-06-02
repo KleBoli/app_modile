@@ -20,14 +20,17 @@ import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.TimePicker
 import android.widget.Toast
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.fragments.viewmodel.SharedTaskViewModel
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MakeTask
+import com.example.proggetto_app.models.MessageOpenChatBox
 import com.example.proggetto_app.models.SottoTask
 import com.example.proggetto_app.models.db.Messages
 import com.example.proggetto_app.models.db.SendFriendReq
@@ -44,6 +47,8 @@ class MakeTaskFragment : Fragment() {
 
     private lateinit var selectedUser: String
     private lateinit var sessionManager: SessionManager
+    private val sharedTaskViewModel: SharedTaskViewModel by activityViewModels()
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -270,26 +275,38 @@ class MakeTaskFragment : Fragment() {
         val addNewUserView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_sotto_task, null)
 
         // Create a Dialog for the new user view
-        val addUserDialog = Dialog(requireContext())
-        addUserDialog.setContentView(addNewUserView)
+        val sottoTaskDialog = Dialog(requireContext())
+        sottoTaskDialog.setContentView(addNewUserView)
 
         // Set the dialog to appear in the center of the screen
-        addUserDialog.window?.setLayout(
+        sottoTaskDialog.window?.setLayout(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.WRAP_CONTENT
         )
-        addUserDialog.window?.setGravity(Gravity.CENTER)
+        sottoTaskDialog.window?.setGravity(Gravity.CENTER)
 
         // Apply the custom animation to the dialog
-        addUserDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
+        sottoTaskDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
 
         val creaSottoTask : Button = addNewUserView.findViewById<Button>(R.id.button_crea_sotto_task)
         creaSottoTask.setOnClickListener{
+            val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+            val tempoInvio = formatter.format(Date())
             val descrizioneSottoTask : EditText = addNewUserView.findViewById<EditText>(R.id.descriozione_sotto_task)
+            sharedTaskViewModel.addSottoTask(SottoTask(
+                descrizioneSottoTask.text.toString(),
+                tempoInvio = tempoInvio,
+                tempoInizio = "2025-06-01T10:35:00", // dummy
+                tempoFine = "2025-06-01T10:45:00")
+            )
+            val fragment = LabelSottoTaskFragment()
+            childFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container_sotto_task_label, fragment)
+                .commit()
 
-
+            sottoTaskDialog.dismiss()
         }
         // Show the dialog
-        addUserDialog.show()
+        sottoTaskDialog.show()
     }
 }

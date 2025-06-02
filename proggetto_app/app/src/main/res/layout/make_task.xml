@@ -146,17 +146,24 @@
                     android:layout_height="wrap_content"
                     android:text="@string/lista_sotto_att"
                     android:textSize="19sp"
+                    android:layout_marginTop="@dimen/activity_horizontal_margin"
                     android:layout_marginBottom="8dp"
                     android:textColor="@color/main_theme_dark"/>
 
-                <TextView
+               <!-- <TextView
                     android:id="@+id/sotto_task_item"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/sotto_attivita"
                     android:textSize="15sp"
                     android:layout_marginBottom="8dp"
-                    android:textColor="@color/main_theme_dark"/>
+                    android:textColor="@color/main_theme_dark"/>-->
+
+                <FrameLayout
+                    android:id="@+id/fragment_container_sotto_task_label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
 
 
 
