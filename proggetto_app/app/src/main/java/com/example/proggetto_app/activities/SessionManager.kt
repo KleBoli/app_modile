@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MessageOpenChatBox
+import com.example.proggetto_app.models.SottoTask
 import com.google.common.reflect.TypeToken
 import com.google.firebase.Timestamp
 import com.google.gson.Gson
@@ -37,6 +38,7 @@ class SessionManager(context: Context) {
         private const val KEY_PAGE_INDEX = "pageIndex"
         private const val KEY_FLAG_MODIFY_TASK = "flagModifyTask"
         private const val KEY_RADIO_BTN_SOTTOATTIVITA = "rdoBtnSottoA"
+        private const val KEY_LOAD_SOTTO_TASK = "loadSottoTask"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -271,6 +273,29 @@ class SessionManager(context: Context) {
 
     fun clearRadioBtnSottoA() {
         sharedPreferences.edit().remove(KEY_RADIO_BTN_SOTTOATTIVITA).apply()
+    }
+
+    fun setSottoTask(sottotask: List<SottoTask>) {
+        val gson = Gson()
+        val json = gson.toJson(sottotask)
+        sharedPreferences.edit().putString(KEY_LOAD_SOTTO_TASK, json).apply()
+    }
+
+
+    // Check if user is logged in
+    fun getSottoTask(): List<SottoTask>? {
+        val json = sharedPreferences.getString(KEY_LOAD_SOTTO_TASK, null)
+        return if (json != null) {
+            val type = object : TypeToken<List<SottoTask>>() {}.type
+            Gson().fromJson(json, type)
+        } else {
+            null
+        }
+    }
+
+
+    fun clearLoadSottoTask() {
+        sharedPreferences.edit().remove(KEY_LOAD_SOTTO_TASK).apply()
     }
 
 } 

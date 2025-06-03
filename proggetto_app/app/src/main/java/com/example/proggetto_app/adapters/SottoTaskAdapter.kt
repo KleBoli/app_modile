@@ -27,7 +27,7 @@ class SottoTaskAdapter (
 
 
     interface OnSottoTaskClickListener {
-        fun onSottoTaskUserClick(task: SottoTask)
+        fun onSottoTaskUserClick(sottotask: SottoTask)
     }
 
 

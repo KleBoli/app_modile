@@ -139,6 +139,10 @@ class MakeTaskFragment : Fragment() {
                 true
             }
         }
+        val fragment = LabelSottoTaskFragment()
+        childFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container_sotto_task_label, fragment)
+            .commit()
 
         // Altri componenti: time picker, edit text, etc.
         val assignTaskBtn = view.findViewById<Button>(R.id.makeTaskButton)
@@ -278,6 +282,9 @@ class MakeTaskFragment : Fragment() {
     }
 
     fun goBackToMain(){
+        if (sessionManager.getSottoTask() != null){
+            sessionManager.clearLoadSottoTask()
+        }
         (activity as? MainActivity)?.restoreMainView()
         parentFragmentManager.popBackStack()
     }
@@ -361,11 +368,6 @@ class MakeTaskFragment : Fragment() {
                     tempoInizio = "non inziato", // dummy
                     tempoFine = "non concluso")
             )
-            val fragment = LabelSottoTaskFragment()
-            childFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container_sotto_task_label, fragment)
-                .commit()
-
             sottoTaskDialog.dismiss()
         }
         // Show the dialog

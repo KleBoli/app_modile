@@ -1,9 +1,11 @@
 package com.example.proggetto_app.fragments
 
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.RelativeLayout
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -32,7 +34,7 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
         recyclerView?.layoutManager = LinearLayoutManager(requireContext())
         sottoTaskAdapter = SottoTaskAdapter(mutableListOf(),
             object : SottoTaskAdapter.OnSottoTaskClickListener {
-                override fun onSottoTaskUserClick(task: SottoTask) {
+                override fun onSottoTaskUserClick(sottotask: SottoTask) {
                     // Trova il container e rendilo visibile
                     val fragmentContainer = requireActivity().findViewById<FrameLayout>(R.id.sotto_task_layout_fragment_container)
                     fragmentContainer.visibility = View.VISIBLE
@@ -47,32 +49,23 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
                 }
             }, requireContext()
         )
-        val dummyTasks = listOf(
-            SottoTask(nome = "Compilare questionario", "", "", ""),
-            SottoTask(nome = "Esercizio di memoria", "", "", ""),
-            SottoTask(nome = "Compilare questionario", "", "", ""),
-            SottoTask(nome = "Esercizio di memoria", "", "", ""),
-            SottoTask(nome = "Compilare questionario", "", "", ""),
-            SottoTask(nome = "Esercizio di memoria", "", "", ""),
-            SottoTask(nome = "Compilare questionario", "", "", ""),
-            SottoTask(nome = "Esercizio di memoria", "", "", ""),
-            SottoTask(nome = "Compilare questionario", "", "", ""),
-            SottoTask(nome = "Esercizio di memoria", "", "", ""),
-            SottoTask(nome = "Compilare questionario", "", "", ""),
-            SottoTask(nome = "Esercizio di memoria", "", "", ""),
-            SottoTask(nome = "Compilare questionario", "", "", ""),
-            SottoTask(nome = "Esercizio di memoria", "", "", ""),
-            SottoTask(nome = "Compilare questionario", "", "", ""),
-            SottoTask(nome = "Esercizio di memoria", "", "", "")
-
-        )
-
         st = SottoTasks()
+        val task = sessionManager.getTask()
 
-        //st.listenToSottoTasks()
+        if (task != null) {
+            st.readSottoTasksFromDb(
+                task.id,
+                onResult = { listTask ->
+                    sottoTaskAdapter.updateSottoTasks(listTask)
+                },
+                onError = { exception ->
+                    Log.e("SottoTask", "Errore nel recupero delle sotto-task", exception)
+                    Toast.makeText(requireContext(), "Errore nel caricamento delle sotto-task", Toast.LENGTH_SHORT).show()
+                }
+            )
+        }
 
 
-        sottoTaskAdapter.updateSottoTasks(dummyTasks)
         recyclerView?.adapter = sottoTaskAdapter
     }
 }

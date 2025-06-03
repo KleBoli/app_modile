@@ -29,6 +29,8 @@ class LabelSottoTaskFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var labelSottoTaskAdapter: LabelSottoTaskAdapter
     private val sharedTaskViewModel: SharedTaskViewModel by activityViewModels()
+    private lateinit var sessionManager: SessionManager
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -44,7 +46,7 @@ class LabelSottoTaskFragment : Fragment() {
 
         recyclerView = view.findViewById(R.id.label_layout_recyclerview) // ← This is the missing line
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-
+        sessionManager = SessionManager(requireContext())
         labelSottoTaskAdapter = LabelSottoTaskAdapter(
             object : LabelSottoTaskAdapter.OnSottoTaskClickListener {
             override fun onDeleteSottoTask(sottoTasks: SottoTask) {
@@ -53,9 +55,24 @@ class LabelSottoTaskFragment : Fragment() {
         })
         recyclerView.adapter = labelSottoTaskAdapter
 
-        sharedTaskViewModel.sottoTasks.observe(viewLifecycleOwner) {
-            labelSottoTaskAdapter.updateList(it)
+        sessionManager.getSottoTask()?.let {
+            Log.d("DIO_bono", "Lista aggiornata con $it elementi")
+            sharedTaskViewModel.setSottoTasks(it)  // Devi avere una funzione nel tuo ViewModel per settarlo
         }
+
+        sharedTaskViewModel.sottoTasks.observe(viewLifecycleOwner) { list ->
+            Log.d("DIO_bono", "Lista aggiornata con ${list.size} elementi")
+
+            list.forEachIndexed { index, task ->
+                Log.d("DEBUG_SOTTO_TASK", "Elemento $index: $task")
+            }
+
+            // Oppure, se preferisci tutto in JSON:
+            // Log.d("DEBUG_SOTTO_TASK", Gson().toJson(list))
+
+            labelSottoTaskAdapter.updateList(list)
+        }
+
     }
 
 

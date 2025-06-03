@@ -96,7 +96,11 @@ class SottoTasks {
     }
 
 
-    fun readSottoTasksFromDb(taskId: String, onResult: (List<SottoTask>) -> Unit, onError: (Exception) -> Unit = {}) {
+    fun readSottoTasksFromDb(
+        taskId: String,
+        onResult: (List<SottoTask>) -> Unit,
+        onError: (Exception) -> Unit = {}
+    ) {
         val db = FirebaseFirestore.getInstance()
         db.collection("tasks")
             .document(taskId)
@@ -108,4 +112,5 @@ class SottoTasks {
             }
             .addOnFailureListener { e -> onError(e) }
     }
+
 }
