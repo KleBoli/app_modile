@@ -196,6 +196,7 @@ class MakeTaskFragment : Fragment() {
                     val tempoInvio = formatter.format(Date())
                     val sottoTasks = sharedTaskViewModel.sottoTasks.value ?: emptyList()
                     SottoTasks().writeAllSottoTasksOnDb(sottoTasks, task)
+                    sessionManager.clearRadioBtnSottoA()
                     Toast.makeText(main, "Sotto task creato con successo!", Toast.LENGTH_LONG).show()
                     goBackToMain()
                 }

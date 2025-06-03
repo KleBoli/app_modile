@@ -282,8 +282,7 @@ class CreateAccountActivity : AppCompatActivity() {
      * - Must contain at least an uppercase letter
      * - Must contain at least a special character
      */
-    private fun isValidPassword(password: String?): Boolean
-    {
+    private fun isValidPassword(password: String?): Boolean {
         val pattern: Pattern
         val matcher: Matcher
         val passwordPattern =
