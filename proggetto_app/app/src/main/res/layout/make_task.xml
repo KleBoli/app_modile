@@ -86,32 +86,90 @@
 
 
 
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/activity_horizontal_margin"
-                    android:text="@string/date_expire_task_title"
-                    android:textColor="@android:color/black"/>
+                    android:orientation="vertical"
+                    android:padding="16dp">
 
-                <CalendarView
-                    android:id="@+id/calendarView"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:theme="@style/AppTheme"
-                    android:focusedMonthDateColor="@color/main_theme_light"/>
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:text="@string/date_expire_task_title"
+                        android:textColor="@android:color/black"
+                        android:layout_marginTop="8dp"/>
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/activity_horizontal_margin"
-                    android:text="@string/time_expire_task_title"
-                    android:textColor="@android:color/black"/>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:padding="8dp"
+                        android:layout_marginTop="16dp">
 
-                <TimePicker
-                    android:id="@+id/timePicker"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:timePickerMode="spinner"/>
+                        <ImageView
+                            android:id="@+id/datePickerIcon"
+                            android:layout_width="45dp"
+                            android:layout_height="45dp"
+                            android:src="@drawable/calendar_symbol_svgrepo_com"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:padding="8dp"
+                            android:background="?attr/selectableItemBackgroundBorderless" />
+
+                        <TextView
+                            android:id="@+id/dataSelezionata"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="Nessuna data selezionata"
+                            android:textColor="@color/main_theme_dark"
+                            android:textSize="16sp" />
+                    </LinearLayout>
+
+
+                    <Space
+                        android:layout_width="24dp"
+                        android:layout_height="0dp" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/time_expire_task_title"
+                        android:textColor="@android:color/black"
+                        android:layout_marginTop="16dp"/>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:padding="8dp"
+                        android:layout_marginTop="16dp">
+
+                        <ImageView
+                            android:id="@+id/timePickerIcon"
+                            android:layout_width="45dp"
+                            android:layout_height="45dp"
+                            android:src="@drawable/timer_svgrepo_com"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:padding="8dp"
+                            android:background="?attr/selectableItemBackgroundBorderless" />
+
+                        <TextView
+                            android:id="@+id/oraSelezionata"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:text="Nessun orario selezionato"
+                            android:textColor="@color/main_theme_dark"
+                            android:textSize="16sp" />
+                    </LinearLayout>
+
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"

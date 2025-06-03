@@ -2,9 +2,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import com.example.proggetto_app.R
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.proggetto_app.models.FriendRequest
 
 class FriendRequestAdapter(
@@ -45,14 +47,25 @@ class FriendRequestAdapter(
     inner class FriendRequestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val friendNameTextView: TextView = itemView.findViewById(R.id.friendNameTextView)
         private val oraTextView: TextView = itemView.findViewById(R.id.oraRichiestaMandata)
-        private val IDTextView: TextView = itemView.findViewById(R.id.idFreindReq)
+        private val mailMittente: TextView = itemView.findViewById(R.id.friendEmailTextView)
+        private val imageIconFriendReq : ImageView = itemView.findViewById(R.id.imageProfilePicFirendReq)
         val rejectButton = itemView.findViewById<Button>(R.id.rejectButton)
         val acceptButton = itemView.findViewById<Button>(R.id.acceptButton)
 
         fun bind(request: FriendRequest) {
             friendNameTextView.text = request.friendNameSender
             oraTextView.text = request.ora
-            IDTextView.text = request.ID
+            mailMittente.text = request.mailSender
+
+            if (request.uriSender.isNotEmpty()) {
+                Glide.with(itemView.context)
+                    .load(request.uriSender)
+                    .circleCrop() // Rende l'immagine rotonda
+                    .into(imageIconFriendReq)
+            } else {
+                // Mostra immagine di default se l'uri è vuoto
+                imageIconFriendReq.setImageResource(R.drawable.person)
+            }
 
             rejectButton.setOnClickListener {
                 val position = adapterPosition

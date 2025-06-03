@@ -15,5 +15,18 @@
         <item name="android:textSize">15sp</item> <!-- Customize as needed -->
         <item name="android:textColor">@color/main_theme_dark</item> <!-- Optional -->
     </style>
+    <style name="CustomDatePickerDialog" parent="Theme.AppCompat.Light.Dialog">
+        <item name="colorAccent">@color/main_theme_rose</item>
+        <item name="android:textColorPrimary">@color/main_theme_dark</item>
+        <item name="android:windowBackground">@color/white</item>
+    </style>
+
+    <style name="CustomTimePickerDialog" parent="Theme.AppCompat.Light.Dialog">
+        <item name="colorAccent">@color/main_theme_rose</item>
+        <item name="android:textColorPrimary">@color/main_theme_dark</item>
+        <item name="android:windowBackground">@color/white</item>
+    </style>
+
+
 
 </resources>

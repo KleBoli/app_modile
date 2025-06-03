@@ -1,23 +1,29 @@
 package com.example.proggetto_app.activities
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
+import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
 import com.example.proggetto_app.fragments.SottoTaskFragment
+import com.example.proggetto_app.models.db.Chat
 import com.example.proggetto_app.models.db.Tasks
 
 class TaskActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var ts : Tasks
+    private lateinit var ch : Chat
 
+    @SuppressLint("MissingInflatedId")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_task)
@@ -29,27 +35,42 @@ class TaskActivity : AppCompatActivity() {
 
         val task = sessionManager.getTask()
         ts = Tasks()
+        ch = Chat()
         val taskTitle: TextView = findViewById(R.id.label_task_title)
         val taskDescription: TextView = findViewById(R.id.label_task_Description)
         val taskDueDate: TextView = findViewById(R.id.scadenza_task)
         val assegnatoAd: TextView = findViewById(R.id.label_task_assegnato_ad)
         val deleteTask : Button = findViewById(R.id.deleteTask)
         val finshTask : Button = findViewById(R.id.button_finish_task)
+        val imageAssegnatoAd : ImageView = findViewById(R.id.image_assegnato_ad)
 
         if (task != null) {
             taskTitle.text = task.title.toString()
             taskDescription.text = task.description.toString()
             taskDueDate.text = getString(R.string.scadenza_task, task.dueDate)
 
+
             if (sessionManager.getUserType() == "Caregiver") {
-                finshTask.visibility = View.GONE
-                deleteTask.visibility = View.VISIBLE
-                assegnatoAd.visibility = View.VISIBLE
-                assegnatoAd.text = getString(R.string.assigned_to, task.utente)
+                ch.getUserPfpUri(task.utente){ uri ->
+                    finshTask.visibility = View.GONE
+                    deleteTask.visibility = View.VISIBLE
+                    assegnatoAd.visibility = View.VISIBLE
+                    assegnatoAd.text = getString(R.string.assigned_to, task.utente)
+                    if (uri != null) {
+                        Glide.with(this)
+                            .load(uri)
+                            .circleCrop() // Rende l'immagine rotonda
+                            .into(imageAssegnatoAd)
+                    } else {
+                        // Mostra immagine di default se l'uri è vuoto
+                        imageAssegnatoAd.setImageResource(R.drawable.person)
+                    }
+                }
             } else {
                 finshTask.visibility = View.VISIBLE
                 deleteTask.visibility = View.GONE
                 assegnatoAd.visibility = View.GONE
+                imageAssegnatoAd.visibility = View.GONE
             }
         } else {
             // Handle case where task is null (optional)

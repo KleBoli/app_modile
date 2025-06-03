@@ -1,6 +1,8 @@
 package com.example.proggetto_app.fragments
 
+import android.app.DatePickerDialog
 import android.app.Dialog
+import android.app.TimePickerDialog
 import androidx.fragment.app.Fragment
 import android.os.Bundle
 import android.os.Handler
@@ -17,6 +19,7 @@ import android.widget.CalendarView
 import android.widget.EditText
 import android.widget.ExpandableListView
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.TimePicker
@@ -49,6 +52,9 @@ class MakeTaskFragment : Fragment() {
     private lateinit var selectedUser: String
     private lateinit var sessionManager: SessionManager
     private val sharedTaskViewModel: SharedTaskViewModel by activityViewModels()
+    private var selectedDate: String? = null
+    private var selectedTime: String? = null
+
 
 
     override fun onCreateView(
@@ -138,9 +144,44 @@ class MakeTaskFragment : Fragment() {
         val assignTaskBtn = view.findViewById<Button>(R.id.makeTaskButton)
         val taskEditText = view.findViewById<EditText>(R.id.makeTaskEditText)
         val descrizioneEditText = view.findViewById<EditText>(R.id.makeTaskdescriczione)
-        val calendarView = view.findViewById<CalendarView>(R.id.calendarView)
-        val timePicker = view.findViewById<TimePicker>(R.id.timePicker)
-        timePicker.setIs24HourView(true)
+        val dateIcon = view.findViewById<ImageView>(R.id.datePickerIcon)
+        val timeIcon = view.findViewById<ImageView>(R.id.timePickerIcon)
+        val timeView = view.findViewById<TextView>(R.id.oraSelezionata)
+        val dateView = view.findViewById<TextView>(R.id.dataSelezionata)
+
+        dateIcon.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            val dialog = DatePickerDialog(
+                requireContext(),
+                R.style.CustomDatePickerDialog,
+                { _, year, month, dayOfMonth ->
+                    selectedDate = String.format("%02d/%02d/%04d", dayOfMonth, month + 1, year)
+                    dateView.text = selectedDate
+                    Toast.makeText(requireContext(), "Data: $selectedDate", Toast.LENGTH_SHORT).show()
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+            )
+            dialog.show()
+        }
+
+        timeIcon.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            val dialog = TimePickerDialog(
+                requireContext(),
+                R.style.CustomTimePickerDialog,
+                { _, hourOfDay, minute ->
+                    selectedTime = String.format("%02d:%02d", hourOfDay, minute)
+                    timeView.text = selectedTime
+                    Toast.makeText(requireContext(), "Orario: $selectedTime", Toast.LENGTH_SHORT).show()
+                },
+                calendar.get(Calendar.HOUR_OF_DAY),
+                calendar.get(Calendar.MINUTE),
+                true
+            )
+            dialog.show()
+        }
 
 
         val task = sessionManager.getTask()
@@ -155,10 +196,11 @@ class MakeTaskFragment : Fragment() {
             val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
             val date = sdf.parse(task?.dueDate)
             if (date != null) {
-                calendarView.date = date.time
                 val cal = Calendar.getInstance().apply { time = date }
-                timePicker.hour = cal.get(Calendar.HOUR_OF_DAY)
-                timePicker.minute = cal.get(Calendar.MINUTE)
+                selectedDate = String.format("%02d/%02d/%04d", cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR))
+                selectedTime = String.format("%02d:%02d", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
+                dateView.text = selectedDate
+                timeView.text = selectedTime
             }
         }
 
@@ -166,17 +208,13 @@ class MakeTaskFragment : Fragment() {
             val taskName = taskEditText.text.toString()
             val descrizione = descrizioneEditText.text.toString()
 
-            val calendar = Calendar.getInstance().apply {
-                timeInMillis = calendarView.date
+            if (selectedDate == null || selectedTime == null) {
+                Toast.makeText(requireContext(), "Seleziona data e ora", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
-            val fullDateTime = String.format(
-                "%02d/%02d/%04d %02d:%02d",
-                calendar.get(Calendar.DAY_OF_MONTH),
-                calendar.get(Calendar.MONTH) + 1,
-                calendar.get(Calendar.YEAR),
-                timePicker.hour,
-                timePicker.minute
-            )
+
+            val fullDateTime = "$selectedDate $selectedTime"
+
 
             if (selectedUser != null && sessionManager.getFlagModifyTask() == 0) {
                 val task = MakeTask(

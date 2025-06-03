@@ -1,6 +1,7 @@
 package com.example.proggetto_app.models.db
 
 import NotificationHelper
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.util.Log
@@ -27,6 +28,7 @@ class SendFriendReq  {
     private lateinit var db: FirebaseFirestore
     private lateinit var sessionManager: SessionManager
 
+    @SuppressLint("SuspiciousIndentation")
     fun addUser(context: Context, usernameField: EditText) {
         val userNameSearched = usernameField.text.toString().trim()
         val fb = FirebaseUtil()
@@ -134,34 +136,61 @@ class SendFriendReq  {
             }
     }
 
+    fun getUserMailAndUri(user: String, callback: (String?, String?) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        db.collection("users")
+            .document(user)
+            .get()
+            .addOnSuccessListener { document ->
+                val email = document.getString("email")
+                val uri = document.getString("profilePicUrl")
+                callback(email, uri) // può essere null
+            }
+            .addOnFailureListener { exception ->
+                callback(null, null) // In caso di errore restituisci null
+            }
+    }
+
 
 
     fun friendReqList(username: String, callback: (List<FriendRequest>) -> Unit) {
         val listaRichieste = mutableListOf<FriendRequest>()
-        db = FirebaseFirestore.getInstance()
+        val db = FirebaseFirestore.getInstance()
 
         db.collection("richiesteAmicizia")
             .whereEqualTo("destinatario", username)
             .get()
             .addOnSuccessListener { result ->
-                for (document in result) {
+                val documents = result.documents
+                if (documents.isEmpty()) {
+                    callback(emptyList())
+                    return@addOnSuccessListener
+                }
+
+                var completed = 0
+                for (document in documents) {
                     val destinatario = document.getString("destinatario") ?: ""
                     val mittente = document.getString("mittente") ?: ""
-                    val ora = document.getString("ora")
-                    val ID = document.getString("ID").toString()
-                    listaRichieste.add(FriendRequest(mittente, destinatario,ora.toString(), ID))
+                    val ora = document.getString("ora") ?: ""
+                    val ID = document.getString("ID") ?: ""
+
+                    getUserMailAndUri(mittente) { mail, uri ->
+                        listaRichieste.add(
+                            FriendRequest(mittente, mail ?: "", uri ?: "", destinatario, ora, ID)
+                        )
+                        completed++
+                        if (completed == documents.size) {
+                            callback(listaRichieste)
+                        }
+                    }
                 }
-                Log.w("richieste", "lettura andata bene delle richieste")
-                Log.w("listaRic", "lista backend $listaRichieste")
-                // Pass the list to the callback
-                callback(listaRichieste)
             }
             .addOnFailureListener { e ->
                 Log.w("richieste", "Error lettura lista richieste", e)
-                // Pass an empty list in case of failure
                 callback(emptyList())
             }
     }
+
 
 
     fun cancelEntry(ID: String){
