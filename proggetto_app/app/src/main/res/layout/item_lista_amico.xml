@@ -25,6 +25,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Nome Amico"
+                android:textColor="@color/main_theme_dark"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -38,6 +39,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="tipo"
+                android:textColor="@color/main_theme_dark"
                 android:textSize="18sp"
                 android:textStyle="bold" />
         </LinearLayout>
