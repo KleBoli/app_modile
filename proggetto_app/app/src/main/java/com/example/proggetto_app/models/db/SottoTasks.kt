@@ -15,8 +15,6 @@ class SottoTasks {
     fun writeAllSottoTasksOnDb(sottoTasks: List<SottoTask>, task: MakeTask) {
         val db = FirebaseFirestore.getInstance()
 
-        Log.d("Firestore", "Inizio ricerca task con caregiver=${task.caregiver}, user=${task.user}, dueDate=${task.dueDate}")
-
         db.collection("tasks")
             .whereEqualTo("caregiver", task.caregiver)
             .whereEqualTo("user", task.user)
@@ -27,19 +25,37 @@ class SottoTasks {
                     val document = querySnapshot.documents[0]
                     val taskId = document.id
 
-                    Log.d("sottoTask", "Task trovato con ID: $taskId. Aggiunta dei sottoTasks in corso...")
-
                     val sottoTasksCollection = db.collection("tasks").document(taskId).collection("sottoTasks")
 
-                    for (sottoTask in sottoTasks) {
-                        sottoTasksCollection.add(sottoTask)
-                            .addOnSuccessListener {
-                                Log.d("sottoTask", "SottoTask aggiunto con successo: ${sottoTask.nome}")
+                    // Prima leggiamo quelli già presenti
+                    sottoTasksCollection.get()
+                        .addOnSuccessListener { existingSnapshot ->
+                            val existingTasks = existingSnapshot.documents.mapNotNull { it.toObject(SottoTask::class.java) }
+
+                            for (sottoTask in sottoTasks) {
+                                val alreadyExists = existingTasks.any { existing ->
+                                    existing.nome == sottoTask.nome &&
+                                            existing.tempoInvio == sottoTask.tempoInvio &&
+                                            existing.tempoInizio == sottoTask.tempoInizio &&
+                                            existing.tempoFine == sottoTask.tempoFine
+                                }
+
+                                if (!alreadyExists) {
+                                    sottoTasksCollection.add(sottoTask)
+                                        .addOnSuccessListener {
+                                            Log.d("sottoTask", "SottoTask aggiunto: ${sottoTask.nome}")
+                                        }
+                                        .addOnFailureListener { e ->
+                                            Log.e("sottoTask", "Errore nell'aggiunta: ${e.message}", e)
+                                        }
+                                } else {
+                                    Log.d("sottoTask", "SottoTask già esistente: ${sottoTask.nome}, non aggiunto.")
+                                }
                             }
-                            .addOnFailureListener { e ->
-                                Log.e("sottoTask", "Errore nell'aggiunta del SottoTask '${sottoTask.nome}': ${e.message}", e)
-                            }
-                    }
+                        }
+                        .addOnFailureListener { e ->
+                            Log.e("sottoTask", "Errore nel recupero dei sottoTask esistenti: ${e.message}", e)
+                        }
                 } else {
                     Log.w("sottoTask", "Nessun task trovato con i parametri specificati.")
                 }
@@ -48,6 +64,7 @@ class SottoTasks {
                 Log.e("sottoTask", "Errore nella ricerca del task: ${e.message}", e)
             }
     }
+
 
 
     fun listenToSottoTasks(task: MakeTask) {

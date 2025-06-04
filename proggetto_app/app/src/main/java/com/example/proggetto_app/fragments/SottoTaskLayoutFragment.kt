@@ -1,24 +1,53 @@
 package com.example.proggetto_app.fragments
 
+import android.Manifest
+import android.content.ContentValues
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.FrameLayout
-import android.widget.ImageButton
-import android.widget.RelativeLayout
-import android.widget.TextView
+import android.widget.*
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.example.proggetto_app.R
-import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
-import com.example.proggetto_app.activities.TaskActivity
 import com.example.proggetto_app.models.SottoTask
 
 class SottoTaskLayoutFragment : Fragment() {
+
     private lateinit var sessionManager: SessionManager
     private lateinit var desrcizioneSottoTask: TextView
+    private lateinit var takePicture: ImageButton
+    private var imageUri: Uri? = null
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val granted = permissions[Manifest.permission.CAMERA] == true &&
+                permissions[Manifest.permission.WRITE_EXTERNAL_STORAGE] == true
+
+        if (granted) {
+            openCamera()
+        } else {
+            Toast.makeText(requireContext(), "Permessi negati", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private val takePictureLauncher = registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            Toast.makeText(requireContext(), "Foto salvata!", Toast.LENGTH_SHORT).show()
+            // Qui puoi gestire l'immagine salvata: imageUri
+        } else {
+            Toast.makeText(requireContext(), "Cattura annullata", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_sotto_task_layout, container, false)
@@ -27,7 +56,6 @@ class SottoTaskLayoutFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Mostra la toolbar delle sotto-attività
         val sottoToolbar = requireActivity().findViewById<RelativeLayout>(R.id.toolbarSottoAttivita)
         sottoToolbar?.visibility = View.VISIBLE
 
@@ -36,28 +64,56 @@ class SottoTaskLayoutFragment : Fragment() {
         desrcizioneSottoTask = view.findViewById(R.id.label_task_Description)
         desrcizioneSottoTask.text = sottoTask?.nome
 
-        // Gestisci il pulsante back
+        takePicture = view.findViewById(R.id.button_foto_sotto_task)
+        takePicture.setOnClickListener {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED ||
+                    ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+
+                    requestPermissionLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.CAMERA,
+                            Manifest.permission.WRITE_EXTERNAL_STORAGE
+                        )
+                    )
+                } else {
+                    openCamera()
+                }
+            } else {
+                openCamera()
+            }
+        }
+
         val backButton = view.findViewById<ImageButton>(R.id.back_btn_sotto_task)
-        backButton?.setOnClickListener {
+        backButton.setOnClickListener {
             sessionManager.clearSingleSottoTask()
             onBackPressed()
         }
     }
 
+    private fun openCamera() {
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.TITLE, "New Picture")
+            put(MediaStore.Images.Media.DESCRIPTION, "From the Camera")
+        }
+
+        imageUri = requireContext().contentResolver.insert(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
+        )
+
+        takePictureLauncher.launch(imageUri)
+    }
+
     private fun onBackPressed() {
-        // Nascondi la toolbar delle sotto-attività
         val sottoToolbar = requireActivity().findViewById<RelativeLayout>(R.id.toolbarSottoAttivita)
         sottoToolbar?.visibility = View.GONE
 
-        // Mostra di nuovo la toolbar principale
         val mainToolbar = requireActivity().findViewById<RelativeLayout>(R.id.toolbar)
         mainToolbar?.visibility = View.VISIBLE
 
-        // Nascondi il container
         val container = requireActivity().findViewById<FrameLayout>(R.id.sotto_task_layout_fragment_container)
         container?.visibility = View.GONE
 
-        // Torna indietro
         parentFragmentManager.popBackStack()
     }
 }

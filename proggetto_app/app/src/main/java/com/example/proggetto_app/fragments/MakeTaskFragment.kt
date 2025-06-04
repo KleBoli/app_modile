@@ -204,6 +204,7 @@ class MakeTaskFragment : Fragment() {
         assignTaskBtn.setOnClickListener {
             val taskName = taskEditText.text.toString()
             val descrizione = descrizioneEditText.text.toString()
+            val sottoTasks = sharedTaskViewModel.sottoTasks.value ?: emptyList()
 
             if (selectedDate == null || selectedTime == null) {
                 Toast.makeText(requireContext(), "Seleziona data e ora", Toast.LENGTH_SHORT).show()
@@ -229,7 +230,7 @@ class MakeTaskFragment : Fragment() {
                     delay(1000) // 1500 millisecondi = 1.5 secondi
                     val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
                     val tempoInvio = formatter.format(Date())
-                    val sottoTasks = sharedTaskViewModel.sottoTasks.value ?: emptyList()
+
                     SottoTasks().writeAllSottoTasksOnDb(sottoTasks, task)
                     sessionManager.clearRadioBtnSottoA()
                     Toast.makeText(main, "Sotto task creato con successo!", Toast.LENGTH_LONG).show()
@@ -249,7 +250,6 @@ class MakeTaskFragment : Fragment() {
                             sessionManager.getRadioBtnSottoA()
                         ), sessionManager.getUsername().toString())
                 }
-                val sottoTasks = sharedTaskViewModel.sottoTasks.value ?: emptyList()
                 if (task != null) {
                     SottoTasks().writeAllSottoTasksOnDb(sottoTasks, MakeTask(taskName, descrizione, fullDateTime,
                         task.status.toString(),sessionManager.getUsername().toString(),selectedUser!!,sessionManager.getRadioBtnSottoA()))

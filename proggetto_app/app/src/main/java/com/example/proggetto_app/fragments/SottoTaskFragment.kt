@@ -54,7 +54,6 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
         )
         st = SottoTasks()
         val task = sessionManager.getTask()
-
         if (task != null) {
             st.readSottoTasksFromDb(
                 task.id,
