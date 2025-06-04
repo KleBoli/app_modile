@@ -2,9 +2,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.TextView
 import com.example.proggetto_app.R
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.proggetto_app.models.Amico
 
 class ListaAmiciAdapter(
@@ -41,10 +43,20 @@ class ListaAmiciAdapter(
         private val amicoTextView: TextView = itemView.findViewById(R.id.amicoTextView)
         private val tipoAmicoTextView: TextView = itemView.findViewById(R.id.tipoAmico)
         val rejectButton = itemView.findViewById<Button>(R.id.deleteAmicoButton)
-
+        private val image = itemView.findViewById<ImageView>(R.id.imageProfilePicSeguiti)
         fun bind(amico: Amico) {
             tipoAmicoTextView.text = amico.type
             amicoTextView.text = amico.friendName
+
+            if (amico.uri.isNotEmpty()) {
+                Glide.with(itemView.context)
+                    .load(amico.uri)
+                    .circleCrop() // Rende l'immagine rotonda
+                    .into(image)
+            } else {
+                // Mostra immagine di default se l'uri è vuoto
+                image.setImageResource(R.drawable.person)
+            }
 
             rejectButton.setOnClickListener {
                 val position = adapterPosition

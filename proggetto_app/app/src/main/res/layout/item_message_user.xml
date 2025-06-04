@@ -34,6 +34,7 @@
                 android:layout_height="wrap_content"
                 android:text="Nome Amico"
                 android:textSize="18sp"
+                android:textColor="@color/main_theme_dark"
                 android:textStyle="bold" />
 
             <Space
@@ -46,6 +47,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tipo"
+                android:textColor="@color/main_theme_dark"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 

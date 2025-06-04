@@ -69,6 +69,7 @@ class CreateAccountActivity : AppCompatActivity() {
         radioUtente = findViewById<RadioButton>(R.id.radio_utente)
 
         auth = FirebaseAuth.getInstance()
+        sessionManager = SessionManager(this)
 
         // Handle radio group change to ensure single selection
         radioGroup.setOnCheckedChangeListener { group, checkedId ->
@@ -163,10 +164,11 @@ class CreateAccountActivity : AppCompatActivity() {
         val countryCode = countryCodePicker.selectedCountryCode
         val fullPhoneNumber = "+$countryCode$phoneNumber"
 
-        /*if (!isValidPassword(password)) {
-            editTextPassword.error = "Password non abbastanza sicura"
+        if (!isValidPassword(password)) {
+            editTextPassword.error = "La password deve contenere almeno:\n- una lettera maiuscola\n- una lettera minuscola\n- un numero\n- un simbolo speciale (@#$%^&+=)"
             return
-        }*/
+        }
+
 
         if (tipo == null) {
             Toast.makeText(this, "Seleziona un ruolo", Toast.LENGTH_SHORT).show()
@@ -259,7 +261,7 @@ class CreateAccountActivity : AppCompatActivity() {
     }
 
     private fun loginAfterCreateAccount(email: String, username : String, tipo : String){
-        sessionManager = SessionManager(this)
+
 
         sessionManager.setUserEmail(email)
         sessionManager.setUsername(username)
@@ -283,12 +285,11 @@ class CreateAccountActivity : AppCompatActivity() {
      * - Must contain at least a special character
      */
     private fun isValidPassword(password: String?): Boolean {
-        val pattern: Pattern
-        val matcher: Matcher
+        if (password == null) return false
         val passwordPattern =
-            "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=])(?=\\S+$).{4,}$"
-        pattern = Pattern.compile(passwordPattern)
-        matcher = pattern.matcher(password)
+            "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#\$%^&+=])(?=\\S+$).{6,}$"
+        val pattern = Pattern.compile(passwordPattern)
+        val matcher = pattern.matcher(password)
         return matcher.matches()
     }
 

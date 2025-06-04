@@ -308,20 +308,39 @@ class SendFriendReq  {
 
         userRef.get()
             .addOnSuccessListener { querySnapshot ->
-                val amici = querySnapshot.documents.mapNotNull { doc ->
+                val documents = querySnapshot.documents
+                if (documents.isEmpty()) {
+                    callback(emptyList())
+                    return@addOnSuccessListener
+                }
+
+                val amiciList = mutableListOf<Amico>()
+                var processedCount = 0
+
+                for (doc in documents) {
                     val friendName = doc.getString("username")
                     val type = doc.getString("tipo")
+
                     if (friendName != null && type != null) {
-                        Amico(friendName, type)
+                        getUserMailAndUri(friendName) { mail, uri ->
+                            amiciList.add(Amico(uri.toString(), friendName, type))
+                            processedCount++
+
+                            if (processedCount == documents.size) {
+                                callback(amiciList)
+                            }
+                        }
                     } else {
-                        null
+                        processedCount++
+                        if (processedCount == documents.size) {
+                            callback(amiciList)
+                        }
                     }
                 }
-                callback(amici)
             }
             .addOnFailureListener { e ->
                 Log.e("Firestore", "Errore nel recupero della lista amici", e)
-                callback(emptyList()) // Ritorna lista vuota in caso di errore
+                callback(emptyList())
             }
     }
 

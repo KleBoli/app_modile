@@ -64,8 +64,6 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
                 }
             )
         }
-
-
         recyclerView?.adapter = sottoTaskAdapter
     }
 }
