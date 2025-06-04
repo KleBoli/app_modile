@@ -109,5 +109,7 @@
     <string name="metti_descrizione">Metti descrizione</string>
     <string name="hint_descrizione_sotto_taks">Descrizione sotto task...</string>
     <string name="sotto_attivita_in_parallello">Sottoattivita in parallelo</string>
+    <string name="foto_conferma">Foto di conferma</string>
+    <string name="commenta">Commenta</string>
 
 </resources>

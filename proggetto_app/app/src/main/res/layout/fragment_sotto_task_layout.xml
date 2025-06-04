@@ -59,14 +59,6 @@
 
             <!-->ProgressBar<-->
 
-            <TextView
-                android:id="@+id/label_task_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Title"
-                android:textSize="24sp"
-                android:textColor="#000000" />
 
             <TextView
                 android:id="@+id/label_task_Description"
@@ -74,8 +66,8 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:text="Sotto Task description goes here..."
-                android:textSize="20sp"
-                android:textColor="@color/my_grey"
+                android:textSize="24sp"
+                android:textColor="@color/main_theme_dark"
                 android:layout_marginBottom="20dp"
                 android:layout_marginTop="@dimen/activity_horizontal_margin"/>
             <!--<TextView
@@ -89,12 +81,23 @@
                 android:layout_marginBottom="20dp"
                 android:layout_marginTop="@dimen/activity_horizontal_margin"/>-->
 
+
+            <TextView
+                android:id="@+id/label_task_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@string/foto_conferma"
+                android:textSize="20sp"
+                android:textColor="#000000" />
+
+
             <ImageView
                 android:id="@+id/image_foto_conferma"
                 android:layout_width="250dp"
                 android:layout_height="250dp"
                 android:layout_gravity="center"
-                android:src="@drawable/baseline_chat_24"
+                android:src="@drawable/no_image_svgrepo_com"
                 android:scaleType="centerCrop"
                 android:layout_marginBottom="16dp"
             />
@@ -138,15 +141,24 @@
             </ScrollView>
 
             <Button
-                android:id="@+id/button_finish_sotto_task"
+                android:id="@+id/button_commenta_sotto_task"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:text="@string/foto"
+                android:text="@string/commenta"
                 android:theme="@style/AppTheme"
                 android:textColor="@color/main_theme_light"
                 android:backgroundTint="@color/white" />
 
+            <ImageButton
+                android:id="@+id/button_foto_sotto_task"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:src="@drawable/photo_svgrepo_com"
+                android:theme="@style/AppTheme"
+                android:textColor="@color/main_theme_light"
+                android:backgroundTint="@color/white" />
         </LinearLayout>
 
     </ScrollView>

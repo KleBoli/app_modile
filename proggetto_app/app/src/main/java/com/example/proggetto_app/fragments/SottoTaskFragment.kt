@@ -35,9 +35,12 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
         sottoTaskAdapter = SottoTaskAdapter(mutableListOf(),
             object : SottoTaskAdapter.OnSottoTaskClickListener {
                 override fun onSottoTaskUserClick(sottotask: SottoTask) {
+                    sessionManager.setSingleSottoTask(sottotask)
+
                     // Trova il container e rendilo visibile
                     val fragmentContainer = requireActivity().findViewById<FrameLayout>(R.id.sotto_task_layout_fragment_container)
                     fragmentContainer.visibility = View.VISIBLE
+
                     // Nascondi la toolbar principale
                     val mainToolbar = requireActivity().findViewById<RelativeLayout>(R.id.toolbar)
                     mainToolbar?.visibility = View.GONE

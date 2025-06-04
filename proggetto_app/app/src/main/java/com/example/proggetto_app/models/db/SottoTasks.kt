@@ -1,6 +1,8 @@
 package com.example.proggetto_app.models.db;
 
+import android.content.Context
 import android.util.Log;
+import android.widget.Toast
 import com.example.proggetto_app.models.MakeTask
 
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -112,5 +114,41 @@ class SottoTasks {
             }
             .addOnFailureListener { e -> onError(e) }
     }
+
+    fun cancelSottoTaskFromDb(taskId: String, sottoTask: SottoTask, context: Context) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("tasks")
+            .document(taskId)
+            .collection("sottoTasks")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val matchingDoc = snapshot.documents.find { doc ->
+                    val task = doc.toObject(SottoTask::class.java)
+                    task?.nome == sottoTask.nome &&
+                            task.tempoInvio == sottoTask.tempoInvio &&
+                            task.tempoInizio == sottoTask.tempoInizio &&
+                            task.tempoFine == sottoTask.tempoFine
+                }
+                if (matchingDoc != null) {
+                    matchingDoc.reference.delete()
+                        .addOnSuccessListener {
+                            Toast.makeText(context, "SottoTask cancellato con successo", Toast.LENGTH_SHORT).show()
+                            Log.d("Firestore", "SottoTask cancellato con successo")
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(context, "Errore nella cancellazione SottoTask", Toast.LENGTH_SHORT).show()
+                            Log.e("Firestore", "Errore nella cancellazione", e)
+                        }
+                } else {
+                    Toast.makeText(context, "Nessun SottoTask corrispondente trovato", Toast.LENGTH_SHORT).show()
+                    Log.w("Firestore", "Nessun SottoTask corrispondente trovato")
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Errore durante la lettura", e)
+            }
+    }
+
 
 }

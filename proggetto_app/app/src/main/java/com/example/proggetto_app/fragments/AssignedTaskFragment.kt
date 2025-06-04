@@ -4,11 +4,8 @@ import com.example.proggetto_app.R
 import android.os.Bundle
 import android.util.Log
 import androidx.fragment.app.Fragment
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.activities.MainActivity
@@ -16,14 +13,10 @@ import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.activities.TaskActivity
 import com.example.proggetto_app.adapters.AssignedTaskAdapter
-import com.example.proggetto_app.fragments.LabelSottoTaskFragment
 import com.example.proggetto_app.fragments.MakeTaskFragment
 import com.example.proggetto_app.models.AssignedTask
-import com.example.proggetto_app.models.SottoTask
-import com.example.proggetto_app.models.db.Chat
 import com.example.proggetto_app.models.db.SottoTasks
 import com.example.proggetto_app.models.db.Tasks
-import com.google.rpc.RequestInfo
 
 class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
     private lateinit var recyclerView: RecyclerView
@@ -62,7 +55,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
                             listTask.forEachIndexed { index, sottoTask ->
                                 Log.d("DEBUG_SOTTO_TASK", "SottoTask $index → $sottoTask")
                             }
-                            sessionManager.setSottoTask(listTask)
+                            sessionManager.setSottoTasks(listTask)
                             sessionManager.setTask(AssignedTask(task.id.toString(), task.title.toString() , task.description.toString(),
                                 task.dueDate.toString(), task.status.toString(), task.utente.toString(), task.parallelo))
                             val makeTaskFragment = MakeTaskFragment()

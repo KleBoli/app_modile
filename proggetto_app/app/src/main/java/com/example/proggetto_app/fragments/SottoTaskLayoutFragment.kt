@@ -14,8 +14,11 @@ import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.activities.TaskActivity
+import com.example.proggetto_app.models.SottoTask
 
 class SottoTaskLayoutFragment : Fragment() {
+    private lateinit var sessionManager: SessionManager
+    private lateinit var desrcizioneSottoTask: TextView
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_sotto_task_layout, container, false)
@@ -28,9 +31,15 @@ class SottoTaskLayoutFragment : Fragment() {
         val sottoToolbar = requireActivity().findViewById<RelativeLayout>(R.id.toolbarSottoAttivita)
         sottoToolbar?.visibility = View.VISIBLE
 
+        sessionManager = SessionManager(requireContext())
+        val sottoTask = sessionManager.getSingleSottoTask()
+        desrcizioneSottoTask = view.findViewById(R.id.label_task_Description)
+        desrcizioneSottoTask.text = sottoTask?.nome
+
         // Gestisci il pulsante back
         val backButton = view.findViewById<ImageButton>(R.id.back_btn_sotto_task)
         backButton?.setOnClickListener {
+            sessionManager.clearSingleSottoTask()
             onBackPressed()
         }
     }

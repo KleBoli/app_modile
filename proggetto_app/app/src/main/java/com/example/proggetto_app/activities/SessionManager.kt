@@ -6,7 +6,6 @@ import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MessageOpenChatBox
 import com.example.proggetto_app.models.SottoTask
 import com.google.common.reflect.TypeToken
-import com.google.firebase.Timestamp
 import com.google.gson.Gson
 import java.time.Instant
 import java.time.LocalDateTime
@@ -39,6 +38,7 @@ class SessionManager(context: Context) {
         private const val KEY_FLAG_MODIFY_TASK = "flagModifyTask"
         private const val KEY_RADIO_BTN_SOTTOATTIVITA = "rdoBtnSottoA"
         private const val KEY_LOAD_SOTTO_TASK = "loadSottoTask"
+        private const val KEY_SINGLE_SOTTO_TASK = "singleSottoTask"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -275,7 +275,7 @@ class SessionManager(context: Context) {
         sharedPreferences.edit().remove(KEY_RADIO_BTN_SOTTOATTIVITA).apply()
     }
 
-    fun setSottoTask(sottotask: List<SottoTask>) {
+    fun setSottoTasks(sottotask: List<SottoTask>) {
         val gson = Gson()
         val json = gson.toJson(sottotask)
         sharedPreferences.edit().putString(KEY_LOAD_SOTTO_TASK, json).apply()
@@ -283,7 +283,7 @@ class SessionManager(context: Context) {
 
 
     // Check if user is logged in
-    fun getSottoTask(): List<SottoTask>? {
+    fun getSottoTasks(): List<SottoTask>? {
         val json = sharedPreferences.getString(KEY_LOAD_SOTTO_TASK, null)
         return if (json != null) {
             val type = object : TypeToken<List<SottoTask>>() {}.type
@@ -296,6 +296,21 @@ class SessionManager(context: Context) {
 
     fun clearLoadSottoTask() {
         sharedPreferences.edit().remove(KEY_LOAD_SOTTO_TASK).apply()
+    }
+
+    fun getSingleSottoTask(): SottoTask? {
+        val json = sharedPreferences.getString(KEY_SINGLE_SOTTO_TASK, null)
+        return if (json != null) Gson().fromJson(json, SottoTask::class.java) else null
+    }
+
+    fun setSingleSottoTask(sottoTask: SottoTask) {
+        val gson = Gson()
+        val json = gson.toJson(sottoTask)
+        sharedPreferences.edit().putString(KEY_SINGLE_SOTTO_TASK, json).apply()
+    }
+
+    fun clearSingleSottoTask() {
+        sharedPreferences.edit().remove(KEY_SINGLE_SOTTO_TASK).apply()
     }
 
 } 

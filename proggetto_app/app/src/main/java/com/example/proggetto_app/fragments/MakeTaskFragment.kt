@@ -7,7 +7,6 @@ import androidx.fragment.app.Fragment
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -15,29 +14,23 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.BaseExpandableListAdapter
 import android.widget.Button
-import android.widget.CalendarView
 import android.widget.EditText
 import android.widget.ExpandableListView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.TextView
-import android.widget.TimePicker
 import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.fragments.viewmodel.SharedTaskViewModel
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MakeTask
-import com.example.proggetto_app.models.MessageOpenChatBox
 import com.example.proggetto_app.models.SottoTask
 import com.example.proggetto_app.models.db.Messages
-import com.example.proggetto_app.models.db.SendFriendReq
 import com.example.proggetto_app.models.db.SottoTasks
 import com.example.proggetto_app.models.db.Tasks
 import kotlinx.coroutines.delay
@@ -220,7 +213,7 @@ class MakeTaskFragment : Fragment() {
             val fullDateTime = "$selectedDate $selectedTime"
 
 
-            if (selectedUser != null && sessionManager.getFlagModifyTask() == 0) {
+            if (sessionManager.getFlagModifyTask() == 0) {
                 val task = MakeTask(
                     taskName,
                     descrizione,
@@ -251,10 +244,15 @@ class MakeTaskFragment : Fragment() {
                             taskName,
                             descrizione,
                             fullDateTime,
-                            getString(R.string.not_started),
+                            task.status,
                             selectedUser!!,
                             sessionManager.getRadioBtnSottoA()
                         ), sessionManager.getUsername().toString())
+                }
+                val sottoTasks = sharedTaskViewModel.sottoTasks.value ?: emptyList()
+                if (task != null) {
+                    SottoTasks().writeAllSottoTasksOnDb(sottoTasks, MakeTask(taskName, descrizione, fullDateTime,
+                        task.status.toString(),sessionManager.getUsername().toString(),selectedUser!!,sessionManager.getRadioBtnSottoA()))
                 }
                 Toast.makeText(requireContext(), "Task modificato con successo.", Toast.LENGTH_LONG).show()
                 sessionManager.setFlagModifyTask(0)
@@ -271,6 +269,7 @@ class MakeTaskFragment : Fragment() {
         val backBtn: ImageButton = view.findViewById(R.id.back_btn_make_task)
         backBtn.setOnClickListener {
             sessionManager.setFlagModifyTask(0)
+            sharedTaskViewModel.clearSottoTasks()
             goBackToMain()
         }
 
@@ -282,7 +281,7 @@ class MakeTaskFragment : Fragment() {
     }
 
     fun goBackToMain(){
-        if (sessionManager.getSottoTask() != null){
+        if (sessionManager.getSottoTasks() != null){
             sessionManager.clearLoadSottoTask()
         }
         (activity as? MainActivity)?.restoreMainView()

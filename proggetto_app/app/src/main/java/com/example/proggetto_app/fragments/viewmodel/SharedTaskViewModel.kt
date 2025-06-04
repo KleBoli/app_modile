@@ -29,4 +29,8 @@ class SharedTaskViewModel : ViewModel() {
         _sottoTasks.value = list.toMutableList()
     }
 
+    fun clearSottoTasks() {
+        _sottoTasks.value = mutableListOf()
+    }
+
 }
