@@ -111,5 +111,8 @@
     <string name="sotto_attivita_in_parallello">Sottoattivita in parallelo</string>
     <string name="foto_conferma">Foto di conferma</string>
     <string name="commenta">Commenta</string>
+    <string name="lascia_commento">Lascia un commento...</string>
+    <string name="invia">Invia</string>
+    <string name="sotto_attivita_conclusa">Sotto attivita conclusa</string>
 
 </resources>

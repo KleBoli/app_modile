@@ -70,17 +70,6 @@
                 android:textColor="@color/main_theme_dark"
                 android:layout_marginBottom="20dp"
                 android:layout_marginTop="5dp"/>
-            <!--<TextView
-                android:id="@+id/label_foto_conferma"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Foto di conferma per una sotto attivita"
-                android:textSize="20sp"
-                android:textColor="@color/my_grey"
-                android:layout_marginBottom="20dp"
-                android:layout_marginTop="@dimen/activity_horizontal_margin"/>-->
-
 
             <TextView
                 android:id="@+id/label_task_title"
@@ -131,9 +120,9 @@
             <ScrollView
                 android:id="@+id/second_scroll_view"
                 android:layout_width="match_parent"
-                android:layout_height="250dp"
+                android:layout_height="200dp"
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="8dp"
                 android:background="@drawable/edit_text_rounded_corner"
                 android:padding="16dp">
 
@@ -147,8 +136,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         />
-
-
                 </LinearLayout>
 
             </ScrollView>
@@ -161,17 +148,8 @@
                 android:text="@string/commenta"
                 android:theme="@style/AppTheme"
                 android:textColor="@color/main_theme_light"
-                android:backgroundTint="@color/white" />
-
-           <!-- <ImageButton
-                android:id="@+id/button_foto_sotto_task"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:src="@drawable/photo_svgrepo_com"
-                android:theme="@style/AppTheme"
-                android:textColor="@color/main_theme_light"
-                android:backgroundTint="@color/white" />-->
+                android:backgroundTint="@color/white"
+                android:background="@drawable/cardview_pink_outline"/>
         </LinearLayout>
 
     </ScrollView>

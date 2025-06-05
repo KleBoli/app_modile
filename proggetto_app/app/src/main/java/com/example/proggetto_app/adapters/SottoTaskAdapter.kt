@@ -55,7 +55,15 @@ class SottoTaskAdapter (
         fun bind(task: SottoTask) {
             val nomeTextView: TextView = itemView.findViewById(R.id.sotto_attivita_name)
             val sottoTasks : LinearLayout = itemView.findViewById(R.id.sotto_attivita_Choosen)
+            val checkStatusDone: TextView = itemView.findViewById(R.id.check_sotto_task)
+
             nomeTextView.text = task.nome
+            if (task.confermaCaregiver){
+                checkStatusDone.visibility = View.VISIBLE
+            }else{
+                checkStatusDone.visibility = View.GONE
+            }
+
             sottoTasks.setOnClickListener{
                 onSottoTaskClickListener.onSottoTaskUserClick(task)
             }

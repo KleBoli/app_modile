@@ -39,6 +39,7 @@ class SessionManager(context: Context) {
         private const val KEY_RADIO_BTN_SOTTOATTIVITA = "rdoBtnSottoA"
         private const val KEY_LOAD_SOTTO_TASK = "loadSottoTask"
         private const val KEY_SINGLE_SOTTO_TASK = "singleSottoTask"
+        private const val KEY_PIC_SOTTO_TASK = "picSottotask"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -311,6 +312,18 @@ class SessionManager(context: Context) {
 
     fun clearSingleSottoTask() {
         sharedPreferences.edit().remove(KEY_SINGLE_SOTTO_TASK).apply()
+    }
+
+    fun setImageUrlSottoTask(url: String) {
+        sharedPreferences.edit().putString(KEY_PIC_SOTTO_TASK, url).apply()
+    }
+
+    fun getImageUrlSottoTask(): String? {
+        return sharedPreferences.getString(KEY_PIC_SOTTO_TASK, null)
+    }
+
+    fun clearImageUrlSottoTask() {
+        sharedPreferences.edit().remove(KEY_PIC_SOTTO_TASK).apply()
     }
 
 } 

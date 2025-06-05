@@ -15,18 +15,66 @@
         <item name="android:textSize">15sp</item> <!-- Customize as needed -->
         <item name="android:textColor">@color/main_theme_dark</item> <!-- Optional -->
     </style>
+
+
     <style name="CustomDatePickerDialog" parent="Theme.AppCompat.Light.Dialog">
+        <!-- Colore principale per elementi selezionati -->
         <item name="colorAccent">@color/main_theme_rose</item>
+
+        <!-- Colore del testo principale -->
         <item name="android:textColorPrimary">@color/main_theme_dark</item>
-        <item name="android:windowBackground">@color/white</item>
+
+        <!-- Colore del testo secondario -->
+        <item name="android:textColorSecondary">@color/main_theme_dark</item>
+
+        <!-- Sfondo della finestra -->
+        <item name="android:windowBackground">@color/light_rose</item>
+
+        <!-- Colore dei bottoni (OK, CANCEL) -->
+        <item name="android:buttonBarButtonStyle">@style/CustomDialogButtonStyle</item>
+
+        <!-- Colore del testo dei bottoni -->
+        <item name="android:textColor">@color/main_theme_rose</item>
+
+        <!-- Colore primario per elementi attivi -->
+        <item name="colorPrimary">@color/main_theme_rose</item>
+
+        <!-- Colore primario scuro -->
+        <item name="colorPrimaryDark">@color/main_theme_dark</item>
     </style>
 
     <style name="CustomTimePickerDialog" parent="Theme.AppCompat.Light.Dialog">
+        <!-- Colore principale per elementi selezionati -->
         <item name="colorAccent">@color/main_theme_rose</item>
+
+        <!-- Colore del testo principale -->
         <item name="android:textColorPrimary">@color/main_theme_dark</item>
-        <item name="android:windowBackground">@color/white</item>
+
+        <!-- Colore del testo secondario -->
+        <item name="android:textColorSecondary">@color/main_theme_dark</item>
+
+        <!-- Sfondo della finestra -->
+        <item name="android:windowBackground">@color/light_rose</item>
+
+        <!-- Colore dei bottoni (OK, CANCEL) -->
+        <item name="android:buttonBarButtonStyle">@style/CustomDialogButtonStyle</item>
+
+        <!-- Colore del testo dei bottoni -->
+        <item name="android:textColor">@color/main_theme_rose</item>
+
+        <!-- Colore primario per elementi attivi -->
+        <item name="colorPrimary">@color/main_theme_rose</item>
+
+        <!-- Colore primario scuro -->
+        <item name="colorPrimaryDark">@color/main_theme_dark</item>
     </style>
 
+    <!-- Stile personalizzato per i bottoni dei dialog -->
+    <style name="CustomDialogButtonStyle" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:textColor">@color/main_theme_rose</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">normal</item>
+    </style>
 
 
 </resources>

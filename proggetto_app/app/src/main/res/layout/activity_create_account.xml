@@ -265,18 +265,15 @@
             android:layout_gravity="center"
             android:id="@+id/button_create"
             android:text="@string/conferma"
-            android:theme="@style/AppTheme"
             android:backgroundTint="@color/main_theme_light"
             android:textColor="@color/white"
             android:layout_marginTop="@dimen/activity_horizontal_margin"/>
 
         <Button
-            style="?android:attr/buttonBarButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:text="@string/indietro"
-            android:theme="@style/AppTheme"
             android:textColor="@color/main_theme_light"
             android:backgroundTint="@color/white"
             android:id="@+id/button_indietro"/>

@@ -152,14 +152,22 @@ class MakeTaskFragment : Fragment() {
                 requireContext(),
                 R.style.CustomDatePickerDialog,
                 { _, year, month, dayOfMonth ->
+                    // Format the date
                     selectedDate = String.format("%02d/%02d/%04d", dayOfMonth, month + 1, year)
-                    dateView.text = selectedDate
-                    Toast.makeText(requireContext(), "Data: $selectedDate", Toast.LENGTH_SHORT).show()
+
+                    // Update UI on main thread
+                    requireActivity().runOnUiThread {
+                        dateView.text = selectedDate
+                        Toast.makeText(requireContext(), "Data selezionata: $selectedDate", Toast.LENGTH_SHORT).show()
+                    }
                 },
                 calendar.get(Calendar.YEAR),
                 calendar.get(Calendar.MONTH),
                 calendar.get(Calendar.DAY_OF_MONTH)
             )
+
+            // Set minimum date to today to prevent past dates
+            dialog.datePicker.minDate = System.currentTimeMillis()
             dialog.show()
         }
 
@@ -169,13 +177,18 @@ class MakeTaskFragment : Fragment() {
                 requireContext(),
                 R.style.CustomTimePickerDialog,
                 { _, hourOfDay, minute ->
+                    // Format the time
                     selectedTime = String.format("%02d:%02d", hourOfDay, minute)
-                    timeView.text = selectedTime
-                    Toast.makeText(requireContext(), "Orario: $selectedTime", Toast.LENGTH_SHORT).show()
+
+                    // Update UI on main thread
+                    requireActivity().runOnUiThread {
+                        timeView.text = selectedTime
+                        Toast.makeText(requireContext(), "Orario selezionato: $selectedTime", Toast.LENGTH_SHORT).show()
+                    }
                 },
                 calendar.get(Calendar.HOUR_OF_DAY),
                 calendar.get(Calendar.MINUTE),
-                true
+                true // Use 24-hour format
             )
             dialog.show()
         }
@@ -362,6 +375,7 @@ class MakeTaskFragment : Fragment() {
             val descrizioneSottoTask : EditText = addNewUserView.findViewById<EditText>(R.id.descriozione_sotto_task)
             sharedTaskViewModel.addSottoTask(
                 SottoTask(
+                    false,
                     descrizioneSottoTask.text.toString(),
                     tempoInvio = tempoInvio,
                     tempoInizio = "non inziato", // dummy

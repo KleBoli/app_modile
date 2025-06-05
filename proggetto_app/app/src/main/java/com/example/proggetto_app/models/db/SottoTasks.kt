@@ -118,23 +118,55 @@ class SottoTasks {
     }
 
 
+
     fun readSottoTasksFromDb(
         taskId: String,
         onResult: (List<SottoTask>) -> Unit,
         onError: (Exception) -> Unit = {}
     ) {
         val db = FirebaseFirestore.getInstance()
+
         db.collection("tasks")
             .document(taskId)
-            .collection("sottoTasks")
             .get()
-            .addOnSuccessListener { snapshot ->
-                val sottoTasks = snapshot.documents.mapNotNull { it.toObject(SottoTask::class.java) }
-                onResult(sottoTasks)
+            .addOnSuccessListener { taskDocument ->
+                if (taskDocument.exists()) {
+                    val isParallelo = taskDocument.getBoolean("parallelo") ?: false
+
+                    db.collection("tasks")
+                        .document(taskId)
+                        .collection("sottoTasks")
+                        .orderBy("tempoInvio") // Ordina per tempo di invio
+                        .get()
+                        .addOnSuccessListener { snapshot ->
+                            val allSottoTasks = snapshot.documents.mapNotNull {
+                                it.toObject(SottoTask::class.java)
+                            }
+
+                            val resultSottoTasks = if (isParallelo) {
+                                val confermate = allSottoTasks.filter { it.confermaCaregiver == true }
+                                val nonConfermate = allSottoTasks.filter { it.confermaCaregiver == false }
+
+                                val result = mutableListOf<SottoTask>()
+                                result.addAll(confermate)
+
+                                // Aggiungi solo la prima task non confermata (più vecchia)
+                                nonConfermate.firstOrNull()?.let { result.add(it) }
+
+                                result
+                            } else {
+                                allSottoTasks
+                            }
+
+                            onResult(resultSottoTasks)
+                        }
+                        .addOnFailureListener { e -> onError(e) }
+                } else {
+                    onError(Exception("Task non trovato"))
+                }
             }
             .addOnFailureListener { e -> onError(e) }
     }
-
     fun cancelSottoTaskFromDb(taskId: String, sottoTask: SottoTask, context: Context) {
         val db = FirebaseFirestore.getInstance()
 
@@ -280,6 +312,97 @@ class SottoTasks {
             .addOnFailureListener { e ->
                 Log.w("Storage", "Errore durante la scansione delle immagini: ${e.message}")
                 uploadNewImage() // Procedi comunque
+            }
+    }
+
+
+    fun readSottoTaskImageUrl(
+        taskId: String,
+        sottoTask: SottoTask?,
+        context: Context,
+        onResult: (String?) -> Unit // returns the URL or null
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("tasks")
+            .document(taskId)
+            .collection("sottoTasks")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val matchingDoc = snapshot.documents.find { doc ->
+                    val task = doc.toObject(SottoTask::class.java)
+                    task?.nome == sottoTask?.nome &&
+                            task?.tempoInvio == sottoTask?.tempoInvio &&
+                            task?.tempoInizio == sottoTask?.tempoInizio &&
+                            task?.tempoFine == sottoTask?.tempoFine
+                }
+
+                if (matchingDoc != null) {
+                    val imageUrl = matchingDoc.getString("imageUrl")
+                    if (!imageUrl.isNullOrEmpty()) {
+                        Log.d("ReadSottoTaskImage", "Found image URL: $imageUrl")
+                        onResult(imageUrl)
+                    } else {
+                        Log.d("ReadSottoTaskImage", "Image URL not set")
+                        onResult(null)
+                    }
+                } else {
+                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    onResult(null)
+                }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(context, "Errore durante la lettura: ${e.message}", Toast.LENGTH_SHORT).show()
+                onResult(null)
+            }
+    }
+
+
+    fun updateStatusSottoTask(
+        taskId: String,
+        sottoTask: SottoTask?,
+        conferma: Boolean,
+        context: Context,
+        onResult: (Boolean?) -> Unit // la callback restituisce l’URL o null in caso di errore
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("tasks")
+            .document(taskId)
+            .collection("sottoTasks")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val matchingDoc = snapshot.documents.find { doc ->
+                    val task = doc.toObject(SottoTask::class.java)
+                    task?.nome == sottoTask?.nome &&
+                            task?.tempoInvio == sottoTask?.tempoInvio &&
+                            task?.tempoInizio == sottoTask?.tempoInizio &&
+                            task?.tempoFine == sottoTask?.tempoFine
+                }
+
+                if (matchingDoc != null) {
+                    val docId = matchingDoc.id
+                    db.collection("tasks")
+                        .document(taskId)
+                        .collection("sottoTasks")
+                        .document(docId)
+                        .update("confermaCaregiver", conferma)
+                        .addOnSuccessListener {
+                            Toast.makeText(context, "Sotto task dichiarato concluso", Toast.LENGTH_SHORT).show()
+                            onResult(conferma) // ritorna l'URL tramite callback
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(context, "Errore salvataggio conferma: ${e.message}", Toast.LENGTH_SHORT).show()
+                            onResult(null)
+                        }
+                } else {
+                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    onResult(null)
+                }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(context, "Errore nel recupero dei sottoTask: ${e.message}", Toast.LENGTH_SHORT).show()
+                onResult(null)
             }
     }
 

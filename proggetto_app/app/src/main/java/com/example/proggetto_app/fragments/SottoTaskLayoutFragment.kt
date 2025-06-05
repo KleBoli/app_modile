@@ -2,7 +2,7 @@ package com.example.proggetto_app.fragments
 
 import android.Manifest
 import android.app.AlertDialog
-import android.app.ProgressDialog
+import android.app.Dialog
 import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -10,9 +10,11 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -20,8 +22,8 @@ import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.SessionManager
-import com.example.proggetto_app.models.SottoTask
 import com.example.proggetto_app.models.db.SottoTasks
+import com.google.android.material.chip.Chip
 
 class SottoTaskLayoutFragment : Fragment() {
 
@@ -29,9 +31,11 @@ class SottoTaskLayoutFragment : Fragment() {
     private lateinit var desrcizioneSottoTask: TextView
     private lateinit var takePicture: ImageView
     private lateinit var viewFotoSottoTask : ImageView
+    private lateinit var btnCommentaSottoTask: Button
+    private lateinit var btnConfermaSottoTask: Button
+
     private lateinit var st :  SottoTasks
     private var imageUri: Uri? = null
-
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -51,7 +55,6 @@ class SottoTaskLayoutFragment : Fragment() {
     ) { success ->
         if (success) {
             Toast.makeText(requireContext(), "Foto salvata!", Toast.LENGTH_SHORT).show()
-            //Qui puoi gestire l'immagine salvata: imageUri
 
             if (imageUri != null){
                 st = SottoTasks()
@@ -64,6 +67,7 @@ class SottoTaskLayoutFragment : Fragment() {
                             if (resultUrl != null) {
                                 Log.d("SottoTaskImage", "URL salvato: $resultUrl")
                                 // Puoi usarlo qui
+                                sessionManager.setImageUrlSottoTask(resultUrl)
                                 showImageSottoTask(resultUrl)
                             } else {
                                 Log.e("SottoTaskImage", "Errore nel salvataggio dell'immagine.")
@@ -91,12 +95,38 @@ class SottoTaskLayoutFragment : Fragment() {
         val sottoToolbar = requireActivity().findViewById<RelativeLayout>(R.id.toolbarSottoAttivita)
         sottoToolbar?.visibility = View.VISIBLE
         sessionManager = SessionManager(requireContext())
+        st = SottoTasks()
+        val task = sessionManager.getTask()
         val sottoTask = sessionManager.getSingleSottoTask()
+
+        st.readSottoTaskImageUrl(task?.id.toString(), sottoTask, requireContext()) { imageUrl ->
+            if (imageUrl != null) {
+                sessionManager.setImageUrlSottoTask(imageUrl)
+                showImageSottoTask(imageUrl)
+            } else {
+                Log.d("ImageLoad", "No image found for SottoTask.")
+                takePicture.visibility = View.VISIBLE
+                viewFotoSottoTask.visibility = View.GONE
+            }
+        }
+
+
+
         desrcizioneSottoTask = view.findViewById(R.id.label_task_Description)
         desrcizioneSottoTask.text = sottoTask?.nome
 
         takePicture = view.findViewById(R.id.image_foto_sottoTask)
         viewFotoSottoTask = view.findViewById(R.id.image_foto_sottoTask_viewFoto)
+
+
+
+        if(sessionManager.getImageUrlSottoTask() != null){
+            showImageSottoTask(sessionManager.getImageUrlSottoTask().toString())
+        }else{
+            viewFotoSottoTask.visibility = View.GONE
+        }
+
+
         takePicture.setOnClickListener {
             if (sessionManager.getUserType() == "Utente") {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -136,15 +166,23 @@ class SottoTaskLayoutFragment : Fragment() {
             }
         }
 
+        btnCommentaSottoTask = view.findViewById(R.id.button_commenta_sotto_task)
+        btnCommentaSottoTask.setOnClickListener{
+            showDialogCommento()
+        }
+
         val backButton = view.findViewById<ImageButton>(R.id.back_btn_sotto_task)
         backButton.setOnClickListener {
+            sessionManager.clearImageUrlSottoTask()
             sessionManager.clearSingleSottoTask()
             onBackPressed()
         }
     }
 
-    private fun showImageSottoTask(imageUri : String){
+    private fun showImageSottoTask(imageUri: String) {
         takePicture.visibility = View.GONE
+        viewFotoSottoTask.visibility = View.VISIBLE
+
         Glide.with(this)
             .load(imageUri)
             .into(viewFotoSottoTask)
@@ -174,5 +212,48 @@ class SottoTaskLayoutFragment : Fragment() {
         container?.visibility = View.GONE
 
         parentFragmentManager.popBackStack()
+    }
+
+    private fun showDialogCommento(){
+        val dialogCommentView = LayoutInflater.from(requireContext()).inflate(R.layout.dialog_conferma_sotto_task, null)
+
+        val sottoTaskDialog = Dialog(requireContext())
+        sottoTaskDialog.setContentView(dialogCommentView)
+
+        sottoTaskDialog.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT
+        )
+        sottoTaskDialog.window?.setGravity(Gravity.CENTER)
+        sottoTaskDialog.window?.attributes?.windowAnimations = R.style.PopUpAnimation
+
+        val commentEditText = dialogCommentView.findViewById<EditText>(R.id.commento_sotto_task)
+        val sendChip = dialogCommentView.findViewById<Chip>(R.id.send_comment_chip)
+        btnConfermaSottoTask = dialogCommentView.findViewById(R.id.conferma_sotto_task_concluso) ?: return
+
+        btnConfermaSottoTask.setOnClickListener{
+            val task = sessionManager.getTask()
+            val sottoTask = sessionManager.getSingleSottoTask()
+            st.updateStatusSottoTask(task?.id.toString(), sottoTask, true, requireContext()) { resultUrl ->
+                if (resultUrl == true) {
+                    Log.d("confermaSottoTask", "sotto task confermato")
+                    sottoTaskDialog.dismiss()
+                } else {
+                    Log.e("confermaSottoTask", "Errore nel salvataggio dell'immagine.")
+                }
+            }
+        }
+
+        if (sessionManager.getUserType() == "Caregiver") {
+            btnConfermaSottoTask.visibility = View.VISIBLE
+        } else {
+            btnConfermaSottoTask.visibility = View.GONE
+        }
+
+        commentEditText?.setOnFocusChangeListener { _, hasFocus ->
+            sendChip?.visibility = if (hasFocus) View.VISIBLE else View.GONE
+        }
+
+        sottoTaskDialog.show()
     }
 }
