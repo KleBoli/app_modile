@@ -1,6 +1,8 @@
 package com.example.proggetto_app.models.db;
 
+import android.app.ProgressDialog
 import android.content.Context
+import android.net.Uri
 import android.util.Log;
 import android.widget.Toast
 import com.example.proggetto_app.models.MakeTask
@@ -8,6 +10,7 @@ import com.example.proggetto_app.models.MakeTask
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.example.proggetto_app.models.SottoTask;
 import com.google.firebase.firestore.DocumentChange
+import com.google.firebase.storage.FirebaseStorage
 
 class SottoTasks {
 
@@ -164,6 +167,119 @@ class SottoTasks {
             }
             .addOnFailureListener { e ->
                 Log.e("Firestore", "Errore durante la lettura", e)
+            }
+    }
+
+    fun writeSottoTaskImageUrl(
+        taskId: String,
+        sottoTask: SottoTask?,
+        imageUrl: String,
+        context: Context,
+        onResult: (String?) -> Unit // la callback restituisce l’URL o null in caso di errore
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("tasks")
+            .document(taskId)
+            .collection("sottoTasks")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val matchingDoc = snapshot.documents.find { doc ->
+                    val task = doc.toObject(SottoTask::class.java)
+                    task?.nome == sottoTask?.nome &&
+                            task?.tempoInvio == sottoTask?.tempoInvio &&
+                            task?.tempoInizio == sottoTask?.tempoInizio &&
+                            task?.tempoFine == sottoTask?.tempoFine
+                }
+
+                if (matchingDoc != null) {
+                    val docId = matchingDoc.id
+                    db.collection("tasks")
+                        .document(taskId)
+                        .collection("sottoTasks")
+                        .document(docId)
+                        .update("imageUrl", imageUrl)
+                        .addOnSuccessListener {
+                            Toast.makeText(context, "Immagine salvata con successo", Toast.LENGTH_SHORT).show()
+                            onResult(imageUrl) // ritorna l'URL tramite callback
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(context, "Errore salvataggio immagine: ${e.message}", Toast.LENGTH_SHORT).show()
+                            onResult(null)
+                        }
+                } else {
+                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    onResult(null)
+                }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(context, "Errore nel recupero dei sottoTask: ${e.message}", Toast.LENGTH_SHORT).show()
+                onResult(null)
+            }
+    }
+
+
+    fun uploadSottoTaskImage(
+        context: Context,
+        imageUri: Uri,
+        taskId: String,
+        sottoTask: SottoTask?,
+        onSuccess: (String) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val storage = FirebaseStorage.getInstance()
+        val storageRef = storage.reference
+        val baseFileName = "${taskId}_${sottoTask?.nome}_"
+        val storageFolderRef = storageRef.child("sotto_task_images")
+
+        val progressDialog = ProgressDialog(context)
+        progressDialog.setMessage("Caricamento immagine...")
+        progressDialog.setCancelable(false)
+        progressDialog.show()
+
+        // Funzione interna per l'upload della nuova immagine
+        fun uploadNewImage() {
+            val fileName = "sotto_task_images/${baseFileName}${System.currentTimeMillis()}.jpg"
+            val imageRef = storageRef.child(fileName)
+
+            imageRef.putFile(imageUri)
+                .addOnSuccessListener {
+                    imageRef.downloadUrl.addOnSuccessListener { uri ->
+                        progressDialog.dismiss()
+                        val imageUrl = uri.toString()
+                        Toast.makeText(context, "Immagine caricata con successo", Toast.LENGTH_SHORT).show()
+                        onSuccess(imageUrl)
+                    }
+                }
+                .addOnFailureListener { e ->
+                    progressDialog.dismiss()
+                    Toast.makeText(context, "Errore durante l'upload: ${e.message}", Toast.LENGTH_SHORT).show()
+                    onFailure(e)
+                }
+        }
+
+        // Step 1: elimina eventuale immagine precedente
+        storageFolderRef.listAll()
+            .addOnSuccessListener { listResult ->
+                val oldFile = listResult.items.find { it.name.startsWith(baseFileName) }
+
+                if (oldFile != null) {
+                    oldFile.delete()
+                        .addOnSuccessListener {
+                            Log.d("Storage", "Immagine precedente eliminata.")
+                            uploadNewImage()
+                        }
+                        .addOnFailureListener { e ->
+                            Log.w("Storage", "Errore durante eliminazione vecchia immagine: ${e.message}")
+                            uploadNewImage() // Procedi comunque
+                        }
+                } else {
+                    uploadNewImage()
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.w("Storage", "Errore durante la scansione delle immagini: ${e.message}")
+                uploadNewImage() // Procedi comunque
             }
     }
 

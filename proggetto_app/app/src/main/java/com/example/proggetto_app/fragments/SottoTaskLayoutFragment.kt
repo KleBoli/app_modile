@@ -1,12 +1,15 @@
 package com.example.proggetto_app.fragments
 
 import android.Manifest
+import android.app.AlertDialog
+import android.app.ProgressDialog
 import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,16 +17,21 @@ import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.SottoTask
+import com.example.proggetto_app.models.db.SottoTasks
 
 class SottoTaskLayoutFragment : Fragment() {
 
     private lateinit var sessionManager: SessionManager
     private lateinit var desrcizioneSottoTask: TextView
-    private lateinit var takePicture: ImageButton
+    private lateinit var takePicture: ImageView
+    private lateinit var viewFotoSottoTask : ImageView
+    private lateinit var st :  SottoTasks
     private var imageUri: Uri? = null
+
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -43,7 +51,31 @@ class SottoTaskLayoutFragment : Fragment() {
     ) { success ->
         if (success) {
             Toast.makeText(requireContext(), "Foto salvata!", Toast.LENGTH_SHORT).show()
-            // Qui puoi gestire l'immagine salvata: imageUri
+            //Qui puoi gestire l'immagine salvata: imageUri
+
+            if (imageUri != null){
+                st = SottoTasks()
+                val task = sessionManager.getTask()
+                val sottoTask = sessionManager.getSingleSottoTask()
+
+                st.uploadSottoTaskImage(requireContext(), imageUri!!, task?.id.toString(), sottoTask,
+                    onSuccess = { imageUrl ->
+                        st.writeSottoTaskImageUrl(task?.id.toString(), sottoTask, imageUrl, requireContext()) { resultUrl ->
+                            if (resultUrl != null) {
+                                Log.d("SottoTaskImage", "URL salvato: $resultUrl")
+                                // Puoi usarlo qui
+                                showImageSottoTask(resultUrl)
+                            } else {
+                                Log.e("SottoTaskImage", "Errore nel salvataggio dell'immagine.")
+                            }
+                        }
+                    },
+                    onFailure = { error ->
+                        Log.e("UploadImage", "Errore durante upload: ${error.message}")
+                    }
+                )
+
+            }
         } else {
             Toast.makeText(requireContext(), "Cattura annullata", Toast.LENGTH_SHORT).show()
         }
@@ -58,29 +90,49 @@ class SottoTaskLayoutFragment : Fragment() {
 
         val sottoToolbar = requireActivity().findViewById<RelativeLayout>(R.id.toolbarSottoAttivita)
         sottoToolbar?.visibility = View.VISIBLE
-
         sessionManager = SessionManager(requireContext())
         val sottoTask = sessionManager.getSingleSottoTask()
         desrcizioneSottoTask = view.findViewById(R.id.label_task_Description)
         desrcizioneSottoTask.text = sottoTask?.nome
 
-        takePicture = view.findViewById(R.id.button_foto_sotto_task)
+        takePicture = view.findViewById(R.id.image_foto_sottoTask)
+        viewFotoSottoTask = view.findViewById(R.id.image_foto_sottoTask_viewFoto)
         takePicture.setOnClickListener {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED ||
-                    ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-
-                    requestPermissionLauncher.launch(
-                        arrayOf(
-                            Manifest.permission.CAMERA,
+            if (sessionManager.getUserType() == "Utente") {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    if (ContextCompat.checkSelfPermission(
+                            requireContext(),
+                            Manifest.permission.CAMERA
+                        ) != PackageManager.PERMISSION_GRANTED ||
+                        ContextCompat.checkSelfPermission(
+                            requireContext(),
                             Manifest.permission.WRITE_EXTERNAL_STORAGE
+                        ) != PackageManager.PERMISSION_GRANTED
+                    ) {
+                        requestPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.CAMERA,
+                                Manifest.permission.WRITE_EXTERNAL_STORAGE
+                            )
                         )
-                    )
+                    } else {
+                        openCamera()
+                    }
                 } else {
                     openCamera()
                 }
-            } else {
-                openCamera()
+            }else{
+                val builder = AlertDialog.Builder(requireContext(), R.style.PopUpAnimation)
+                builder.setTitle("Conferma")
+                builder.setMessage("Nessuna immagine caricata dal utente.")
+                builder.setCancelable(false)
+
+                builder.setPositiveButton("OK") { dialog, _ ->
+                    dialog.dismiss()
+                }
+
+                val dialog = builder.create()
+                dialog.show()
             }
         }
 
@@ -89,6 +141,13 @@ class SottoTaskLayoutFragment : Fragment() {
             sessionManager.clearSingleSottoTask()
             onBackPressed()
         }
+    }
+
+    private fun showImageSottoTask(imageUri : String){
+        takePicture.visibility = View.GONE
+        Glide.with(this)
+            .load(imageUri)
+            .into(viewFotoSottoTask)
     }
 
     private fun openCamera() {

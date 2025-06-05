@@ -107,7 +107,7 @@
             android:exported="true"
             android:theme="@style/AppTheme"></activity>
         <activity
-            android:name=".activities.MakeTaskActivity"
+            android:name=".activities.ResultActivity"
             android:exported="true"
             android:theme="@style/AppTheme"></activity>
     </application>
