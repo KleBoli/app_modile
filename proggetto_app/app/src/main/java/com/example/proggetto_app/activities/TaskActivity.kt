@@ -1,8 +1,10 @@
 package com.example.proggetto_app.activities
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
@@ -16,12 +18,14 @@ import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
 import com.example.proggetto_app.fragments.SottoTaskFragment
 import com.example.proggetto_app.models.db.Chat
+import com.example.proggetto_app.models.db.SottoTasks
 import com.example.proggetto_app.models.db.Tasks
 
 class TaskActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var ts : Tasks
     private lateinit var ch : Chat
+    private lateinit var st : SottoTasks
 
     @SuppressLint("MissingInflatedId")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,6 +40,7 @@ class TaskActivity : AppCompatActivity() {
         val task = sessionManager.getTask()
         ts = Tasks()
         ch = Chat()
+        st = SottoTasks()
         val taskTitle: TextView = findViewById(R.id.label_task_title)
         val taskDescription: TextView = findViewById(R.id.label_task_Description)
         val taskDueDate: TextView = findViewById(R.id.scadenza_task)
@@ -95,13 +100,44 @@ class TaskActivity : AppCompatActivity() {
                 .show()
         }
 
+        finshTask.setOnClickListener{
+            val task = sessionManager.getTask()
+            st.checkIfAllSottoTaskDone( task?.id,this) { allDone ->
+                if (allDone) {
+                    if (task != null) {
+                        ts.changeStatusTask(task, "finito")
+                        goBackToMain()
+                    }
+                    Toast.makeText(this, "✅ Tutti i sotto-task sono confermati, task concluso", Toast.LENGTH_SHORT).show()
+                    Log.d("TASK", "Tutti i sotto-task sono confermati")
+                } else {
+                    AlertDialog.Builder(this)
+                        .setTitle("Attenzione")
+                        .setMessage("❌ Alcuni sotto-task non sono confermati dal Caregiver.")
+                        .setPositiveButton("OK") { dialog, _ ->
+                            dialog.dismiss()
+                        }
+                        .setCancelable(true)
+                        .show()
+
+                    Log.d("TASK", "Alcuni sotto-task non sono confermati")
+
+                }
+            }
+
+        }
+
         val backBtn : ImageButton = findViewById(R.id.back_btn_task)
 
         backBtn.setOnClickListener{
             sessionManager.clearTask()
-            startActivity(Intent(this, MainActivity::class.java))
-            finish()
+            goBackToMain()
         }
 
+    }
+
+    private fun goBackToMain(){
+        startActivity(Intent(this, MainActivity::class.java))
+        finish()
     }
 }

@@ -143,9 +143,9 @@ class SottoTasks {
                                 it.toObject(SottoTask::class.java)
                             }
 
-                            val resultSottoTasks = if (isParallelo) {
-                                val confermate = allSottoTasks.filter { it.confermaCaregiver == true }
-                                val nonConfermate = allSottoTasks.filter { it.confermaCaregiver == false }
+                            val resultSottoTasks = if (!isParallelo) {
+                                val confermate = allSottoTasks.filter { it.confermaCaregiver }
+                                val nonConfermate = allSottoTasks.filter { !it.confermaCaregiver }
 
                                 val result = mutableListOf<SottoTask>()
                                 result.addAll(confermate)
@@ -201,6 +201,39 @@ class SottoTasks {
                 Log.e("Firestore", "Errore durante la lettura", e)
             }
     }
+
+    fun checkIfAllSottoTaskDone(
+        taskId: String?,
+        context: Context,
+        onResult: (Boolean) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        if (taskId != null) {
+            db.collection("tasks")
+                .document(taskId)
+                .collection("sottoTasks")
+                .get()
+                .addOnSuccessListener { snapshot ->
+                    if (snapshot.isEmpty) {
+                        //niente sotto task da confermare quindi true
+                        onResult(true)
+                        return@addOnSuccessListener
+                    }
+
+                    val allConfirmed = snapshot.documents.all { doc ->
+                        doc.getBoolean("confermaCaregiver") == true
+                    }
+
+                    onResult(allConfirmed)
+                }
+                .addOnFailureListener { e ->
+                    Log.e("Firestore", "Errore durante la lettura", e)
+                    onResult(false)
+                }
+        }
+    }
+
 
     fun writeSottoTaskImageUrl(
         taskId: String,

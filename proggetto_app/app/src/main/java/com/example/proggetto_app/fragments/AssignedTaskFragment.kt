@@ -39,7 +39,9 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
             object : AssignedTaskAdapter.OnAssignedTaskClickListener {
                 override fun onAssignedTaskUserClick(task: AssignedTask) {
                     if (sessionManager.getUserType() == "Utente") {
-                        ts.changeStatusTask(task, "Iniziato")
+                        if (task.status == "In attesa"){
+                            ts.changeStatusTask(task, "Iniziato")
+                        }
                     }
                     sessionManager.setPageIndex(0)
                     startActivity(Intent(requireContext(), TaskActivity::class.java))
@@ -79,5 +81,8 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
         ts.getTaskOnUsernameRealtime(sessionManager.getUsername().toString()) { tasks ->
             assignedTaskAdapter.updateTasks(tasks)
         }
+
+
+
     }
 }

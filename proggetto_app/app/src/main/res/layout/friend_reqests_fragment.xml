@@ -28,8 +28,8 @@
         android:layout_height="wrap_content"
         android:text="@string/indietro"
         android:layout_gravity="center|bottom"
-        android:textColor="@color/main_theme_light"
-        android:background="@color/white"
+        android:textColor="@color/white"
+        android:background="@color/main_theme_light_background"
         android:layout_marginBottom="@dimen/activity_horizontal_margin"/> <!-- Gravity set to center horizontally and bottom vertically -->
 
 </LinearLayout>

@@ -232,16 +232,24 @@ class SottoTaskLayoutFragment : Fragment() {
         btnConfermaSottoTask = dialogCommentView.findViewById(R.id.conferma_sotto_task_concluso) ?: return
 
         btnConfermaSottoTask.setOnClickListener{
-            val task = sessionManager.getTask()
-            val sottoTask = sessionManager.getSingleSottoTask()
-            st.updateStatusSottoTask(task?.id.toString(), sottoTask, true, requireContext()) { resultUrl ->
-                if (resultUrl == true) {
-                    Log.d("confermaSottoTask", "sotto task confermato")
-                    sottoTaskDialog.dismiss()
-                } else {
-                    Log.e("confermaSottoTask", "Errore nel salvataggio dell'immagine.")
+            val context = dialogCommentView.context
+            androidx.appcompat.app.AlertDialog.Builder(context)
+                .setTitle("Sotto task completato")
+                .setMessage("Sei sicuro che il task sia comletato ? ")
+                .setPositiveButton("Sì") { _, _ ->
+                    val task = sessionManager.getTask()
+                    val sottoTask = sessionManager.getSingleSottoTask()
+                    st.updateStatusSottoTask(task?.id.toString(), sottoTask, true, requireContext()) { resultUrl ->
+                        if (resultUrl == true) {
+                            Log.d("confermaSottoTask", "sotto task confermato")
+                            sottoTaskDialog.dismiss()
+                        } else {
+                            Log.e("confermaSottoTask", "Errore nel salvataggio dell'immagine.")
+                        }
+                    }
                 }
-            }
+                .setNegativeButton("No", null)
+                .show()
         }
 
         if (sessionManager.getUserType() == "Caregiver") {

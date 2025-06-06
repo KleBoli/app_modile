@@ -3,7 +3,11 @@ package com.example.proggetto_app.models.db
 import android.util.Log
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MakeTask
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class Tasks {
 
@@ -26,12 +30,67 @@ class Tasks {
         val userTasks = mutableListOf<AssignedTask>()
         val caregiverTasks = mutableListOf<AssignedTask>()
 
+        // Multipli formati per sicurezza
+        val dateFormats = listOf(
+            SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()),
+            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()),
+            SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        )
+
+        fun parseDate(dateStr: String): Date? {
+            for (format in dateFormats) {
+                try {
+                    return format.parse(dateStr)
+                } catch (e: Exception) {
+                    // Prova il formato successivo
+                    continue
+                }
+            }
+            return null
+        }
+
         fun updateCallback() {
-            // Unisci evitando duplicati (usando id)
             val allTasks = (userTasks + caregiverTasks).distinctBy { it.id }
             callback(allTasks)
         }
 
+        fun processTask(doc: DocumentSnapshot): AssignedTask {
+            val dueDateStr = doc.getString("dueDate") ?: ""
+            val currentStatus = doc.getString("status") ?: ""
+            val id = doc.id
+
+            val dueDate = parseDate(dueDateStr)
+
+            // Determina lo status finale
+            val finalStatus = if (dueDate != null && dueDate.before(Date()) &&
+                currentStatus != "scaduto" && currentStatus != "finito") {
+                // Aggiorna Firestore in background
+                db.collection("tasks").document(id)
+                    .update("status", "scaduto")
+                    .addOnSuccessListener {
+                        Log.d("Firestore", "Task $id aggiornato a 'scaduto'")
+                    }
+                    .addOnFailureListener {
+                        Log.e("Firestore", "Errore aggiornamento status per $id", it)
+                    }
+
+                "scaduto" // Restituisci subito "scaduto"
+            } else {
+                currentStatus
+            }
+
+            return AssignedTask(
+                id = id,
+                title = doc.getString("title") ?: "",
+                description = doc.getString("description") ?: "",
+                dueDate = dueDateStr,
+                status = finalStatus,
+                utente = doc.getString("user") ?: "",
+                parallelo = true
+            )
+        }
+
+        // Per utente
         db.collection("tasks")
             .whereEqualTo("user", username)
             .addSnapshotListener { snapshot, error ->
@@ -42,21 +101,12 @@ class Tasks {
                 }
                 userTasks.clear()
                 snapshot?.documents?.forEach { doc ->
-                    userTasks.add(
-                        AssignedTask(
-                            id = doc.id,
-                            title = doc.getString("title") ?: "",
-                            description = doc.getString("description") ?: "",
-                            dueDate = doc.getString("dueDate") ?: "",
-                            status = doc.getString("status") ?: "",
-                            utente = doc.getString("user") ?: "",
-                            parallelo = true
-                        )
-                    )
+                    userTasks.add(processTask(doc))
                 }
                 updateCallback()
             }
 
+        // Per caregiver
         db.collection("tasks")
             .whereEqualTo("caregiver", username)
             .addSnapshotListener { snapshot, error ->
@@ -67,17 +117,7 @@ class Tasks {
                 }
                 caregiverTasks.clear()
                 snapshot?.documents?.forEach { doc ->
-                    caregiverTasks.add(
-                        AssignedTask(
-                            id = doc.id,
-                            title = doc.getString("title") ?: "",
-                            description = doc.getString("description") ?: "",
-                            dueDate = doc.getString("dueDate") ?: "",
-                            status = doc.getString("status") ?: "",
-                            utente = doc.getString("user") ?: "",
-                            parallelo = true
-                        )
-                    )
+                    caregiverTasks.add(processTask(doc))
                 }
                 updateCallback()
             }

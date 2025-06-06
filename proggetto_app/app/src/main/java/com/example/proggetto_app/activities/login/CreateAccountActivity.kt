@@ -96,7 +96,7 @@ class CreateAccountActivity : AppCompatActivity() {
 
         val buttonCreate: Button = findViewById<Button>(R.id.button_create)
         buttonCreate.setOnClickListener {
-            buttonCreate.isEnabled = false
+            //buttonCreate.isEnabled = false
             writeNewUserOnDb()
         }
 
