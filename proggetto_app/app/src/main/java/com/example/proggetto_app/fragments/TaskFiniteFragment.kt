@@ -1,0 +1,73 @@
+package com.example.proggetto_app.fragments
+
+import android.content.Intent
+import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.widget.Button
+import android.widget.Toast
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.proggetto_app.R
+import com.example.proggetto_app.activities.MainActivity
+import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.activities.TaskActivity
+import com.example.proggetto_app.adapters.AssignedTaskAdapter
+import com.example.proggetto_app.adapters.TaskFiniteAdapter
+import com.example.proggetto_app.models.AssignedTask
+import com.example.proggetto_app.models.db.SottoTasks
+import com.example.proggetto_app.models.db.Tasks
+import com.google.android.play.core.integrity.ba
+
+class TaskFiniteFragment : Fragment(R.layout.fragment_task_finite) {
+    private lateinit var recyclerView: RecyclerView
+    private lateinit var assignedTaskAdapter: TaskFiniteAdapter
+    private lateinit var sessionManager: SessionManager
+    private lateinit var bacBtn : Button
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        recyclerView = view.findViewById(R.id.taskFiniteReqestRecyclerView)
+        sessionManager = SessionManager(requireContext())
+        val mainActivity = requireActivity() as MainActivity
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        assignedTaskAdapter = TaskFiniteAdapter(
+            mutableListOf(),
+            object : TaskFiniteAdapter.OnFinitoTaskClickListener {
+                override fun onfinitoTaskUserClick(task: AssignedTask) {
+                    startActivity(Intent(requireContext(), TaskActivity::class.java))
+                    requireActivity().finish()
+                }
+            }, requireContext())
+        recyclerView.adapter = assignedTaskAdapter
+
+        // Load tasks (example - replace with your actual data loading)
+        loadAssignedTasks()
+
+        bacBtn = view.findViewById<Button>(R.id.buttonIndietroTaskFinite)
+        bacBtn.setOnClickListener {
+            // Handle button click here
+            mainActivity.restoreMainView()
+            onButtonClicked()
+        }
+    }
+
+    private fun loadAssignedTasks() {
+        val ts = Tasks()
+        ts.getTaskOnUsernameRealtime(sessionManager.getUsername().toString()) { tasks ->
+            assignedTaskAdapter.updateTasks(tasks)
+        }
+
+
+
+    }
+
+    private fun onButtonClicked() {
+        if (isAdded && !isDetached) {
+            parentFragmentManager.popBackStack()
+            // Restore UI elements like DrawerLayout, TabLayout, etc.
+            (activity as? MainActivity)?.setVisibility(false)
+        }
+    }
+}

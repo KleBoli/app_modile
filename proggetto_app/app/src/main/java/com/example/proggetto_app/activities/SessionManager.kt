@@ -40,6 +40,8 @@ class SessionManager(context: Context) {
         private const val KEY_LOAD_SOTTO_TASK = "loadSottoTask"
         private const val KEY_SINGLE_SOTTO_TASK = "singleSottoTask"
         private const val KEY_PIC_SOTTO_TASK = "picSottotask"
+        private const val KEY_TASK_FINITE = "taskFinite"
+        private const val KEY_TASK_SCADUTE = "taskScadute"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -325,5 +327,33 @@ class SessionManager(context: Context) {
     fun clearImageUrlSottoTask() {
         sharedPreferences.edit().remove(KEY_PIC_SOTTO_TASK).apply()
     }
+
+    fun setTaskFinite(flag: Boolean) {
+        sharedPreferences.edit().putBoolean(KEY_TASK_FINITE, flag).apply()
+    }
+
+    // Check if user is logged in
+    fun getTaskFinite(): Boolean {
+        return sharedPreferences.getBoolean(KEY_TASK_FINITE, false)
+    }
+    fun clearTaskFinite() {
+        sharedPreferences.edit().remove(KEY_TASK_FINITE).apply()
+    }
+
+
+    fun setTaskScadute(flag: Boolean) {
+        sharedPreferences.edit().putBoolean(KEY_TASK_SCADUTE, flag).apply()
+    }
+
+    // Check if user is logged in
+    fun getTaskScadute(): Boolean {
+        return sharedPreferences.getBoolean(KEY_TASK_SCADUTE, false)
+    }
+
+
+    fun clearTaskScadute() {
+        sharedPreferences.edit().remove(KEY_TASK_SCADUTE).apply()
+    }
+
 
 } 

@@ -73,7 +73,6 @@ class Tasks {
                     .addOnFailureListener {
                         Log.e("Firestore", "Errore aggiornamento status per $id", it)
                     }
-
                 "scaduto" // Restituisci subito "scaduto"
             } else {
                 currentStatus

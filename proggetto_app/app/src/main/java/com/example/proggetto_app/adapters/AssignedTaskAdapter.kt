@@ -69,40 +69,49 @@ class AssignedTaskAdapter(
 
 
         fun bind(task: AssignedTask) {
-            var sessionManager: SessionManager = SessionManager(context)
-            taskTitle.text = task.title
-            taskDescription.text = task.description
-            taskDueDate.text = formatDate(task.dueDate)
-            taskStatus.text = task.status
+                var sessionManager: SessionManager = SessionManager(context)
+                taskTitle.text = task.title
+                taskDescription.text = task.description
+                taskDueDate.text = formatDate(task.dueDate)
+                taskStatus.text = task.status
 
-            // Cambia lo sfondo in base allo status
-            when (task.status.lowercase()) {
-                "in attesa", "not started" -> taskStatus.setBackgroundResource(R.drawable.rounded_status_not_started)
-                "iniziato", "in progress" -> taskStatus.setBackgroundResource(R.drawable.rounded_status_in_progress)
-                "finito", "completed" -> taskStatus.setBackgroundResource(R.drawable.round_status_finished)
-                "scaduto", "expired" -> taskStatus.setBackgroundResource(R.drawable.round_status_expired)
-                else -> taskStatus.setBackgroundResource(R.drawable.rounded_status_not_started) // fallback
-            }
+                // Cambia lo sfondo in base allo status
+                when (task.status.lowercase()) {
+                    "in attesa", "not started" -> taskStatus.setBackgroundResource(R.drawable.rounded_status_not_started)
+                    "iniziato", "in progress" -> taskStatus.setBackgroundResource(R.drawable.rounded_status_in_progress)
+                    "finito", "completed" -> taskStatus.setBackgroundResource(R.drawable.round_status_finished)
+                    "scaduto", "expired" -> taskStatus.setBackgroundResource(R.drawable.round_status_expired)
+                    else -> taskStatus.setBackgroundResource(R.drawable.rounded_status_not_started) // fallback
+                }
 
-            if (sessionManager.getUserType() == "Caregiver") {
-                iconModifica.visibility = View.VISIBLE
-                assegnatoAd.visibility = View.VISIBLE
-                assegnatoAd.text = itemView.context.getString(R.string.assigned_to, task.utente)
-            } else {
-                iconModifica.visibility = View.GONE
-                assegnatoAd.visibility = View.GONE
-            }
+                if (sessionManager.getUserType() == "Caregiver") {
+                    iconModifica.visibility = View.VISIBLE
+                    assegnatoAd.visibility = View.VISIBLE
+                    assegnatoAd.text = itemView.context.getString(R.string.assigned_to, task.utente)
+                } else {
+                    iconModifica.visibility = View.GONE
+                    assegnatoAd.visibility = View.GONE
+                }
 
-            // Set click listener if needed
-            cardView.setOnClickListener {
-                sessionManager.setTask(AssignedTask(task.id.toString(), task.title.toString() , task.description.toString(),
-                                            task.dueDate.toString(), task.status.toString(), task.utente.toString(), task.parallelo))
-                onAssignedTaskClickListener.onAssignedTaskUserClick(task)
-            }
+                // Set click listener if needed
+                cardView.setOnClickListener {
+                    sessionManager.setTask(
+                        AssignedTask(
+                            task.id.toString(),
+                            task.title.toString(),
+                            task.description.toString(),
+                            task.dueDate.toString(),
+                            task.status.toString(),
+                            task.utente.toString(),
+                            task.parallelo
+                        )
+                    )
+                    onAssignedTaskClickListener.onAssignedTaskUserClick(task)
+                }
 
-            iconModifica.setOnClickListener{
-                onModifyTaskClickListener.onModifyTaskUserClick(task)
-            }
+                iconModifica.setOnClickListener {
+                    onModifyTaskClickListener.onModifyTaskUserClick(task)
+                }
         }
 
         private fun formatDate(dateString: String?): String {
