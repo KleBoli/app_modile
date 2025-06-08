@@ -41,6 +41,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
                     if (sessionManager.getUserType() == "Utente") {
                         if (task.status == "In attesa"){
                             ts.changeStatusTask(task, "Iniziato")
+                            ts.setTaskStartTime(task)
                         }
                     }
                     sessionManager.setPageIndex(0)
@@ -78,7 +79,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
 
     private fun loadAssignedTasks() {
         val ts = Tasks()
-        ts.getTaskOnUsernameRealtime(sessionManager.getUsername().toString()) { tasks ->
+        ts.getPendingOrStartedTasks(sessionManager.getUsername().toString()) { tasks ->
             assignedTaskAdapter.updateTasks(tasks)
         }
 

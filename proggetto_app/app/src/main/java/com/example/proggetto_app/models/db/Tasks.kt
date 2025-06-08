@@ -1,6 +1,10 @@
 package com.example.proggetto_app.models.db
 
+import android.content.Context
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
+import androidx.annotation.UiContext
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MakeTask
 import com.google.firebase.firestore.DocumentSnapshot
@@ -8,6 +12,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.example.proggetto_app.R
 
 class Tasks {
 
@@ -25,102 +30,133 @@ class Tasks {
             }
     }
 
-    fun getTaskOnUsernameRealtime(username: String, callback: (List<AssignedTask>) -> Unit) {
-        val db = FirebaseFirestore.getInstance()
-        val userTasks = mutableListOf<AssignedTask>()
-        val caregiverTasks = mutableListOf<AssignedTask>()
-
-        // Multipli formati per sicurezza
+    private fun parseDateFlexible(dateStr: String): Date? {
         val dateFormats = listOf(
             SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()),
             SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()),
             SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
         )
+        for (format in dateFormats) {
+            try {
+                return format.parse(dateStr)
+            } catch (e: Exception) {
+                continue
+            }
+        }
+        return null
+    }
 
-        fun parseDate(dateStr: String): Date? {
-            for (format in dateFormats) {
-                try {
-                    return format.parse(dateStr)
-                } catch (e: Exception) {
-                    // Prova il formato successivo
-                    continue
+    private fun processTask(doc: DocumentSnapshot, db: FirebaseFirestore): AssignedTask {
+        val dueDateStr = doc.getString("dueDate") ?: ""
+        val currentStatus = doc.getString("status") ?: ""
+        val id = doc.id
+
+        val dueDate = parseDateFlexible(dueDateStr)
+
+        // Gestione status scaduto
+        val finalStatus = if (dueDate != null && dueDate.before(Date()) &&
+            currentStatus != "scaduto" && currentStatus != "finito") {
+            db.collection("tasks").document(id)
+                .update("status", "scaduto")
+                .addOnSuccessListener {
+                    Log.d("Firestore", "Task $id aggiornato a 'scaduto'")
                 }
-            }
-            return null
+                .addOnFailureListener {
+                    Log.e("Firestore", "Errore aggiornamento status per $id", it)
+                }
+            "scaduto"
+        } else {
+            currentStatus
         }
 
-        fun updateCallback() {
-            val allTasks = (userTasks + caregiverTasks).distinctBy { it.id }
-            callback(allTasks)
+        return AssignedTask(
+            id = id,
+            title = doc.getString("title") ?: "",
+            description = doc.getString("description") ?: "",
+            dueDate = dueDateStr,
+            status = finalStatus,
+            utente = doc.getString("user") ?: "",
+            parallelo = true
+        )
+    }
+
+    fun getPendingOrStartedTasks(username: String, callback: (List<AssignedTask>) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        val allTasks = mutableListOf<AssignedTask>()
+
+        fun handleSnapshot(snapshot: List<DocumentSnapshot>?) {
+            val tasks = snapshot?.mapNotNull { doc ->
+                val task = processTask(doc, db)
+                if (task.status.lowercase() in listOf("in attesa", "iniziato")) task else null
+            } ?: emptyList()
+            allTasks.addAll(tasks)
+            callback(allTasks.distinctBy { it.id })
         }
 
-        fun processTask(doc: DocumentSnapshot): AssignedTask {
-            val dueDateStr = doc.getString("dueDate") ?: ""
-            val currentStatus = doc.getString("status") ?: ""
-            val id = doc.id
-
-            val dueDate = parseDate(dueDateStr)
-
-            // Determina lo status finale
-            val finalStatus = if (dueDate != null && dueDate.before(Date()) &&
-                currentStatus != "scaduto" && currentStatus != "finito") {
-                // Aggiorna Firestore in background
-                db.collection("tasks").document(id)
-                    .update("status", "scaduto")
-                    .addOnSuccessListener {
-                        Log.d("Firestore", "Task $id aggiornato a 'scaduto'")
-                    }
-                    .addOnFailureListener {
-                        Log.e("Firestore", "Errore aggiornamento status per $id", it)
-                    }
-                "scaduto" // Restituisci subito "scaduto"
-            } else {
-                currentStatus
-            }
-
-            return AssignedTask(
-                id = id,
-                title = doc.getString("title") ?: "",
-                description = doc.getString("description") ?: "",
-                dueDate = dueDateStr,
-                status = finalStatus,
-                utente = doc.getString("user") ?: "",
-                parallelo = true
-            )
-        }
-
-        // Per utente
         db.collection("tasks")
             .whereEqualTo("user", username)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    Log.w("Firestore", "Errore nella query user", error)
-                    callback(emptyList())
-                    return@addSnapshotListener
-                }
-                userTasks.clear()
-                snapshot?.documents?.forEach { doc ->
-                    userTasks.add(processTask(doc))
-                }
-                updateCallback()
-            }
+            .get()
+            .addOnSuccessListener { handleSnapshot(it.documents) }
 
-        // Per caregiver
         db.collection("tasks")
             .whereEqualTo("caregiver", username)
-            .addSnapshotListener { snapshot, error ->
-                if (error != null) {
-                    Log.w("Firestore", "Errore nella query caregiver", error)
-                    updateCallback()
-                    return@addSnapshotListener
-                }
-                caregiverTasks.clear()
-                snapshot?.documents?.forEach { doc ->
-                    caregiverTasks.add(processTask(doc))
-                }
-                updateCallback()
-            }
+            .get()
+            .addOnSuccessListener { handleSnapshot(it.documents) }
     }
+
+
+    fun getExpiredTasks(username: String, callback: (List<AssignedTask>) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        val allTasks = mutableListOf<AssignedTask>()
+
+        fun handleSnapshot(snapshot: List<DocumentSnapshot>?) {
+            val tasks = snapshot?.mapNotNull { doc ->
+                val task = processTask(doc, db)
+                if (task.status.equals("scaduto", ignoreCase = true)) task else null
+            } ?: emptyList()
+            allTasks.addAll(tasks)
+            callback(allTasks.distinctBy { it.id })
+        }
+
+        db.collection("tasks")
+            .whereEqualTo("user", username)
+            .get()
+            .addOnSuccessListener { handleSnapshot(it.documents) }
+
+        db.collection("tasks")
+            .whereEqualTo("caregiver", username)
+            .get()
+            .addOnSuccessListener { handleSnapshot(it.documents) }
+    }
+
+
+    fun getFinishedTasks(username: String, callback: (List<AssignedTask>) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        val allTasks = mutableListOf<AssignedTask>()
+
+        fun handleSnapshot(snapshot: List<DocumentSnapshot>?) {
+            val tasks = snapshot?.mapNotNull { doc ->
+                val task = processTask(doc, db)
+                if (task.status.equals("finito", ignoreCase = true)) task else null
+            } ?: emptyList()
+            allTasks.addAll(tasks)
+            callback(allTasks.distinctBy { it.id })
+        }
+
+        db.collection("tasks")
+            .whereEqualTo("user", username)
+            .get()
+            .addOnSuccessListener { handleSnapshot(it.documents) }
+
+        db.collection("tasks")
+            .whereEqualTo("caregiver", username)
+            .get()
+            .addOnSuccessListener { handleSnapshot(it.documents) }
+    }
+
+
+
+
 
     fun deleteTask(task: AssignedTask?) {
         val db = FirebaseFirestore.getInstance()
@@ -211,6 +247,109 @@ class Tasks {
                 Log.w("Firestore", "Errore durante l'aggiornamento dello stato", e)
             }
     }
+
+
+    fun setTaskStartTime(task: AssignedTask) {
+        val db = FirebaseFirestore.getInstance()
+        val taskRef = db.collection("tasks").document(task.id)
+
+        val currentTimeMillis = System.currentTimeMillis()
+
+        taskRef.update("tempoInizioTask", currentTimeMillis)
+            .addOnSuccessListener {
+                Log.d("Firestore", "tempoInizioTask impostato a: $currentTimeMillis")
+            }
+            .addOnFailureListener { e ->
+                Log.w("Firestore", "Errore durante l'aggiunta di tempoInizioTask", e)
+            }
+    }
+
+
+
+    fun setTaskEndTime(task: AssignedTask, context: Context) {
+        val db = FirebaseFirestore.getInstance()
+        val taskRef = db.collection("tasks").document(task.id)
+
+        val currentTimeMillis = System.currentTimeMillis()
+
+        taskRef.update("tempoFineTask", currentTimeMillis)
+            .addOnSuccessListener {
+                Log.d("Firestore", "tempoFineTask salvato: $currentTimeMillis")
+                calculateTaskExecutionTime(task, context)
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Errore durante l'aggiornamento di tempoFineTask", e)
+            }
+    }
+
+
+
+    fun calculateTaskExecutionTime(task: AssignedTask, context: Context) {
+        val db = FirebaseFirestore.getInstance()
+        val taskRef = db.collection("tasks").document(task.id)
+
+        taskRef.get().addOnSuccessListener { document ->
+            val inizio = document.getLong("tempoInizioTask")
+            val fine = document.getLong("tempoFineTask")
+
+            if (inizio != null && fine != null && fine >= inizio) {
+                val durataMillis = fine - inizio
+                val totalSeconds = durataMillis / 1000
+                val ore = totalSeconds / 3600
+                val minuti = (totalSeconds % 3600) / 60
+                val secondi = totalSeconds % 60
+
+                val parts = mutableListOf<String>()
+
+                if (ore > 0) {
+                    parts.add(
+                        if (ore == 1L) context.getString(R.string.one_hour)
+                        else context.getString(R.string.multiple_hours, ore)
+                    )
+                }
+
+                if (minuti > 0) {
+                    parts.add(
+                        if (minuti == 1L) context.getString(R.string.one_minute)
+                        else context.getString(R.string.multiple_minutes, minuti)
+                    )
+                }
+
+                if (secondi > 0 || parts.isEmpty()) {
+                    parts.add(
+                        if (secondi == 1L) context.getString(R.string.one_second)
+                        else context.getString(R.string.multiple_seconds, secondi)
+                    )
+                }
+
+                // Usa "e" prima dell’ultimo elemento
+                val durataString = when (parts.size) {
+                    1 -> parts[0]
+                    2 -> parts.joinToString(context.getString(R.string.and_connector))
+                    else -> {
+                        val last = parts.last()
+                        val rest = parts.dropLast(1)
+                        rest.joinToString(", ") + context.getString(R.string.and_connector) + last
+                    }
+                }
+
+
+                taskRef.update("tempoEsecuzioneTask", durataString)
+                    .addOnSuccessListener {
+                        Log.d("Firestore", "tempoEsecuzioneTask salvato: $durataString")
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e("Firestore", "Errore salvataggio tempoEsecuzioneTask", e)
+                    }
+            } else {
+                Log.w("Firestore", "tempoInizioTask o tempoFineTask non valido")
+            }
+        }.addOnFailureListener { e ->
+            Log.e("Firestore", "Errore nel recupero del task", e)
+        }
+    }
+
+
 
 
 

@@ -116,4 +116,18 @@
     <string name="sotto_attivita_conclusa">Sotto attivita conclusa</string>
     <string name="lista_amici">Lista amici</string>
 
+
+    <!-- Tempo esecuzione -->
+    <string name="one_hour">1 ora</string>
+    <string name="multiple_hours">%1$d ore</string>
+
+    <string name="one_minute">1 minuto</string>
+    <string name="multiple_minutes">%1$d minuti</string>
+
+    <string name="one_second">1 secondo</string>
+    <string name="multiple_seconds">%1$d secondi</string>
+
+    <!-- Connettore finale -->
+    <string name="and_connector"> e </string>
+
 </resources>

@@ -51,7 +51,7 @@ class TaskScaduteFragment : Fragment(R.layout.fragment_task_scadute) {
 
     private fun loadAssignedTasks() {
         val ts = Tasks()
-        ts.getTaskOnUsernameRealtime(sessionManager.getUsername().toString()) { tasks ->
+        ts.getExpiredTasks(sessionManager.getUsername().toString()) { tasks ->
             assignedTaskAdapter.updateTasks(tasks)
         }
 

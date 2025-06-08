@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
@@ -51,19 +52,13 @@ class TaskFiniteAdapter (
         private val assegnatoAd: TextView = itemView.findViewById(R.id.task_assegnato)
         private val cardView: CardView = itemView.findViewById(R.id.task_card_view)
         private val iconModifica: ImageView = itemView.findViewById(R.id.icon_modifica_task)
+        private val itemTaskBox : LinearLayout = itemView.findViewById(R.id.layout_item_task_box)
 
 
 
         fun bind(task: AssignedTask) {
             val sessionManager: SessionManager = SessionManager(context)
 
-            // Check if task status is "finito" (case insensitive)
-            if (task.status.equals("finito", ignoreCase = true)) {
-                cardView.visibility = View.VISIBLE
-            } else {
-                cardView.visibility = View.GONE
-                return // Exit early to avoid binding hidden views
-            }
 
             taskTitle.text = task.title
             taskDescription.text = task.description

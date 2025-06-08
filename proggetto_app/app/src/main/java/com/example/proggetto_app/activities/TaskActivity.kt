@@ -106,6 +106,7 @@ class TaskActivity : AppCompatActivity() {
                 if (allDone) {
                     if (task != null) {
                         ts.changeStatusTask(task, "finito")
+                        ts.setTaskEndTime(task, this)
                         goBackToMain()
                     }
                     Toast.makeText(this, "✅ Tutti i sotto-task sono confermati, task concluso", Toast.LENGTH_SHORT).show()

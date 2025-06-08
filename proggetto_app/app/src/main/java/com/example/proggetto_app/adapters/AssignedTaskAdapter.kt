@@ -65,6 +65,7 @@ class AssignedTaskAdapter(
         private val assegnatoAd: TextView = itemView.findViewById(R.id.task_assegnato)
         private val cardView: CardView = itemView.findViewById(R.id.task_card_view)
         private val iconModifica: ImageView = itemView.findViewById(R.id.icon_modifica_task)
+        private val itemTaskBox : LinearLayout = itemView.findViewById(R.id.layout_item_task_box)
 
 
 
@@ -74,6 +75,7 @@ class AssignedTaskAdapter(
                 taskDescription.text = task.description
                 taskDueDate.text = formatDate(task.dueDate)
                 taskStatus.text = task.status
+
 
                 // Cambia lo sfondo in base allo status
                 when (task.status.lowercase()) {
