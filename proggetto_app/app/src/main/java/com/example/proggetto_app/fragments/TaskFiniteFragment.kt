@@ -58,9 +58,6 @@ class TaskFiniteFragment : Fragment(R.layout.fragment_task_finite) {
         ts.getFinishedTasks(sessionManager.getUsername().toString()) { tasks ->
             assignedTaskAdapter.updateTasks(tasks)
         }
-
-
-
     }
 
     private fun onButtonClicked() {

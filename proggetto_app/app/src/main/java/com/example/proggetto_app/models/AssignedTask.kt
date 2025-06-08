@@ -7,5 +7,6 @@ data class AssignedTask(
     val dueDate : String,
     val status : String,
     val utente : String,
-    val parallelo : Boolean
+    val parallelo : Boolean,
+    val tempoEsecuzioneTask: String? = null
 )

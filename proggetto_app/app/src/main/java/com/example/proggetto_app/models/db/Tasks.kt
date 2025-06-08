@@ -68,6 +68,14 @@ class Tasks {
         } else {
             currentStatus
         }
+        val tempoEsecuzione = try {
+            doc.getString("tempoEsecuzioneTask") ?: ""
+        } catch (e: Exception) {
+            // In caso sia salvato come Long, lo converti in stringa
+            val valoreLong = doc.getLong("tempoEsecuzioneTask")
+            valoreLong?.toString() ?: ""
+        }
+
 
         return AssignedTask(
             id = id,
@@ -76,8 +84,10 @@ class Tasks {
             dueDate = dueDateStr,
             status = finalStatus,
             utente = doc.getString("user") ?: "",
-            parallelo = true
+            parallelo = doc.getBoolean("parallelo") == true,
+            tempoEsecuzioneTask = tempoEsecuzione
         )
+
     }
 
     fun getPendingOrStartedTasks(username: String, callback: (List<AssignedTask>) -> Unit) {
@@ -128,7 +138,6 @@ class Tasks {
             .get()
             .addOnSuccessListener { handleSnapshot(it.documents) }
     }
-
 
     fun getFinishedTasks(username: String, callback: (List<AssignedTask>) -> Unit) {
         val db = FirebaseFirestore.getInstance()
@@ -349,6 +358,25 @@ class Tasks {
         }
     }
 
+
+    fun getExecutionTimeString(task: AssignedTask, callback: (String) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        val taskRef = db.collection("tasks").document(task.id)
+
+        taskRef.get()
+            .addOnSuccessListener { document ->
+                val durata = document.getString("tempoEsecuzioneTask")
+                if (!durata.isNullOrEmpty()) {
+                    callback(durata)
+                } else {
+                    callback("Durata non disponibile")
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Errore nel recupero della durata del task", e)
+                callback("Errore nel recupero dei dati")
+            }
+    }
 
 
 

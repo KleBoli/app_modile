@@ -260,7 +260,8 @@ class MakeTaskFragment : Fragment() {
                             fullDateTime,
                             task.status,
                             selectedUser!!,
-                            sessionManager.getRadioBtnSottoA()
+                            sessionManager.getRadioBtnSottoA(),
+                            ""
                         ), sessionManager.getUsername().toString())
                 }
                 if (task != null) {

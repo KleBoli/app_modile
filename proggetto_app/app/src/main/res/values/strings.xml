@@ -83,6 +83,7 @@
     <string name="title_activity_maps">MapsActivity</string>
 
     <string name="assigned_to">Assegnato a: %1$s</string>
+    <string name="svolto_in">Svolto in: %1$s</string>
 
     <string name="premi">Premi</string>
     <string name="edit_task">Modifica task</string>

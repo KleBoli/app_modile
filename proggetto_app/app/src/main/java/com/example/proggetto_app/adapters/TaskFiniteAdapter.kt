@@ -52,7 +52,7 @@ class TaskFiniteAdapter (
         private val assegnatoAd: TextView = itemView.findViewById(R.id.task_assegnato)
         private val cardView: CardView = itemView.findViewById(R.id.task_card_view)
         private val iconModifica: ImageView = itemView.findViewById(R.id.icon_modifica_task)
-        private val itemTaskBox : LinearLayout = itemView.findViewById(R.id.layout_item_task_box)
+        private val svolto_in : TextView = itemView.findViewById(R.id.task_tempo_svolto)
 
 
 
@@ -70,6 +70,8 @@ class TaskFiniteAdapter (
                 "finito", "completed" -> taskStatus.setBackgroundResource(R.drawable.round_status_finished)
                 else -> taskStatus.setBackgroundResource(R.drawable.rounded_status_not_started)
             }
+
+            svolto_in.text = itemView.context.getString(R.string.svolto_in, task.tempoEsecuzioneTask)
 
             if (sessionManager.getUserType() == "Caregiver") {
                 iconModifica.visibility = View.GONE
@@ -89,7 +91,8 @@ class TaskFiniteAdapter (
                         task.dueDate.toString(),
                         task.status.toString(),
                         task.utente.toString(),
-                        task.parallelo
+                        task.parallelo,
+                        task.tempoEsecuzioneTask
                     )
                 )
                 onTaskClickListener.onfinitoTaskUserClick(task)

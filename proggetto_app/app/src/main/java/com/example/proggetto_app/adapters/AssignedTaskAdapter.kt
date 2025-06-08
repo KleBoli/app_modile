@@ -65,7 +65,7 @@ class AssignedTaskAdapter(
         private val assegnatoAd: TextView = itemView.findViewById(R.id.task_assegnato)
         private val cardView: CardView = itemView.findViewById(R.id.task_card_view)
         private val iconModifica: ImageView = itemView.findViewById(R.id.icon_modifica_task)
-        private val itemTaskBox : LinearLayout = itemView.findViewById(R.id.layout_item_task_box)
+        private val svolto_in : TextView = itemView.findViewById(R.id.task_tempo_svolto)
 
 
 
@@ -75,6 +75,8 @@ class AssignedTaskAdapter(
                 taskDescription.text = task.description
                 taskDueDate.text = formatDate(task.dueDate)
                 taskStatus.text = task.status
+
+                svolto_in.visibility = View.GONE
 
 
                 // Cambia lo sfondo in base allo status
@@ -105,7 +107,8 @@ class AssignedTaskAdapter(
                             task.dueDate.toString(),
                             task.status.toString(),
                             task.utente.toString(),
-                            task.parallelo
+                            task.parallelo,
+                            task.tempoEsecuzioneTask
                         )
                     )
                     onAssignedTaskClickListener.onAssignedTaskUserClick(task)

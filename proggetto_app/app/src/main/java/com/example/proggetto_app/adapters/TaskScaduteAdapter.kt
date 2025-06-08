@@ -88,7 +88,8 @@ class TaskScaduteAdapter (
                         task.dueDate.toString(),
                         task.status.toString(),
                         task.utente.toString(),
-                        task.parallelo
+                        task.parallelo,
+                        task.tempoEsecuzioneTask
                     )
                 )
                 onTaskClickListener.onScadutoTaskUserClick(task)
