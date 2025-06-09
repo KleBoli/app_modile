@@ -248,6 +248,7 @@ class SottoTaskLayoutFragment : Fragment() {
                     st.updateStatusSottoTask(task?.id.toString(), sottoTask, true, requireContext()) { resultUrl ->
                         st.updateTempoConfermaCaregiver(task?.id.toString(), sottoTask, requireContext()){ success ->
                             if (success == true) {
+                                sottoTaskDialog.dismiss()
                                 Log.d("UpdateSottoTask", "tempoConfermaCaregiver aggiornato con successo")
                             } else {
                                 Log.e("UpdateSottoTask", "Errore nell'aggiornamento di tempoConfermaCaregiver")

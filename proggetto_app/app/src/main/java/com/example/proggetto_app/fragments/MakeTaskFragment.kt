@@ -387,7 +387,7 @@ class MakeTaskFragment : Fragment() {
                     false,
                     descrizioneSottoTask.text.toString(),
                     tempoInvio = tempoInvio,
-                    tempoInizio = "non inziato", // dummy
+                    tempoInizio = "non iniziato", // dummy
                     tempoFine = "non concluso")
             )
             sottoTaskDialog.dismiss()

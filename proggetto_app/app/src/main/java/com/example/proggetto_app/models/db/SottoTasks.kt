@@ -390,33 +390,7 @@ class SottoTasks {
             }
     }
 
-    fun findSottoTaskDocumentId(
-        taskId: String,
-        sottoTask: SottoTask?,
-        onResult: (String?) -> Unit,
-        onError: (Exception) -> Unit
-    ) {
-        val db = FirebaseFirestore.getInstance()
 
-        db.collection("tasks")
-            .document(taskId)
-            .collection("sottoTasks")
-            .get()
-            .addOnSuccessListener { snapshot ->
-                val matchingDoc = snapshot.documents.find { doc ->
-                    val task = doc.toObject(SottoTask::class.java)
-                    task?.nome == sottoTask?.nome &&
-                            task?.tempoInvio == sottoTask?.tempoInvio &&
-                            task?.tempoInizio == sottoTask?.tempoInizio &&
-                            task?.tempoFine == sottoTask?.tempoFine
-                }
-
-                onResult(matchingDoc?.id)
-            }
-            .addOnFailureListener { exception ->
-                onError(exception)
-            }
-    }
 
     fun updateStatusSottoTask(
         taskId: String,
@@ -466,6 +440,34 @@ class SottoTasks {
             }
     }
 
+    fun findSottoTaskDocumentId(
+        taskId: String,
+        sottoTask: SottoTask?,
+        onResult: (String?) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("tasks")
+            .document(taskId)
+            .collection("sottoTasks")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val matchingDoc = snapshot.documents.find { doc ->
+                    val task = doc.toObject(SottoTask::class.java)
+                    task?.nome == sottoTask?.nome &&
+                            task?.tempoInvio == sottoTask?.tempoInvio &&
+                            task?.tempoInizio == sottoTask?.tempoInizio &&
+                            task?.tempoFine == sottoTask?.tempoFine
+                }
+
+                onResult(matchingDoc?.id)
+            }
+            .addOnFailureListener { exception ->
+                onError(exception)
+            }
+    }
+
 
     fun updateTempoInvioFotoSottoTask(
         taskId: String,
@@ -506,6 +508,62 @@ class SottoTasks {
         )
     }
 
+    fun updateTempoInizioSottoTask(
+        taskId: String,
+        sottoTask: SottoTask?,
+        context: Context,
+        onResult: (Boolean?) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+        val currentTime = System.currentTimeMillis()
+
+        findSottoTaskDocumentId(
+            taskId = taskId,
+            sottoTask = sottoTask,
+            onResult = { docId ->
+                if (docId != null) {
+                    val sottoTaskRef = db.collection("tasks")
+                        .document(taskId)
+                        .collection("sottoTasks")
+                        .document(docId)
+
+                    sottoTaskRef.get()
+                        .addOnSuccessListener { document ->
+                            val tempoInizio = document.getString("tempoInizio")
+
+                            if (tempoInizio == "non iniziato") {
+                                // Campo non presente o non ancora settato
+                                sottoTaskRef.update("tempoInizio", currentTime.toString())
+                                    .addOnSuccessListener {
+                                        Toast.makeText(context, "tempoInizio aggiornato", Toast.LENGTH_SHORT).show()
+                                        onResult(true)
+                                    }
+                                    .addOnFailureListener { e ->
+                                        Toast.makeText(context, "Errore aggiornamento tempoInizio: ${e.message}", Toast.LENGTH_SHORT).show()
+                                        onResult(null)
+                                    }
+                            } else {
+                                Toast.makeText(context, "tempoInizio già impostato: $tempoInizio", Toast.LENGTH_SHORT).show()
+                                onResult(false) // Non aggiornato perché già presente
+                            }
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(context, "Errore lettura tempoInizio: ${e.message}", Toast.LENGTH_SHORT).show()
+                            onResult(null)
+                        }
+                } else {
+                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    onResult(null)
+                }
+            },
+            onError = { e ->
+                Toast.makeText(context, "Errore recupero sottoTasks: ${e.message}", Toast.LENGTH_SHORT).show()
+                onResult(null)
+            }
+        )
+    }
+
+
 
     fun updateTempoConfermaCaregiver(
         taskId: String,
@@ -526,6 +584,32 @@ class SottoTasks {
                         .update("tempoConfermaCaregiver", currentTime)
                         .addOnSuccessListener {
                             Toast.makeText(context, "tempoConfermaCaregiver aggiornato", Toast.LENGTH_SHORT).show()
+                            leggiTempoInizioEInvioFoto(
+                                taskId = taskId,
+                                sottoTask = sottoTask,
+                                onResult = { tempoInizio, tempoFoto ->
+                                    Log.d("FIREBASE", "tempoInizio: $tempoInizio, tempoFoto: $tempoFoto")
+                                    val tempFine = calcolaTempoFineSeConfermato(currentTime,
+                                        tempoInizio.toString(), tempoFoto)
+
+                                    aggiornaTempoFineSottoTask(
+                                        taskId = taskId,
+                                        sottoTask = sottoTask,
+                                        tempoFine = tempFine.toString(),
+                                        context = context
+                                    ) { success ->
+                                        if (success) {
+                                            Log.d("Firestore", "tempoFine aggiornato con successo")
+                                        } else {
+                                            Log.e("Firestore", "Errore nell'aggiornamento di tempoFine")
+                                        }
+                                    }
+
+                                },
+                                onError = { exception ->
+                                    Log.e("FIREBASE", "Errore nel recupero: ${exception.message}")
+                                }
+                            )
                             onResult(true)
                         }
                         .addOnFailureListener { e ->
@@ -543,6 +627,122 @@ class SottoTasks {
             }
         )
     }
+
+    fun calcolaTempoFineSeConfermato(
+        tempoConfermaCaregiver: Long?,
+        tempoInizio: String?,
+        tempoInvioFotoSottoTask: Long?
+    ): Pair<Long?, String?> {
+        return if (
+            tempoConfermaCaregiver != null &&
+            tempoInvioFotoSottoTask != null &&
+            !tempoInizio.isNullOrEmpty()
+        ) {
+            try {
+                val tempoInizioLong = tempoInizio.trim().toLong()
+                if (tempoInvioFotoSottoTask >= tempoInizioLong) {
+                    val durataMillis = tempoInvioFotoSottoTask - tempoInizioLong
+                    val durataLeggibile = millisToReadableTime(durataMillis)
+                    Pair(durataMillis, durataLeggibile)
+                } else {
+                    Pair(null, null) // Invio prima dell'inizio
+                }
+            } catch (e: NumberFormatException) {
+                Pair(null, null) // Errore conversione
+            }
+        } else {
+            Pair(null, null) // Dati insufficienti
+        }
+    }
+
+    fun millisToReadableTime(millis: Long): String {
+        val seconds = millis / 1000
+        val hours = seconds / 3600
+        val minutes = (seconds % 3600) / 60
+        val remainingSeconds = seconds % 60
+
+        return String.format("%02d:%02d:%02d", hours, minutes, remainingSeconds)
+    }
+
+
+
+    fun leggiTempoInizioEInvioFoto(
+        taskId: String,
+        sottoTask: SottoTask?,
+        onResult: (tempoInizio: String?, tempoInvioFotoSottoTask: Long?) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        findSottoTaskDocumentId(
+            taskId = taskId,
+            sottoTask = sottoTask,
+            onResult = { docId ->
+                if (docId != null) {
+                    val sottoTaskRef = db.collection("tasks")
+                        .document(taskId)
+                        .collection("sottoTasks")
+                        .document(docId)
+
+                    sottoTaskRef.get()
+                        .addOnSuccessListener { document ->
+                            val tempoInizio = document.getString("tempoInizio")
+                            val tempoInvioFoto = document.getLong("tempoInvioFotoSottoTask")
+                            onResult(tempoInizio, tempoInvioFoto)
+                        }
+                        .addOnFailureListener { e ->
+                            onError(e)
+                        }
+                } else {
+                    onError(Exception("Documento SottoTask non trovato"))
+                }
+            },
+            onError = { e ->
+                onError(e)
+            }
+        )
+    }
+
+    fun aggiornaTempoFineSottoTask(
+        taskId: String,
+        sottoTask: SottoTask?,
+        tempoFine: String,
+        context: Context,
+        onResult: (Boolean) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        findSottoTaskDocumentId(
+            taskId = taskId,
+            sottoTask = sottoTask,
+            onResult = { docId ->
+                if (docId != null) {
+                    val sottoTaskRef = db.collection("tasks")
+                        .document(taskId)
+                        .collection("sottoTasks")
+                        .document(docId)
+
+                    sottoTaskRef.update("tempoFine", tempoFine)
+                        .addOnSuccessListener {
+                            Toast.makeText(context, "tempoFine aggiornato", Toast.LENGTH_SHORT).show()
+                            onResult(true)
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(context, "Errore aggiornamento tempoFine: ${e.message}", Toast.LENGTH_SHORT).show()
+                            onResult(false)
+                        }
+                } else {
+                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    onResult(false)
+                }
+            },
+            onError = { e ->
+                Toast.makeText(context, "Errore Firestore: ${e.message}", Toast.LENGTH_SHORT).show()
+                onResult(false)
+            }
+        )
+    }
+
 
 
 }

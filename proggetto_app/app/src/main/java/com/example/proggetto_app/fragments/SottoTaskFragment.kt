@@ -30,13 +30,34 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
 
         recyclerView = view.findViewById(R.id.sotto_task)
         sessionManager = SessionManager(requireContext())
+        st = SottoTasks()
 
         recyclerView?.layoutManager = LinearLayoutManager(requireContext())
         sottoTaskAdapter = SottoTaskAdapter(mutableListOf(),
             object : SottoTaskAdapter.OnSottoTaskClickListener {
                 override fun onSottoTaskUserClick(sottotask: SottoTask) {
                     sessionManager.setSingleSottoTask(sottotask)
-
+                    val task = sessionManager.getTask()
+                    st.updateTempoInizioSottoTask(
+                        taskId = task?.id.toString(),
+                        sottoTask = sottotask,
+                        context = requireContext() // o `this` se sei in un'Activity
+                    ) { result ->
+                        when (result) {
+                            true -> {
+                                // Aggiornamento avvenuto con successo
+                                Log.d("TempoInizio", "Campo aggiornato con successo.")
+                            }
+                            false -> {
+                                // Campo già impostato, update non necessario
+                                Log.d("TempoInizio", "Campo già presente, update saltato.")
+                            }
+                            null -> {
+                                // Errore nel processo
+                                Log.e("TempoInizio", "Errore durante l'aggiornamento.")
+                            }
+                        }
+                    }
                     // Trova il container e rendilo visibile
                     val fragmentContainer = requireActivity().findViewById<FrameLayout>(R.id.sotto_task_layout_fragment_container)
                     fragmentContainer.visibility = View.VISIBLE
@@ -52,7 +73,7 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
                 }
             }, requireContext()
         )
-        st = SottoTasks()
+
         val task = sessionManager.getTask()
         if (task != null) {
             st.readSottoTasksFromDb(
