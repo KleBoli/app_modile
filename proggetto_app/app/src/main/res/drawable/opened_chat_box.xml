@@ -17,6 +17,6 @@
 
 
     <!-- Angoli arrotondati -->
-    <corners android:radius="8dp" />
+    <corners android:radius="12dp" />
 
 </shape>

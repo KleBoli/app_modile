@@ -3,6 +3,7 @@ package com.example.proggetto_app.fragments
 import android.app.DatePickerDialog
 import android.app.Dialog
 import android.app.TimePickerDialog
+import android.content.Intent
 import androidx.fragment.app.Fragment
 import android.os.Bundle
 import android.os.Handler
@@ -128,6 +129,7 @@ class MakeTaskFragment : Fragment() {
             listView.setOnChildClickListener { _, _, groupPosition, childPosition, _ ->
                 selectedUser = childMap[groupList[groupPosition]]?.get(childPosition) ?: ""
                 selectedUserTextView.text = getString(R.string.utente_selezionato, selectedUser)
+                listView.clearFocus()
                 Toast.makeText(main, "Hai selezionato: $selectedUser", Toast.LENGTH_SHORT).show()
                 true
             }
@@ -274,6 +276,7 @@ class MakeTaskFragment : Fragment() {
                 lifecycleScope.launch {
                     delay(1000) // 1500 millisecondi = 1.5 secondi
                     goBackToMain()
+                    requireActivity().finish()
                 }
             } else {
                 Toast.makeText(main, "Seleziona un utente", Toast.LENGTH_SHORT).show()
@@ -294,13 +297,18 @@ class MakeTaskFragment : Fragment() {
         }
     }
 
-    fun goBackToMain(){
-        if (sessionManager.getSottoTasks() != null){
+    private fun goBackToMain() {
+        if (sessionManager.getSottoTasks() != null) {
             sessionManager.clearLoadSottoTask()
         }
-        (activity as? MainActivity)?.restoreMainView()
-        parentFragmentManager.popBackStack()
+
+        val intent = Intent(requireContext(), MainActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+
+        requireActivity().finish()
     }
+
 
     fun setListViewHeight(expandableListView: ExpandableListView, expandedGroup: Int) {
         val adapter = expandableListView.expandableListAdapter ?: return
@@ -383,6 +391,8 @@ class MakeTaskFragment : Fragment() {
                     tempoFine = "non concluso")
             )
             sottoTaskDialog.dismiss()
+            // Rimuovi il focus attuale dopo la chiusura del dialog
+            view?.clearFocus()
         }
         // Show the dialog
         sottoTaskDialog.show()

@@ -48,7 +48,7 @@ class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
         private val usernameText: TextView = itemView.findViewById(R.id.user_name_text_opened_chat)
         private val messageText: TextView = itemView.findViewById(R.id.last_message_text)
         private val timeText: TextView = itemView.findViewById(R.id.last_message_time_text)
-        private val openChatChoosen : LinearLayout = itemView.findViewById<LinearLayout>(R.id.open_chat_choosen)
+        private val openChatChoosen: View = itemView.findViewById(R.id.open_chat_choosen)
         private val imageIconeOpenChatBox : ImageView = itemView.findViewById<ImageView>(R.id.imageProfilePicChat)
         private val cancelChatBox : ImageView = itemView.findViewById(R.id.cancelChat)
 

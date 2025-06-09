@@ -1,29 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/task_card_view"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/cardview_pink_outline"
-    android:padding="2dp"
     android:layout_margin="8dp"
-    android:orientation="vertical"
-    android:id="@+id/layout_item_task_box">
+    app:cardCornerRadius="12dp"
+    app:cardElevation="4dp"
+    app:cardBackgroundColor="@android:color/white">
 
-    <androidx.cardview.widget.CardView
-        android:id="@+id/task_card_view"
+    <!-- Background rosa come contorno interno -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardCornerRadius="8dp"
-        app:cardElevation="4dp"
-        app:cardBackgroundColor="@android:color/white">
+        android:orientation="vertical"
+        android:background="@drawable/cardview_pink_outline"
+        android:padding="2dp">
 
+        <!-- Contenuto effettivo -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
 
+            <!-- Titolo e icona modifica -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -32,14 +33,13 @@
                 android:paddingTop="8dp"
                 android:paddingBottom="8dp">
 
-                <!-- Task Title -->
                 <TextView
                     android:id="@+id/task_title"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Task Title"
-                    android:textColor="@android:color/black"
+                    android:textColor="@color/main_theme_dark"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -51,7 +51,6 @@
                     android:contentDescription="@string/edit_task" />
             </LinearLayout>
 
-
             <TextView
                 android:id="@+id/task_description"
                 android:layout_width="match_parent"
@@ -61,7 +60,7 @@
                 android:textSize="14sp"
                 android:textColor="@color/my_grey"/>
 
-            <!-- Task Details Row -->
+            <!-- Riga Dettagli -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -69,7 +68,6 @@
                 android:orientation="horizontal"
                 android:gravity="center_vertical">
 
-                <!-- Due Date -->
                 <TextView
                     android:id="@+id/task_due_date"
                     android:layout_width="wrap_content"
@@ -79,13 +77,11 @@
                     android:drawableStart="@drawable/calendar_symbol_svgrepo_com"
                     android:drawablePadding="4dp"/>
 
-                <!-- Spacer -->
                 <View
                     android:layout_width="0dp"
                     android:layout_height="1dp"
                     android:layout_weight="1"/>
 
-                <!-- Status -->
                 <TextView
                     android:id="@+id/task_status"
                     android:layout_width="wrap_content"
@@ -96,12 +92,9 @@
                     android:background="@drawable/rounded_status_not_started"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="2dp"/>
-
-
-
-
             </LinearLayout>
-            <!-- Status -->
+
+            <!-- Assegnato -->
             <TextView
                 android:id="@+id/task_assegnato"
                 android:layout_width="wrap_content"
@@ -114,7 +107,7 @@
                 android:paddingVertical="2dp"
                 android:layout_marginTop="@dimen/activity_horizontal_margin"/>
 
-            <!-- Status -->
+            <!-- Tempo svolto -->
             <TextView
                 android:id="@+id/task_tempo_svolto"
                 android:layout_width="wrap_content"
@@ -128,5 +121,5 @@
                 android:layout_marginTop="@dimen/activity_horizontal_margin"/>
 
         </LinearLayout>
-    </androidx.cardview.widget.CardView>
-</LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>
