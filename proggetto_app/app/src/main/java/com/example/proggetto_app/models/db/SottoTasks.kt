@@ -390,6 +390,33 @@ class SottoTasks {
             }
     }
 
+    fun findSottoTaskDocumentId(
+        taskId: String,
+        sottoTask: SottoTask?,
+        onResult: (String?) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("tasks")
+            .document(taskId)
+            .collection("sottoTasks")
+            .get()
+            .addOnSuccessListener { snapshot ->
+                val matchingDoc = snapshot.documents.find { doc ->
+                    val task = doc.toObject(SottoTask::class.java)
+                    task?.nome == sottoTask?.nome &&
+                            task?.tempoInvio == sottoTask?.tempoInvio &&
+                            task?.tempoInizio == sottoTask?.tempoInizio &&
+                            task?.tempoFine == sottoTask?.tempoFine
+                }
+
+                onResult(matchingDoc?.id)
+            }
+            .addOnFailureListener { exception ->
+                onError(exception)
+            }
+    }
 
     fun updateStatusSottoTask(
         taskId: String,
@@ -437,6 +464,84 @@ class SottoTasks {
                 Toast.makeText(context, "Errore nel recupero dei sottoTask: ${e.message}", Toast.LENGTH_SHORT).show()
                 onResult(null)
             }
+    }
+
+
+    fun updateTempoInvioFotoSottoTask(
+        taskId: String,
+        sottoTask: SottoTask?,
+        context: Context,
+        onResult: (Boolean?) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+        val currentTime = System.currentTimeMillis()
+
+        findSottoTaskDocumentId(
+            taskId = taskId,
+            sottoTask = sottoTask,
+            onResult = { docId ->
+                if (docId != null) {
+                    db.collection("tasks")
+                        .document(taskId)
+                        .collection("sottoTasks")
+                        .document(docId)
+                        .update("tempoInvioFotoSottoTask", currentTime)
+                        .addOnSuccessListener {
+                            Toast.makeText(context, "tempoInvioFotoSottoTask aggiornato", Toast.LENGTH_SHORT).show()
+                            onResult(true)
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(context, "Errore aggiornamento tempoInvioFotoSottoTask: ${e.message}", Toast.LENGTH_SHORT).show()
+                            onResult(null)
+                        }
+                } else {
+                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    onResult(null)
+                }
+            },
+            onError = { e ->
+                Toast.makeText(context, "Errore recupero sottoTasks: ${e.message}", Toast.LENGTH_SHORT).show()
+                onResult(null)
+            }
+        )
+    }
+
+
+    fun updateTempoConfermaCaregiver(
+        taskId: String,
+        sottoTask: SottoTask?,
+        context: Context,
+        onResult: (Boolean?) -> Unit
+    ) {
+        val currentTime = System.currentTimeMillis()
+        val db = FirebaseFirestore.getInstance()
+
+        findSottoTaskDocumentId(taskId, sottoTask,
+            onResult = { docId ->
+                if (docId != null) {
+                    db.collection("tasks")
+                        .document(taskId)
+                        .collection("sottoTasks")
+                        .document(docId)
+                        .update("tempoConfermaCaregiver", currentTime)
+                        .addOnSuccessListener {
+                            Toast.makeText(context, "tempoConfermaCaregiver aggiornato", Toast.LENGTH_SHORT).show()
+                            onResult(true)
+                        }
+                        .addOnFailureListener { e ->
+                            Toast.makeText(context, "Errore aggiornamento tempoConfermaCaregiver: ${e.message}", Toast.LENGTH_SHORT).show()
+                            onResult(null)
+                        }
+                } else {
+                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    onResult(null)
+                }
+            },
+            onError = { e ->
+                Toast.makeText(context, "Errore recupero sottoTasks: ${e.message}", Toast.LENGTH_SHORT).show()
+                onResult(null)
+            }
+        )
     }
 
 

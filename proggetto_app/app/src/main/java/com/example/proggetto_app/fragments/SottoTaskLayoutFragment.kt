@@ -66,9 +66,16 @@ class SottoTaskLayoutFragment : Fragment() {
                         st.writeSottoTaskImageUrl(task?.id.toString(), sottoTask, imageUrl, requireContext()) { resultUrl ->
                             if (resultUrl != null) {
                                 Log.d("SottoTaskImage", "URL salvato: $resultUrl")
-                                // Puoi usarlo qui
-                                sessionManager.setImageUrlSottoTask(resultUrl)
-                                showImageSottoTask(resultUrl)
+                                st.updateTempoInvioFotoSottoTask(task?.id.toString(), sottoTask, requireContext()){ success ->
+                                    if (success == true) {
+                                        sessionManager.setImageUrlSottoTask(resultUrl)
+                                        showImageSottoTask(resultUrl)
+                                        Log.d("UpdateSottoTask", "tempoInvioFotoSottoTask aggiornato con successo")
+                                    } else {
+                                        Log.e("UpdateSottoTask", "Errore nell'aggiornamento di tempoConfermaCaregiver")
+                                    }
+                                }
+
                             } else {
                                 Log.e("SottoTaskImage", "Errore nel salvataggio dell'immagine.")
                             }
@@ -78,7 +85,6 @@ class SottoTaskLayoutFragment : Fragment() {
                         Log.e("UploadImage", "Errore durante upload: ${error.message}")
                     }
                 )
-
             }
         } else {
             Toast.makeText(requireContext(), "Cattura annullata", Toast.LENGTH_SHORT).show()
@@ -240,6 +246,13 @@ class SottoTaskLayoutFragment : Fragment() {
                     val task = sessionManager.getTask()
                     val sottoTask = sessionManager.getSingleSottoTask()
                     st.updateStatusSottoTask(task?.id.toString(), sottoTask, true, requireContext()) { resultUrl ->
+                        st.updateTempoConfermaCaregiver(task?.id.toString(), sottoTask, requireContext()){ success ->
+                            if (success == true) {
+                                Log.d("UpdateSottoTask", "tempoConfermaCaregiver aggiornato con successo")
+                            } else {
+                                Log.e("UpdateSottoTask", "Errore nell'aggiornamento di tempoConfermaCaregiver")
+                            }
+                        }
                         if (resultUrl == true) {
                             Log.d("confermaSottoTask", "sotto task confermato")
                             sottoTaskDialog.dismiss()

@@ -359,26 +359,5 @@ class Tasks {
     }
 
 
-    fun getExecutionTimeString(task: AssignedTask, callback: (String) -> Unit) {
-        val db = FirebaseFirestore.getInstance()
-        val taskRef = db.collection("tasks").document(task.id)
-
-        taskRef.get()
-            .addOnSuccessListener { document ->
-                val durata = document.getString("tempoEsecuzioneTask")
-                if (!durata.isNullOrEmpty()) {
-                    callback(durata)
-                } else {
-                    callback("Durata non disponibile")
-                }
-            }
-            .addOnFailureListener { e ->
-                Log.e("Firestore", "Errore nel recupero della durata del task", e)
-                callback("Errore nel recupero dei dati")
-            }
-    }
-
-
-
 
 }
