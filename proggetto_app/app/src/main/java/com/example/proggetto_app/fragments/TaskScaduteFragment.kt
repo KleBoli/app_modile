@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
+import android.widget.ImageButton
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -20,7 +21,7 @@ class TaskScaduteFragment : Fragment(R.layout.fragment_task_scadute) {
     private lateinit var recyclerView: RecyclerView
     private lateinit var assignedTaskAdapter: TaskScaduteAdapter
     private lateinit var sessionManager: SessionManager
-    private lateinit var bacBtn : Button
+    private lateinit var bacBtn : ImageButton
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -41,7 +42,7 @@ class TaskScaduteFragment : Fragment(R.layout.fragment_task_scadute) {
         // Load tasks (example - replace with your actual data loading)
         loadAssignedTasks()
 
-        bacBtn = view.findViewById<Button>(R.id.buttonIndietroTaskScadute)
+        bacBtn = view.findViewById<ImageButton>(R.id.buttonIndietroTaskScadute)
         bacBtn.setOnClickListener {
             // Handle button click here
             mainActivity.restoreMainView()

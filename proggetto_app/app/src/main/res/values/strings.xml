@@ -124,11 +124,11 @@
 
     <string name="one_minute">1 minuto</string>
     <string name="multiple_minutes">%1$d minuti</string>
+    <string name="and_connector"> e </string>
+
 
     <string name="one_second">1 secondo</string>
     <string name="multiple_seconds">%1$d secondi</string>
 
-    <!-- Connettore finale -->
-    <string name="and_connector"> e </string>
 
 </resources>

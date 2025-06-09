@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Button
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -24,7 +26,7 @@ class TaskFiniteFragment : Fragment(R.layout.fragment_task_finite) {
     private lateinit var recyclerView: RecyclerView
     private lateinit var assignedTaskAdapter: TaskFiniteAdapter
     private lateinit var sessionManager: SessionManager
-    private lateinit var bacBtn : Button
+    private lateinit var bacBtn : ImageButton
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -45,7 +47,7 @@ class TaskFiniteFragment : Fragment(R.layout.fragment_task_finite) {
         // Load tasks (example - replace with your actual data loading)
         loadAssignedTasks()
 
-        bacBtn = view.findViewById<Button>(R.id.buttonIndietroTaskFinite)
+        bacBtn = view.findViewById<ImageButton>(R.id.buttonIndietroTaskFinite)
         bacBtn.setOnClickListener {
             // Handle button click here
             mainActivity.restoreMainView()

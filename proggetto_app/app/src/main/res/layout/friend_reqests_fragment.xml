@@ -3,17 +3,34 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/textViewRichiesteAmiciza"
+    <LinearLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/richieste_amiciza"
-        android:textColor="@color/white"
-        android:textSize="25sp"
+        android:orientation="horizontal"
         android:background="@color/main_theme_light"
-        android:gravity="center"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp" />
+        android:paddingVertical="16dp"
+        android:gravity="center_vertical">
+
+        <ImageButton
+            android:id="@+id/buttonIndietroRichieste"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic__arrow_back_24"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_marginStart="16dp" />
+
+        <TextView
+            android:id="@+id/textViewRichiesteAmiciza"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/richieste_amiciza"
+            android:textColor="@color/white"
+            android:textSize="25sp"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical" />
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/friendReqestRecyclerView"
@@ -21,15 +38,5 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:paddingTop="10dp" />
-
-    <Button
-        android:id="@+id/buttonIndietroRichieste"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/indietro"
-        android:layout_gravity="center|bottom"
-        android:textColor="@color/white"
-        android:background="@color/main_theme_light_background"
-        android:layout_marginBottom="@dimen/activity_horizontal_margin"/> <!-- Gravity set to center horizontally and bottom vertically -->
 
 </LinearLayout>

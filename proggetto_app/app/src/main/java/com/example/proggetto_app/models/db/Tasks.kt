@@ -331,16 +331,16 @@ class Tasks {
                     )
                 }
 
-                // Usa "e" prima dell’ultimo elemento
                 val durataString = when (parts.size) {
                     1 -> parts[0]
                     2 -> parts.joinToString(context.getString(R.string.and_connector))
                     else -> {
                         val last = parts.last()
                         val rest = parts.dropLast(1)
-                        rest.joinToString(", ") + context.getString(R.string.and_connector) + last
+                        rest.joinToString(", ") + " " + context.getString(R.string.and_connector) + " " + last
                     }
                 }
+
 
 
                 taskRef.update("tempoEsecuzioneTask", durataString)
