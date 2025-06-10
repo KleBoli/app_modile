@@ -10,4 +10,8 @@
     <color name="lavender">#D39CEF</color>
     <color name="my_grey">#646467</color>
     <color name="light_rose">#F8E2ED</color>
+    <color name="green">#4CAF50</color>
+    <color name="red">#F44336</color>
+    <color name="light_gray">#DDDDDD</color>
+
 </resources>

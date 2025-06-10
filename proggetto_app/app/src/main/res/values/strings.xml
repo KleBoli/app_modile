@@ -129,6 +129,13 @@
 
     <string name="one_second">1 secondo</string>
     <string name="multiple_seconds">%1$d secondi</string>
+    <string name="lista_premi">Lista premi</string>
+    <string name="lista_Stat">Lista statistiche</string>
+    <string name="stat">Statistiche</string>
+    <string name="Tempo_medio_attivia">Tempo medio attivita</string>
+    <string name="assegna_premio">Assegna premio</string>
+    <string name="num_task_finite">"Finite: %1$d"</string>
+    <string name="num_task_scadute">"Scadute: %1$d"</string>
 
 
 </resources>

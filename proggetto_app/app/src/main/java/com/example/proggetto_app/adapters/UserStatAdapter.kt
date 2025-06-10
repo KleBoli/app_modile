@@ -1,0 +1,68 @@
+package com.example.proggetto_app.adapters
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.cardview.widget.CardView
+import androidx.recyclerview.widget.RecyclerView
+import com.example.proggetto_app.R
+import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.adapters.UserStatAdapter.UserStatViewHolder
+import com.example.proggetto_app.models.AssignedTask
+import com.example.proggetto_app.models.Statistica
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+class UserStatAdapter(
+    private val userStats: MutableList<Statistica>,
+    private val onUserStatClickListener: OnUserStatClickListener,
+    private val context: Context
+) : RecyclerView.Adapter<UserStatAdapter.UserStatViewHolder>() {
+
+    interface OnUserStatClickListener {
+        fun onUserClick(stat: Statistica)
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserStatViewHolder {
+        val view = LayoutInflater.from(parent.context)
+            .inflate(R.layout.item_score_box, parent, false)
+        return UserStatViewHolder(view)
+    }
+
+    override fun onBindViewHolder(holder: UserStatViewHolder, position: Int) {
+        holder.bind(userStats[position])
+    }
+
+    override fun getItemCount(): Int = userStats.size
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateStats(newStats: List<Statistica>) {
+        userStats.clear()
+        userStats.addAll(newStats)
+        notifyDataSetChanged()
+    }
+
+    inner class UserStatViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val profileName: TextView = itemView.findViewById(R.id.profileNameStat)
+        private val profileScore: TextView = itemView.findViewById(R.id.profileScore)
+        private val profileImage: ImageView = itemView.findViewById(R.id.profileImage)
+        private val card: CardView = itemView.findViewById(R.id.profileCardStat)
+
+        fun bind(stat: Statistica) {
+            profileName.text = stat.user
+            val score = stat.finite * 10 + stat.iniziate * 5 - stat.scadute * 2
+            profileScore.text = "Punteggio: $score"
+
+            card.setOnClickListener {
+                onUserStatClickListener.onUserClick(stat)
+            }
+
+            // TODO: carica immagine da URI se disponibile (con Glide/Picasso)
+            // Glide.with(context).load(stat.uri).into(profileImage)
+        }
+    }
+}

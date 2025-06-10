@@ -21,6 +21,7 @@ import com.example.proggetto_app.R
 import com.example.proggetto_app.fragments.SottoTaskFragment
 import com.example.proggetto_app.models.db.Chat
 import com.example.proggetto_app.models.db.SottoTasks
+import com.example.proggetto_app.models.db.Statistiche
 import com.example.proggetto_app.models.db.Tasks
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -30,6 +31,7 @@ class TaskActivity : AppCompatActivity() {
     private lateinit var ts : Tasks
     private lateinit var ch : Chat
     private lateinit var st : SottoTasks
+    private lateinit var sa : Statistiche
 
     @SuppressLint("MissingInflatedId")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,6 +47,7 @@ class TaskActivity : AppCompatActivity() {
         ts = Tasks()
         ch = Chat()
         st = SottoTasks()
+        sa = Statistiche()
         val taskTitle: TextView = findViewById(R.id.label_task_title)
         val taskDescription: TextView = findViewById(R.id.label_task_Description)
         val taskDueDate: TextView = findViewById(R.id.scadenza_task)
@@ -124,6 +127,7 @@ class TaskActivity : AppCompatActivity() {
                     if (task != null) {
                         ts.changeStatusTask(task, "finito")
                         ts.setTaskEndTime(task, this)
+                        sa.incrementaTaskFinite(sessionManager.getUsername().toString())
                         goBackToMain()
                     }
                     Toast.makeText(this, "✅ Tutti i sotto-task sono confermati, task concluso", Toast.LENGTH_SHORT).show()

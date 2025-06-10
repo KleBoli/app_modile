@@ -16,6 +16,7 @@ import com.example.proggetto_app.R
 
 class Tasks {
 
+
     fun writeTaskOnDb(task: MakeTask) {
         val db = FirebaseFirestore.getInstance()
 
@@ -59,6 +60,7 @@ class Tasks {
             db.collection("tasks").document(id)
                 .update("status", "scaduto")
                 .addOnSuccessListener {
+                    Statistiche().incrementaTaskScadute(doc.getString("user").toString())
                     Log.d("Firestore", "Task $id aggiornato a 'scaduto'")
                 }
                 .addOnFailureListener {

@@ -21,6 +21,8 @@ import androidx.core.content.ContextCompat
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.models.Statistica
+import com.example.proggetto_app.models.db.Statistiche
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
@@ -52,6 +54,8 @@ class CreateAccountActivity : AppCompatActivity() {
 
     private var imageUri: Uri? = null
     private lateinit var pickImageButton: ImageButton // o ImageView, a seconda del layout
+
+    private lateinit var sa : Statistiche
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -246,6 +250,14 @@ class CreateAccountActivity : AppCompatActivity() {
                     .addOnSuccessListener { documentReference ->
                         Log.d(TAG, "DocumentSnapshot added with custom ID: ${entry["username"]}")
                         Toast.makeText(this, "Account created successfully", Toast.LENGTH_SHORT).show()
+                        if (tipo == "Utente"){
+                            sa = Statistiche()
+                            sa.scriviStatisticaSuFirestore(
+                                Statistica(
+                                    0,0,0,
+                                    entry["username"].toString())
+                            )
+                        }
                         loginAfterCreateAccount(entry["email"].toString(),
                                                         entry["username"].toString(),
                                                         entry["tipo"].toString())

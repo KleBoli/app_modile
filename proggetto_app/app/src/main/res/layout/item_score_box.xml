@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:card_view="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/profileCard"
+    android:id="@+id/profileCardStat"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="12dp"
@@ -36,13 +36,12 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/profileName"
+                android:id="@+id/profileNameStat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Mario Rossi"
                 android:textSize="18sp"
-                android:textStyle="bold"
-                android:textColor="@android:color/black" />
+                android:textColor="@color/main_theme_dark" />
 
             <TextView
                 android:id="@+id/profileScore"
@@ -58,7 +57,7 @@
             android:id="@+id/scoreIcon"
             android:layout_width="32dp"
             android:layout_height="32dp"
-            android:src="@drawable/ic_burger_menu"
+            android:src="@drawable/statistics_svgrepo_com"
             android:layout_marginStart="8dp" />
     </LinearLayout>
 </androidx.cardview.widget.CardView>

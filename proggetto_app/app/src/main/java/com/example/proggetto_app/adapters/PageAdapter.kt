@@ -9,7 +9,7 @@ class PageAdapter(fm: FragmentManager, val context: Context) : FragmentPagerAdap
     private lateinit var sessionManager: SessionManager
     val openedChatFragment = OpenedChatFragment()
     val taskViewFragment = AssignedTaskFragment()
-    val scoreFragment = ScoreFragment()
+    val scoreFragment = UserStatFragment()
 
     override fun getCount(): Int = 3
 

@@ -9,11 +9,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.activities.StatisticheActivity
 import com.example.proggetto_app.activities.TaskActivity
 import com.example.proggetto_app.adapters.AssignedTaskAdapter
 import com.example.proggetto_app.fragments.MakeTaskFragment
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.db.SottoTasks
+import com.example.proggetto_app.models.db.Statistiche
 import com.example.proggetto_app.models.db.Tasks
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
@@ -26,6 +28,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
     private lateinit var sessionManager: SessionManager
     private lateinit var ts: Tasks
     private lateinit var st: SottoTasks
+    private lateinit var sa: Statistiche
     private val assignedTasks: MutableList<AssignedTask> = mutableListOf()
     private var listenerRegistration: ListenerRegistration? = null
 
@@ -33,6 +36,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
         super.onViewCreated(view, savedInstanceState)
         ts = Tasks()
         st = SottoTasks()
+        sa = Statistiche()
         recyclerView = view.findViewById(R.id.assignedTaskRecyclerView)
         sessionManager = SessionManager(requireContext())
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -47,6 +51,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
                         if (task.status == "In attesa") {
                             ts.changeStatusTask(task, "Iniziato")
                             ts.setTaskStartTime(task)
+                            sa.incrementaTaskIniziate(sessionManager.getUsername().toString())
                         }
                     }
                     sessionManager.setPageIndex(0)
