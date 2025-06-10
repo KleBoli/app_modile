@@ -1,6 +1,8 @@
 package com.example.proggetto_app.fragments
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
@@ -37,27 +39,20 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
             object : SottoTaskAdapter.OnSottoTaskClickListener {
                 override fun onSottoTaskUserClick(sottotask: SottoTask) {
                     sessionManager.setSingleSottoTask(sottotask)
-                    val task = sessionManager.getTask()
-                    st.updateTempoInizioSottoTask(
-                        taskId = task?.id.toString(),
-                        sottoTask = sottotask,
-                        context = requireContext() // o `this` se sei in un'Activity
-                    ) { result ->
-                        when (result) {
-                            true -> {
-                                // Aggiornamento avvenuto con successo
-                                Log.d("TempoInizio", "Campo aggiornato con successo.")
-                            }
-                            false -> {
-                                // Campo già impostato, update non necessario
-                                Log.d("TempoInizio", "Campo già presente, update saltato.")
-                            }
-                            null -> {
-                                // Errore nel processo
-                                Log.e("TempoInizio", "Errore durante l'aggiornamento.")
-                            }
+
+                    // Piccolo delay per assicurarsi che il set sia completato
+                    Handler(Looper.getMainLooper()).postDelayed({
+                        val singelSottoTask = sessionManager.getSingleSottoTask()
+                        val task = sessionManager.getTask()
+
+                        st.updateTempoInizioSottoTask(
+                            taskId = task?.id.toString(),
+                            sottoTask = singelSottoTask,
+                            context = requireContext()
+                        ) { result ->
+                            // Handle result...
                         }
-                    }
+                    }, 100) // 100ms delay
                     // Trova il container e rendilo visibile
                     val fragmentContainer = requireActivity().findViewById<FrameLayout>(R.id.sotto_task_layout_fragment_container)
                     fragmentContainer.visibility = View.VISIBLE

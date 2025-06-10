@@ -2,6 +2,7 @@ package com.example.proggetto_app.activities
 
 import android.annotation.SuppressLint
 import android.app.AlertDialog
+import android.app.ProgressDialog
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -14,12 +15,15 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
+import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
 import com.example.proggetto_app.fragments.SottoTaskFragment
 import com.example.proggetto_app.models.db.Chat
 import com.example.proggetto_app.models.db.SottoTasks
 import com.example.proggetto_app.models.db.Tasks
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class TaskActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
@@ -88,13 +92,26 @@ class TaskActivity : AppCompatActivity() {
                 .setTitle("Rimuovi task")
                 .setMessage("Sei sicuro di voler rimuovere l'attivita?")
                 .setPositiveButton("Sì") { _, _ ->
+
+                    // Mostra schermata di caricamento
+                    val progressDialog = ProgressDialog(this)
+                    progressDialog.setMessage("Rimozione task...")
+                    R.style.CustomDatePickerDialog
+                    progressDialog.setCancelable(false)
+                    progressDialog.show()
+
                     ts.deleteTask(task)
                     sessionManager.clearTask()
 
-                    val intent = Intent(this, MainActivity::class.java)
-                    intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(intent)
-                    finish()
+                    lifecycleScope.launch {
+                        delay(1000)
+                        val intent = Intent(this@TaskActivity, MainActivity::class.java)
+                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
+                        finish()
+                    }
+
+
                 }
                 .setNegativeButton("Annulla", null)
                 .show()

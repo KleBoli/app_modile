@@ -242,7 +242,7 @@ class MakeTaskFragment : Fragment() {
                 Tasks().writeTaskOnDb(task)
                 lifecycleScope.launch {
                     Toast.makeText(main, "Task creato con successo!", Toast.LENGTH_LONG).show()
-                    delay(1000) // 1500 millisecondi = 1.5 secondi
+                    delay(1000) // 1 secondo
                     val formatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
                     val tempoInvio = formatter.format(Date())
 
