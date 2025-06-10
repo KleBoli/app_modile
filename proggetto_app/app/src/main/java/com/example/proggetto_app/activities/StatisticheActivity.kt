@@ -19,6 +19,7 @@ class StatisticheActivity : AppCompatActivity(){
     private lateinit var taskInCorso : TextView
     private lateinit var textTaskFinite : TextView
     private lateinit var textTaskScadute : TextView
+    private lateinit var username : TextView
 
     @SuppressLint("SetTextI18n")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,27 +30,28 @@ class StatisticheActivity : AppCompatActivity(){
         taskInCorso = findViewById(R.id.num_task_in_corso)
         textTaskFinite = findViewById(R.id.text_task_finite)
         textTaskScadute = findViewById(R.id.text_task_scadute)
+        username = findViewById(R.id.label_task_stat_username)
 
-        Statistiche().leggiStatistica(sessionManager.getUsername().toString()) { statistica ->
-            runOnUiThread {
-                if (statistica != null) {
-                    // Qui aggiorni la UI, esempio:
-                    Log.d("StatisticaActivity", "Task finite: ${statistica.finite}")
-                    // oppure mostra in TextView:
-                    // textViewTaskFinite.text = statistica.finte.toString()
-                    taskInCorso.text = statistica.iniziate.toString()
-                    textTaskFinite.text = getString(R.string.num_task_finite, statistica.finite)
-                    textTaskScadute.text = getString(R.string.num_task_scadute, statistica.scadute)
-                    aggiornaProgress(statistica.iniziate, statistica.finite, statistica.scadute)
-                } else {
-                    Log.w("StatisticaActivity", "Nessuna statistica trovata")
-                }
+        val statistica = SessionManager(this).getSingleStat()
+            if (statistica != null) {
+                // Qui aggiorni la UI, esempio:
+                Log.d("StatisticaActivity", "Task finite: ${statistica.finite}")
+
+                username.text  = statistica.user
+                taskInCorso.text = statistica.iniziate.toString()
+                textTaskFinite.text = getString(R.string.num_task_finite, statistica.finite)
+                textTaskScadute.text = getString(R.string.num_task_scadute, statistica.scadute)
+                aggiornaProgress(statistica.iniziate, statistica.finite, statistica.scadute)
+            } else {
+                Log.w("StatisticaActivity", "Nessuna statistica trovata")
             }
-        }
+
+
 
         backBtn = findViewById(R.id.back_btn_stat)
 
         backBtn.setOnClickListener{
+            sessionManager.clearSingleSingleStat()
             startActivity(Intent(this, MainActivity::class.java))
             finish()
         }

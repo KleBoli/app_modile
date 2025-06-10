@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MessageOpenChatBox
 import com.example.proggetto_app.models.SottoTask
+import com.example.proggetto_app.models.Statistica
 import com.google.common.reflect.TypeToken
 import com.google.gson.Gson
 import java.time.Instant
@@ -42,6 +43,7 @@ class SessionManager(context: Context) {
         private const val KEY_PIC_SOTTO_TASK = "picSottotask"
         private const val KEY_TASK_FINITE = "taskFinite"
         private const val KEY_TASK_SCADUTE = "taskScadute"
+        private const val KEY_SINGLE_STAT = "singleStat"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -328,31 +330,19 @@ class SessionManager(context: Context) {
         sharedPreferences.edit().remove(KEY_PIC_SOTTO_TASK).apply()
     }
 
-    fun setTaskFinite(flag: Boolean) {
-        sharedPreferences.edit().putBoolean(KEY_TASK_FINITE, flag).apply()
+    fun getSingleStat(): Statistica? {
+        val json = sharedPreferences.getString(KEY_SINGLE_STAT, null)
+        return if (json != null) Gson().fromJson(json, Statistica::class.java) else null
     }
 
-    // Check if user is logged in
-    fun getTaskFinite(): Boolean {
-        return sharedPreferences.getBoolean(KEY_TASK_FINITE, false)
-    }
-    fun clearTaskFinite() {
-        sharedPreferences.edit().remove(KEY_TASK_FINITE).apply()
+    fun setSingleSingleStat(stat: Statistica) {
+        val gson = Gson()
+        val json = gson.toJson(stat)
+        sharedPreferences.edit().putString(KEY_SINGLE_STAT, json).apply()
     }
 
-
-    fun setTaskScadute(flag: Boolean) {
-        sharedPreferences.edit().putBoolean(KEY_TASK_SCADUTE, flag).apply()
-    }
-
-    // Check if user is logged in
-    fun getTaskScadute(): Boolean {
-        return sharedPreferences.getBoolean(KEY_TASK_SCADUTE, false)
-    }
-
-
-    fun clearTaskScadute() {
-        sharedPreferences.edit().remove(KEY_TASK_SCADUTE).apply()
+    fun clearSingleSingleStat() {
+        sharedPreferences.edit().remove(KEY_SINGLE_STAT).apply()
     }
 
 

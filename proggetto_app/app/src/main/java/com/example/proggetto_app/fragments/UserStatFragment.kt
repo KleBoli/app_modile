@@ -65,6 +65,7 @@ class UserStatFragment : Fragment(R.layout.view_user_box_stat_fragment) {
         if (!::userStatAdapter.isInitialized) {
             userStatAdapter = UserStatAdapter(userStats, object : UserStatAdapter.OnUserStatClickListener {
                 override fun onUserClick(stat: Statistica) {
+                    SessionManager(requireContext()).setSingleSingleStat(stat)
                     startActivity(Intent(requireContext(), StatisticheActivity::class.java))
                     requireActivity().finish()
                 }

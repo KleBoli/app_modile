@@ -40,6 +40,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Mario Rossi"
+                android:textStyle="bold"
                 android:textSize="18sp"
                 android:textColor="@color/main_theme_dark" />
 
