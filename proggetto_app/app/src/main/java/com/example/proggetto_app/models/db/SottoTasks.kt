@@ -1,16 +1,20 @@
 package com.example.proggetto_app.models.db;
 
+import android.app.AlertDialog
 import android.app.ProgressDialog
 import android.content.Context
 import android.net.Uri
 import android.util.Log;
 import android.widget.Toast
+import com.example.proggetto_app.R
 import com.example.proggetto_app.models.MakeTask
 
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.example.proggetto_app.models.SottoTask;
 import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.storage.FirebaseStorage
+import com.google.firebase.storage.StorageException
+import com.google.firebase.storage.StorageMetadata
 
 class SottoTasks {
 
@@ -294,60 +298,105 @@ class SottoTasks {
     ) {
         val storage = FirebaseStorage.getInstance()
         val storageRef = storage.reference
-        val baseFileName = "${taskId}_${sottoTask?.nome}_"
-        val storageFolderRef = storageRef.child("sotto_task_images")
 
-        val progressDialog = ProgressDialog(context)
-        progressDialog.setMessage("Caricamento immagine...")
-        progressDialog.setCancelable(false)
-        progressDialog.show()
+        // Clean filename - remove special characters that can cause HTTP 400
+        val cleanTaskName = sottoTask?.nome?.replace(Regex("[^a-zA-Z0-9_-]"), "_")
+            ?.replace(Regex("_+"), "_")?.trim('_')
+            ?: "unknown"
 
-        // Funzione interna per l'upload della nuova immagine
-        fun uploadNewImage() {
-            val fileName = "sotto_task_images/${baseFileName}${System.currentTimeMillis()}.jpg"
+        val cleanTaskId = taskId.replace(Regex("[^a-zA-Z0-9_-]"), "_")
+
+        // Create simpler filename to avoid issues
+        val timestamp = System.currentTimeMillis()
+        val fileName = "sotto_task_images/${cleanTaskId}_${cleanTaskName}_${timestamp}.jpg"
+
+        Log.d("FirebaseUpload", "Uploading to: $fileName")
+
+        try {
+            // Check file size
+            val contentResolver = context.contentResolver
+            val inputStream = contentResolver.openInputStream(imageUri)
+            val fileSize = inputStream?.available() ?: 0
+            inputStream?.close()
+
+            if (fileSize > 20 * 1024 * 1024) { // 20MB limit
+                onFailure(Exception("File troppo grande. Massimo 20MB consentiti."))
+                return
+            }
+
+            if (fileSize == 0) {
+                onFailure(Exception("File vuoto o non valido"))
+                return
+            }
+
+            Log.d("FirebaseUpload", "File size: $fileSize bytes")
+
+            // Create progress dialog (use AlertDialog instead of deprecated ProgressDialog)
+            // Mostra schermata di caricamento
+            val progressDialog = ProgressDialog(context)
+            progressDialog.setMessage("Caricamento immagine...")
+            R.style.CustomDatePickerDialog
+            progressDialog.setCancelable(false)
+            progressDialog.show()
+
             val imageRef = storageRef.child(fileName)
 
-            imageRef.putFile(imageUri)
-                .addOnSuccessListener {
+            // Set proper metadata
+            val metadata = StorageMetadata.Builder()
+                .setContentType("image/jpeg")
+                .setCustomMetadata("taskId", taskId)
+                .setCustomMetadata("sottoTaskName", cleanTaskName)
+                .build()
+
+            imageRef.putFile(imageUri, metadata)
+                .addOnProgressListener { taskSnapshot ->
+                    val progress = (100.0 * taskSnapshot.bytesTransferred / taskSnapshot.totalByteCount)
+                    Log.d("FirebaseUpload", "Upload progress: $progress%")
+                }
+                .addOnSuccessListener { taskSnapshot ->
+                    Log.d("FirebaseUpload", "Upload successful")
                     imageRef.downloadUrl.addOnSuccessListener { uri ->
                         progressDialog.dismiss()
                         val imageUrl = uri.toString()
+                        Log.d("FirebaseUpload", "Download URL: $imageUrl")
                         Toast.makeText(context, "Immagine caricata con successo", Toast.LENGTH_SHORT).show()
                         onSuccess(imageUrl)
+                    }.addOnFailureListener { e ->
+                        progressDialog.dismiss()
+                        Log.e("FirebaseUpload", "Failed to get download URL", e)
+                        onFailure(e)
                     }
                 }
                 .addOnFailureListener { e ->
                     progressDialog.dismiss()
-                    Toast.makeText(context, "Errore durante l'upload: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Log.e("FirebaseUpload", "Upload failed", e)
+
+                    when (e) {
+                        is StorageException -> {
+                            val errorMessage = when (e.errorCode) {
+                                StorageException.ERROR_OBJECT_NOT_FOUND -> "File non trovato"
+                                StorageException.ERROR_QUOTA_EXCEEDED -> "Quota storage superata"
+                                StorageException.ERROR_NOT_AUTHORIZED -> "Non autorizzato"
+                                StorageException.ERROR_RETRY_LIMIT_EXCEEDED -> "Troppi tentativi, riprova più tardi"
+                                StorageException.ERROR_INVALID_CHECKSUM -> "File corrotto"
+                                else -> "Errore storage: ${e.message} (Code: ${e.errorCode})"
+                            }
+                            Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
+                            Log.e("FirebaseUpload", "StorageException - Code: ${e.errorCode}, HttpResult: ${e.httpResultCode}")
+                        }
+                        else -> {
+                            Toast.makeText(context, "Errore durante l'upload: ${e.message}", Toast.LENGTH_LONG).show()
+                        }
+                    }
                     onFailure(e)
                 }
+
+        } catch (e: Exception) {
+            Log.e("FirebaseUpload", "Exception in upload function", e)
+            Toast.makeText(context, "Errore nell'elaborazione del file: ${e.message}", Toast.LENGTH_LONG).show()
+            onFailure(e)
         }
-
-        // Step 1: elimina eventuale immagine precedente
-        storageFolderRef.listAll()
-            .addOnSuccessListener { listResult ->
-                val oldFile = listResult.items.find { it.name.startsWith(baseFileName) }
-
-                if (oldFile != null) {
-                    oldFile.delete()
-                        .addOnSuccessListener {
-                            Log.d("Storage", "Immagine precedente eliminata.")
-                            uploadNewImage()
-                        }
-                        .addOnFailureListener { e ->
-                            Log.w("Storage", "Errore durante eliminazione vecchia immagine: ${e.message}")
-                            uploadNewImage() // Procedi comunque
-                        }
-                } else {
-                    uploadNewImage()
-                }
-            }
-            .addOnFailureListener { e ->
-                Log.w("Storage", "Errore durante la scansione delle immagini: ${e.message}")
-                uploadNewImage() // Procedi comunque
-            }
     }
-
 
     fun readSottoTaskImageUrl(
         taskId: String,
@@ -397,7 +446,44 @@ class SottoTasks {
         sottoTask: SottoTask?,
         conferma: Boolean,
         context: Context,
-        onResult: (Boolean?) -> Unit // la callback restituisce l’URL o null in caso di errore
+        onResult: (Boolean?) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        // Prima controlla lo status del task principale
+        db.collection("tasks")
+            .document(taskId)
+            .get()
+            .addOnSuccessListener { taskDoc ->
+                if (taskDoc.exists()) {
+                    val taskStatus = taskDoc.getString("status")
+
+                    if (taskStatus == "Iniziato") {
+                        // Task è iniziato, procedi con l'aggiornamento del sotto-task
+                        updateSottoTaskStatus(taskId, sottoTask, conferma, context, onResult)
+                    } else {
+                        // Task non è iniziato, mostra alert dialog
+                        showTaskNotStartedDialog(context)
+                        onResult(null)
+                    }
+                } else {
+                    Toast.makeText(context, "Task non trovato", Toast.LENGTH_SHORT).show()
+                    onResult(null)
+                }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(context, "Errore nel controllo status task: ${e.message}", Toast.LENGTH_SHORT).show()
+                onResult(null)
+            }
+    }
+
+    // Funzione separata per l'aggiornamento del sotto-task
+    private fun updateSottoTaskStatus(
+        taskId: String,
+        sottoTask: SottoTask?,
+        conferma: Boolean,
+        context: Context,
+        onResult: (Boolean?) -> Unit
     ) {
         val db = FirebaseFirestore.getInstance()
 
@@ -423,7 +509,7 @@ class SottoTasks {
                         .update("confermaCaregiver", conferma)
                         .addOnSuccessListener {
                             Toast.makeText(context, "Sotto task dichiarato concluso", Toast.LENGTH_SHORT).show()
-                            onResult(conferma) // ritorna l'URL tramite callback
+                            onResult(conferma)
                         }
                         .addOnFailureListener { e ->
                             Toast.makeText(context, "Errore salvataggio conferma: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -438,6 +524,21 @@ class SottoTasks {
                 Toast.makeText(context, "Errore nel recupero dei sottoTask: ${e.message}", Toast.LENGTH_SHORT).show()
                 onResult(null)
             }
+    }
+
+    // Funzione per mostrare l'alert dialog
+    private fun showTaskNotStartedDialog(context: Context) {
+        val builder = AlertDialog.Builder(context)
+        builder.setTitle("Task Non Iniziato")
+        builder.setMessage("Il task deve essere aperto dall'utente prima di poter aggiornare i sotto-task.")
+        builder.setIcon(android.R.drawable.ic_dialog_alert)
+
+        builder.setPositiveButton("OK") { dialog, _ ->
+            dialog.dismiss()
+        }
+
+        builder.setCancelable(true)
+        builder.show()
     }
 
     fun findSottoTaskDocumentId(

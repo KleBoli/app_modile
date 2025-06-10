@@ -112,23 +112,24 @@ class AssignedTaskAdapter(
         private fun formatDate(dateString: String?): String {
             if (dateString.isNullOrEmpty()) return ""
             return try {
-                // Usa il formato corretto per il parsing (quello che hai nel DB)
+                // Formato completo con data e ora
                 val inputFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-                val outputFormat = SimpleDateFormat("dd MMM", Locale.getDefault())
+                val outputFormat = SimpleDateFormat("dd MMM HH:mm", Locale.getDefault())
                 val date = inputFormat.parse(dateString)
                 outputFormat.format(date ?: return dateString)
             } catch (e: Exception) {
-                // Se non riesce a parsare, prova senza l'ora
                 try {
+                    // Prova solo con la data
                     val inputFormatNoTime = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                     val outputFormat = SimpleDateFormat("dd MMM", Locale.getDefault())
                     val date = inputFormatNoTime.parse(dateString)
                     outputFormat.format(date ?: return dateString)
                 } catch (e2: Exception) {
-                    // Se fallisce tutto, restituisci la stringa originale
+                    // Se fallisce tutto, restituisce la stringa originale
                     dateString
                 }
             }
         }
+
     }
 }

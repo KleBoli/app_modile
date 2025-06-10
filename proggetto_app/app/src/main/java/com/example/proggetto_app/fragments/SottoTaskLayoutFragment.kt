@@ -132,6 +132,32 @@ class SottoTaskLayoutFragment : Fragment() {
             viewFotoSottoTask.visibility = View.GONE
         }
 
+        viewFotoSottoTask.setOnClickListener {
+            if (sessionManager.getUserType() == "Utente") {
+                // Mostra AlertDialog con opzioni multiple
+                val builder = AlertDialog.Builder(requireContext())
+                builder.setTitle("Nuova Foto Sotto-Attività")
+
+                val options = arrayOf("Scatta nuova foto",  "Annulla")
+
+                builder.setItems(options) { dialog, which ->
+                    when (which) {
+                        0 -> {
+                            // Scatta nuova foto
+                            checkPermissionsAndOpenCamera()
+                        }
+                        1 -> {
+                            // Annulla
+                            dialog.dismiss()
+                        }
+                    }
+                }
+
+                builder.setCancelable(true)
+                builder.show()
+            }
+        }
+
 
         takePicture.setOnClickListener {
             if (sessionManager.getUserType() == "Utente") {
@@ -208,6 +234,7 @@ class SottoTaskLayoutFragment : Fragment() {
     }
 
     private fun onBackPressed() {
+        // Hide toolbars and containers
         val sottoToolbar = requireActivity().findViewById<RelativeLayout>(R.id.toolbarSottoAttivita)
         sottoToolbar?.visibility = View.GONE
 
@@ -217,7 +244,8 @@ class SottoTaskLayoutFragment : Fragment() {
         val container = requireActivity().findViewById<FrameLayout>(R.id.sotto_task_layout_fragment_container)
         container?.visibility = View.GONE
 
-        parentFragmentManager.popBackStack()
+        // Recreate the current activity
+        requireActivity().recreate()
     }
 
     private fun showDialogCommento(){
@@ -278,4 +306,31 @@ class SottoTaskLayoutFragment : Fragment() {
 
         sottoTaskDialog.show()
     }
+
+    // Funzione separata per gestire permessi e camera
+    fun checkPermissionsAndOpenCamera() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (ContextCompat.checkSelfPermission(
+                    requireContext(),
+                    Manifest.permission.CAMERA
+                ) != PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(
+                    requireContext(),
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissionLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.CAMERA,
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE
+                    )
+                )
+            } else {
+                openCamera()
+            }
+        } else {
+            openCamera()
+        }
+    }
+
 }

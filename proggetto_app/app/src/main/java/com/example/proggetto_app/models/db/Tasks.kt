@@ -337,7 +337,7 @@ class Tasks {
                     else -> {
                         val last = parts.last()
                         val rest = parts.dropLast(1)
-                        rest.joinToString(", ") + " " + context.getString(R.string.and_connector) + " " + last
+                        rest.joinToString(" , ") + " " + context.getString(R.string.and_connector) + " " + last
                     }
                 }
 
