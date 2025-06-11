@@ -137,6 +137,10 @@
     <string name="num_task_finite">"Finite: %1$d"</string>
     <string name="num_task_scadute">"Scadute: %1$d"</string>
     <string name="tempo_non_disponibile">Tempo non disponibile</string>
+    <string name="titolo_premio">Titolo premio</string>
+    <string name="scrivi_titolo_premio">Scrivi titolo premio...</string>
+    <string name="hint_descrizione_Premio">Motivazione del premio...</string>
+    <string name="assegna">Assegna</string>
 
 
 </resources>

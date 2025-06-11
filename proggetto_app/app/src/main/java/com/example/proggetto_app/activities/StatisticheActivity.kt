@@ -1,24 +1,34 @@
 package com.example.proggetto_app.activities
 
 import android.annotation.SuppressLint
+import android.app.AlertDialog
+import android.app.DatePickerDialog
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
+import com.example.proggetto_app.models.Premio
+import com.example.proggetto_app.models.Statistica
 import com.example.proggetto_app.models.db.Chat
+import com.example.proggetto_app.models.db.Premi
 import com.example.proggetto_app.models.db.Statistiche
+import java.util.Calendar
 
 
 class StatisticheActivity : AppCompatActivity(){
@@ -138,6 +148,10 @@ class StatisticheActivity : AppCompatActivity(){
             startActivity(Intent(this, MainActivity::class.java))
             finish()
         }
+
+        assegnaPremio.setOnClickListener{
+            mostraDialogPremio(this, statistica)
+        }
     }
 
     fun aggiornaProgress(
@@ -180,4 +194,66 @@ class StatisticheActivity : AppCompatActivity(){
         loadingView.visibility = View.GONE
         contentLayout.visibility = View.VISIBLE
     }
+
+    private fun mostraDialogPremio(context: Context, stat : Statistica?) {
+        val dialogView = LayoutInflater.from(context).inflate(R.layout.dialog_assegna_premio, null)
+
+        val titoloPremio = dialogView.findViewById<EditText>(R.id.titolo_premio)
+        val descrizionePremio = dialogView.findViewById<EditText>(R.id.descriozione_premio)
+        val dataSelezionata = dialogView.findViewById<TextView>(R.id.dataSelezionata)
+        val datePickerIcon = dialogView.findViewById<ImageView>(R.id.datePickerIcon)
+        val buttonAssegna = dialogView.findViewById<Button>(R.id.button_assegna_premio_db)
+
+        // Per selezione data
+        datePickerIcon.setOnClickListener {
+            val calendar = Calendar.getInstance()
+            val datePicker = DatePickerDialog(
+                context,
+                R.style.CustomDatePickerDialog,
+                { _, year, month, dayOfMonth ->
+                    val data = "%02d/%02d/%04d".format(dayOfMonth, month + 1, year)
+                    dataSelezionata.text = data
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+            )
+            datePicker.show()
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        buttonAssegna.setOnClickListener {
+            val titolo = titoloPremio.text.toString().trim()
+            val descrizione = descrizionePremio.text.toString().trim()
+            val data = dataSelezionata.text.toString().trim()
+            val usernameCaregiver = SessionManager(this).getUsername().toString()
+
+            if (titolo.isEmpty() || descrizione.isEmpty() || data == "Nessuna data selezionata") {
+                Toast.makeText(context, "Compila tutti i campi", Toast.LENGTH_SHORT).show()
+            } else {
+                Premi().assegnaPremioAUser(stat?.user.toString(),
+                    Premio(usernameCaregiver , titolo, descrizione, data),
+                    onSuccess = {
+                        Toast.makeText(this, "Premio assegnato con successo", Toast.LENGTH_SHORT).show()
+                    },
+                    onFailure = { e ->
+                        Toast.makeText(this, "Errore: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
+                )
+                Toast.makeText(context, "Premio assegnato!", Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
+            }
+        }
+
+        dialog.show()
+    }
+
+
+
+
+
 }
