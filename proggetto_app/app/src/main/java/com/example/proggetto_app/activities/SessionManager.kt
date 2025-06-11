@@ -44,6 +44,8 @@ class SessionManager(context: Context) {
         private const val KEY_TASK_FINITE = "taskFinite"
         private const val KEY_TASK_SCADUTE = "taskScadute"
         private const val KEY_SINGLE_STAT = "singleStat"
+        private const val COMING_FROM_TASK_FINTIA = "finta"
+        private const val COMING_FROM_TASK_SCADUTA = "scaduta"
     }
 
     fun saveOpenChats(list: List<MessageOpenChatBox>) {
@@ -345,5 +347,31 @@ class SessionManager(context: Context) {
         sharedPreferences.edit().remove(KEY_SINGLE_STAT).apply()
     }
 
+
+    fun setComingFromFinto(flag: Boolean) {
+        sharedPreferences.edit().putBoolean(COMING_FROM_TASK_FINTIA, flag).apply()
+    }
+
+    // Check if user is logged in
+    fun getComingFromFinto(): Boolean {
+        return sharedPreferences.getBoolean(COMING_FROM_TASK_FINTIA, false)
+    }
+
+    fun clearComingFromFinto() {
+        sharedPreferences.edit().remove(COMING_FROM_TASK_FINTIA).apply()
+    }
+
+    fun setComingFromScaduta(flag: Boolean) {
+        sharedPreferences.edit().putBoolean(COMING_FROM_TASK_SCADUTA, flag).apply()
+    }
+
+    // Check if user is logged in
+    fun getComingFromScaduta(): Boolean {
+        return sharedPreferences.getBoolean(COMING_FROM_TASK_SCADUTA, false)
+    }
+
+    fun clearComingFromScaduta() {
+        sharedPreferences.edit().remove(COMING_FROM_TASK_SCADUTA).apply()
+    }
 
 } 

@@ -40,12 +40,26 @@
             android:layout_centerVertical="true" />
     </RelativeLayout>
 
-    <!-- Main ScrollView positioned below toolbar -->
+    <!-- Loading ProgressBar -->
+    <ProgressBar
+        android:id="@+id/loading_statistiche"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:visibility="visible"
+        app:layout_constraintTop_toBottomOf="@id/toolbar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Content ScrollView - inizialmente nascosto -->
     <ScrollView
-        android:layout_width="match_parent"
+        android:id="@+id/content_statistiche_layout"
+        android:layout_width="0dp"
         android:layout_height="0dp"
         android:background="@color/white"
         android:padding="16dp"
+        android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/toolbar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -75,7 +89,6 @@
                 android:scaleType="centerCrop"
                 android:background="@drawable/circular_image" />
 
-
             <TextView
                 android:id="@+id/lista_stat"
                 android:layout_width="wrap_content"
@@ -92,11 +105,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Task in corso"
-                android:textSize="17sp"
+                android:textSize="19sp"
                 android:textColor="@color/main_theme_dark"
                 android:layout_marginTop="24dp" />
-
-
 
             <ProgressBar
                 android:id="@+id/progress_iniziate"
@@ -114,6 +125,7 @@
                 android:text="num task iniziate"
                 android:textStyle="bold"
                 android:textColor="#000000"
+                android:textSize="17sp"
                 android:layout_marginTop="2dp"
                 android:id="@+id/num_task_in_corso"/>
 
@@ -123,7 +135,7 @@
                 android:layout_height="wrap_content"
                 android:text="Task finite vs scadute"
                 android:textColor="@color/main_theme_dark"
-                android:textSize="17sp"
+                android:textSize="19sp"
                 android:layout_marginTop="28dp" />
 
             <LinearLayout
@@ -148,7 +160,7 @@
                         android:gravity="start"
                         android:text="@string/num_task_finite"
                         android:textColor="@color/green"
-                        android:textSize="14sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -159,7 +171,7 @@
                         android:gravity="end"
                         android:text="@string/num_task_scadute"
                         android:textColor="@color/red"
-                        android:textSize="14sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -207,7 +219,6 @@
                 android:textColor="@color/main_theme_dark"
                 android:layout_marginTop="10dp" />
 
-
             <Button
                 android:id="@+id/button_assegna_premio"
                 android:layout_width="wrap_content"
@@ -220,19 +231,7 @@
                 android:textColor="@color/white"
                 android:backgroundTint="@color/main_theme_light" />
 
-
-
         </LinearLayout>
     </ScrollView>
 
-    <!-- forse mi serve   -->
-    <!--<FrameLayout
-        android:id="@+id/s_container"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:visibility="gone"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>-->
 </androidx.constraintlayout.widget.ConstraintLayout>

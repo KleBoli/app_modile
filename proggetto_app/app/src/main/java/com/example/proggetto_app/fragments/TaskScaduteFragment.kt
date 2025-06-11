@@ -12,6 +12,7 @@ import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.activities.TaskActivity
+import com.example.proggetto_app.activities.TaskScaduteActivity
 import com.example.proggetto_app.adapters.TaskFiniteAdapter
 import com.example.proggetto_app.adapters.TaskScaduteAdapter
 import com.example.proggetto_app.models.AssignedTask
@@ -33,7 +34,7 @@ class TaskScaduteFragment : Fragment(R.layout.fragment_task_scadute) {
             mutableListOf(),
             object : TaskScaduteAdapter.OnScadutaTaskClickListener {
                 override fun onScadutoTaskUserClick(task: AssignedTask) {
-                    startActivity(Intent(requireContext(), TaskActivity::class.java))
+                    startActivity(Intent(requireContext(), TaskScaduteActivity::class.java))
                     requireActivity().finish()
                 }
             }, requireContext())

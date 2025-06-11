@@ -31,7 +31,7 @@
     <string name="tab_chat">CHAT</string>
     <string name="tab_view_task">VIEW TASK</string>
     <string name="tab_profile">PROFILE</string>
-    <string name="copyright">Developed by Paolo Camedda &amp; Klejdi Tahiri</string>
+    <string name="copyright">Developed by Klejdi Tahiri</string>
     <string name="titolo">Progetto Caregiver</string>
     <string name="Caregiver">Caregiver</string>
     <string name="Utente">Utente</string>
@@ -136,6 +136,7 @@
     <string name="assegna_premio">Assegna premio</string>
     <string name="num_task_finite">"Finite: %1$d"</string>
     <string name="num_task_scadute">"Scadute: %1$d"</string>
+    <string name="tempo_non_disponibile">Tempo non disponibile</string>
 
 
 </resources>

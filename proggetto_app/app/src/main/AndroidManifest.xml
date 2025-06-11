@@ -115,6 +115,18 @@
             android:name=".activities.StatisticheActivity"
             android:exported="true"
             android:theme="@style/AppTheme"></activity>
+        <activity
+            android:name=".activities.PremiActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme"></activity>
+        <activity
+            android:name=".activities.TaskFinitaActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme"></activity>
+        <activity
+            android:name=".activities.TaskScaduteActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme"></activity>
     </application>
 
 </manifest>

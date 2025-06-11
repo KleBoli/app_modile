@@ -200,6 +200,8 @@ class MainActivity : AppCompatActivity() {
 
                 R.id.nav_premi -> {
                     Toast.makeText(this, "Premi selezionato", Toast.LENGTH_SHORT).show()
+                    startActivity(Intent(this, PremiActivity::class.java))
+                    finish()
                     true
                 }
 
@@ -455,8 +457,7 @@ class MainActivity : AppCompatActivity() {
                 ch.getUserPfpUri(sessionManager.getNameUsrToMessage().toString()){ uri ->
                     sessionManager.setProfilePicUrlUsrTomsg(uri.toString())
                     startActivity(Intent(this, ChatRoomActivity::class.java))
-                    // Finish the MainActivity
-                    finish() // This finishes the MainActivity
+                    finish()
                 }
             } else {
                 // Handle the error case if chatRoomId is null

@@ -51,7 +51,6 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
                         if (task.status == "In attesa") {
                             ts.changeStatusTask(task, "Iniziato")
                             ts.setTaskStartTime(task)
-                            sa.incrementaTaskIniziate(sessionManager.getUsername().toString())
                         }
                     }
                     sessionManager.setPageIndex(0)

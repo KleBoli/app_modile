@@ -15,6 +15,7 @@ import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.activities.TaskActivity
+import com.example.proggetto_app.activities.TaskFinitaActivity
 import com.example.proggetto_app.adapters.AssignedTaskAdapter
 import com.example.proggetto_app.adapters.TaskFiniteAdapter
 import com.example.proggetto_app.models.AssignedTask
@@ -38,7 +39,7 @@ class TaskFiniteFragment : Fragment(R.layout.fragment_task_finite) {
             mutableListOf(),
             object : TaskFiniteAdapter.OnFinitoTaskClickListener {
                 override fun onfinitoTaskUserClick(task: AssignedTask) {
-                    startActivity(Intent(requireContext(), TaskActivity::class.java))
+                    startActivity(Intent(requireContext(), TaskFinitaActivity::class.java))
                     requireActivity().finish()
                 }
             }, requireContext())

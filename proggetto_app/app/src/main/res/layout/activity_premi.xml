@@ -61,8 +61,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:text="@string/username"
-                android:textSize="16sp"
+                android:text="@string/Caregiver"
+                android:textSize="20sp"
                 android:textColor="#000000" />
 
             <ImageView
@@ -99,7 +99,7 @@
                     android:orientation="horizontal">
 
                     <FrameLayout
-                        android:id="@+id/sotto_task_fragment_container"
+                        android:id="@+id/premi_box_container"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         />
@@ -113,7 +113,7 @@
 
     <!-- ✅ Questo FrameLayout è il container per i tuoi Fragment -->
     <FrameLayout
-        android:id="@+id/sotto_task_layout_fragment_container"
+        android:id="@+id/premi_container"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="gone"

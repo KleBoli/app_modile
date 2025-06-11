@@ -339,11 +339,18 @@ class Tasks {
                     else -> {
                         val last = parts.last()
                         val rest = parts.dropLast(1)
-                        rest.joinToString(" , ") + " " + context.getString(R.string.and_connector) + " " + last
+                        rest.joinToString(" , ") + " " + " " + context.getString(R.string.and_connector)+ " " + " " + last
                     }
                 }
 
 
+                taskRef.update("tempoEsecuzioneTaskMillis", durataMillis)
+                    .addOnSuccessListener {
+                        Log.d("Firestore", "tempoEsecuzioneTask salvato: $durataMillis")
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e("Firestore", "Errore salvataggio tempoEsecuzioneTask", e)
+                    }
 
                 taskRef.update("tempoEsecuzioneTask", durataString)
                     .addOnSuccessListener {

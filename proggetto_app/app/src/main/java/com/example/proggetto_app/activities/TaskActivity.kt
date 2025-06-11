@@ -56,38 +56,36 @@ class TaskActivity : AppCompatActivity() {
         val finshTask : Button = findViewById(R.id.button_finish_task)
         val imageAssegnatoAd : ImageView = findViewById(R.id.image_assegnato_ad)
 
+        val userType = sessionManager.getUserType()
+
         if (task != null) {
             taskTitle.text = task.title.toString()
             taskDescription.text = task.description.toString()
             taskDueDate.text = getString(R.string.scadenza_task, task.dueDate)
 
-
-            if (sessionManager.getUserType() == "Caregiver") {
+            if (userType == "Caregiver") {
                 ch.getUserPfpUri(task.utente){ uri ->
                     finshTask.visibility = View.GONE
-                    deleteTask.visibility = View.VISIBLE
                     assegnatoAd.visibility = View.VISIBLE
                     assegnatoAd.text = getString(R.string.assigned_to, task.utente)
+
                     if (uri != null) {
                         Glide.with(this)
                             .load(uri)
-                            .circleCrop() // Rende l'immagine rotonda
+                            .circleCrop()
                             .into(imageAssegnatoAd)
                     } else {
-                        // Mostra immagine di default se l'uri è vuoto
                         imageAssegnatoAd.setImageResource(R.drawable.person)
                     }
                 }
             } else {
-                finshTask.visibility = View.VISIBLE
                 deleteTask.visibility = View.GONE
                 assegnatoAd.visibility = View.GONE
                 imageAssegnatoAd.visibility = View.GONE
             }
         } else {
-            // Handle case where task is null (optional)
             Toast.makeText(this, "Task non trovata", Toast.LENGTH_SHORT).show()
-            finish() // or disable UI
+            finish()
         }
 
         deleteTask.setOnClickListener {
@@ -96,7 +94,6 @@ class TaskActivity : AppCompatActivity() {
                 .setMessage("Sei sicuro di voler rimuovere l'attivita?")
                 .setPositiveButton("Sì") { _, _ ->
 
-                    // Mostra schermata di caricamento
                     val progressDialog = ProgressDialog(this)
                     progressDialog.setMessage("Rimozione task...")
                     R.style.CustomDatePickerDialog
@@ -108,25 +105,24 @@ class TaskActivity : AppCompatActivity() {
 
                     lifecycleScope.launch {
                         delay(1000)
+                        progressDialog.dismiss()
                         val intent = Intent(this@TaskActivity, MainActivity::class.java)
                         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
                         startActivity(intent)
                         finish()
                     }
-
-
                 }
                 .setNegativeButton("Annulla", null)
                 .show()
         }
 
         finshTask.setOnClickListener{
-            val task = sessionManager.getTask()
-            st.checkIfAllSottoTaskDone( task?.id,this) { allDone ->
+            val currentTask = sessionManager.getTask()
+            st.checkIfAllSottoTaskDone(currentTask?.id, this) { allDone ->
                 if (allDone) {
-                    if (task != null) {
-                        ts.changeStatusTask(task, "finito")
-                        ts.setTaskEndTime(task, this)
+                    if (currentTask != null) {
+                        ts.changeStatusTask(currentTask, "finito")
+                        ts.setTaskEndTime(currentTask, this)
                         sa.incrementaTaskFinite(sessionManager.getUsername().toString())
                         goBackToMain()
                     }
@@ -143,19 +139,18 @@ class TaskActivity : AppCompatActivity() {
                         .show()
 
                     Log.d("TASK", "Alcuni sotto-task non sono confermati")
-
                 }
             }
-
         }
 
         val backBtn : ImageButton = findViewById(R.id.back_btn_task)
 
         backBtn.setOnClickListener{
+            sessionManager.clearComingFromScaduta()
+            sessionManager.clearComingFromFinto()
             sessionManager.clearTask()
             goBackToMain()
         }
-
     }
 
     private fun goBackToMain(){

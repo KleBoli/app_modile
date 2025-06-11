@@ -50,7 +50,7 @@
                 android:layout_height="wrap_content"
                 android:text="Punteggio: 1200"
                 android:textSize="16sp"
-                android:textColor="@android:color/darker_gray" />
+                android:textColor="@color/lavender" />
         </LinearLayout>
 
         <!-- Optional badge or icon -->

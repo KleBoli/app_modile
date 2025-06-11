@@ -5,41 +5,74 @@ import com.example.proggetto_app.models.Amico
 import com.example.proggetto_app.models.Statistica
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 
 class Statistiche {
     fun scriviStatisticaSuFirestore(stat: Statistica) {
         val db = FirebaseFirestore.getInstance()
 
-        // Calcolo tempo medio fittizio (esempio statico o calcolato altrove)
-        val tempoMedio = calcolaTempoMedio(stat)
+        calcolaTempoMedioCompletamento("MarioRossi") { tempoMedio ->
+            if (tempoMedio != null) {
+                Log.d("TempoMedio", "Tempo medio fineTask: $tempoMedio ms")
 
-        val datiStatistica = hashMapOf(
-            "user" to stat.user,
-            "taskFinite" to stat.finite,
-            "taskScadute" to stat.scadute,
-            "taskIniziate" to stat.iniziate,
-            "tempoMedio" to tempoMedio
-        )
+                val datiStatistica = hashMapOf(
+                    "user" to stat.user,
+                    "taskFinite" to stat.finite,
+                    "taskScadute" to stat.scadute,
+                    "taskIniziate" to stat.iniziate,
+                    "tempoMedio" to tempoMedio
+                )
 
-        db.collection("statistiche")
-            .document(stat.user)  // <-- Qui usi username come ID del documento
-            .set(datiStatistica)
-            .addOnSuccessListener {
-                Log.d("Firestore", "Statistica aggiunta con ID: ${stat.user}")
+                db.collection("statistiche")
+                    .document(stat.user)  // <-- Qui usi username come ID del documento
+                    .set(datiStatistica)
+                    .addOnSuccessListener {
+                        Log.d("Firestore", "Statistica aggiunta con ID: ${stat.user}")
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e("Firestore", "Errore durante l'aggiunta della statistica", e)
+                    }
+            } else {
+                Log.d("TempoMedio", "Nessun dato valido per il calcolo.")
             }
-            .addOnFailureListener { e ->
-                Log.e("Firestore", "Errore durante l'aggiunta della statistica", e)
-            }
+        }
+
+
+
     }
 
     // Funzione placeholder per il tempo medio
-    fun calcolaTempoMedio(stat: Statistica): Double {
-        // Logica fittizia: puoi sostituirla con un calcolo reale se hai dati
-        return if (stat.finite > 0) {
-            15.0 // esempio: 15 minuti
-        } else {
-            0.0
-        }
+    fun calcolaTempoMedioCompletamento(username: String, onResult: (Double?) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        val tasksRef = db.collection("tasks")
+
+        tasksRef.whereEqualTo("user", username)
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                var sommaTempi = 0L
+                var count = 0
+
+                for (document in querySnapshot.documents) {
+                    val fineTask = document.getLong("tempoEsecuzioneTaskMillis")
+
+                    if (fineTask != null) {
+                        sommaTempi += fineTask
+                        count++
+                    }
+                }
+
+                if (count > 0) {
+                    val media = sommaTempi.toDouble() / count
+                    onResult(media)
+                } else {
+                    // Nessun task valido trovato
+                    onResult(null)
+                }
+            }
+            .addOnFailureListener { e ->
+                Log.e("Firestore", "Errore nel recupero dei task: ${e.message}", e)
+                onResult(null)
+            }
     }
 
 
@@ -56,18 +89,31 @@ class Statistiche {
             }
     }
 
-    fun incrementaTaskIniziate(username: String) {
+    fun aggiornaEContaTaskIniziate(username: String, onResult: (Int) -> Unit) {
         val db = FirebaseFirestore.getInstance()
-        db.collection("statistiche")
-            .document(username)
-            .update("taskIniziate", FieldValue.increment(1))
-            .addOnSuccessListener {
-                Log.d("Firestore", "taskIniziate incrementato per $username")
+
+        db.collection("tasks")
+            .whereEqualTo("user", username)
+            .whereEqualTo("status", "Iniziato")
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                val count = querySnapshot.size()
+
+                // Aggiorna il campo 'taskIniziate' in statistiche
+                db.collection("statistiche").document(username)
+                    .update("taskIniziate", count)
+                    .addOnSuccessListener {
+                        onResult(count)
+                    }
+                    .addOnFailureListener {
+                        onResult(count) // ritorna comunque il valore anche se non riesce ad aggiornare
+                    }
             }
-            .addOnFailureListener { e ->
-                Log.e("Firestore", "Errore aggiornamento taskIniziate", e)
+            .addOnFailureListener {
+                onResult(0) // in caso di errore nella query restituisce 0
             }
     }
+
 
     fun incrementaTaskScadute(username: String) {
         val db = FirebaseFirestore.getInstance()
@@ -164,6 +210,60 @@ class Statistiche {
                 }
         }
     }
+
+
+    fun aggiornaTempoMedioStatistiche(username: String) {
+        calcolaTempoMedioCompletamento(username) { tempoMedio ->
+            if (tempoMedio != null) {
+                val db = FirebaseFirestore.getInstance()
+
+                db.collection("statistiche").document(username)
+                    .update("tempoMedio", tempoMedio)
+                    .addOnSuccessListener {
+                        Log.d("Firestore", "Tempo medio aggiornato con successo")
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e("Firestore", "Errore aggiornamento tempo medio: ${e.message}")
+                    }
+            } else {
+                Log.d("Firestore", "Nessun tempo medio da aggiornare")
+            }
+        }
+    }
+
+    fun leggiTempoMedioEFormatta(username: String, onResult: (String?) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("statistiche").document(username)
+            .get()
+            .addOnSuccessListener { document ->
+                if (document.exists()) {
+                    val tempoMedio = document.getDouble("tempoMedio")
+                    if (tempoMedio != null) {
+                        val formattedTime = formatMillisToReadable(tempoMedio.toLong())
+                        onResult(formattedTime)
+                    } else {
+                        onResult(null) // Campo mancante
+                    }
+                } else {
+                    onResult(null) // Documento mancante
+                }
+            }
+            .addOnFailureListener { e ->
+                onResult(null) // Errore nella lettura
+            }
+    }
+
+
+    fun formatMillisToReadable(millis: Long): String {
+        val seconds = millis / 1000
+        val hours = seconds / 3600
+        val minutes = (seconds % 3600) / 60
+        val secs = seconds % 60
+
+        return String.format("%02d:%02d:%02d", hours, minutes, secs)
+    }
+
 
 
 }
