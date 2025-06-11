@@ -102,13 +102,19 @@ class MainActivity : AppCompatActivity() {
 
 
         ch = Chat()
-        ch.getAllOpenedChat(this, sessionManager.getUsername()!!) { chat ->
-            sessionManager.updateOpenChat(chat)
-            openChats.add(chat)
-
-            // Ora puoi accedere direttamente al fragment
-            adapter.openedChatFragment.updateChatList()
+        val username = sessionManager.getUsername()
+        if (username != null) {
+            ch.getAllOpenedChat(this, username) { chat ->
+                sessionManager.updateOpenChat(chat)
+                openChats.add(chat)
+                adapter.openedChatFragment.updateChatList()
+            }
+        } else {
+            Log.e("MainActivity", "Username nullo, impossibile caricare le chat")
+            redirectToLogin()
+            return
         }
+
 
         val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
         tabLayout.setupWithViewPager(viewPager)

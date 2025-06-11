@@ -2,10 +2,11 @@ import android.content.Context
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentPagerAdapter
+import androidx.fragment.app.FragmentStatePagerAdapter
 import com.example.proggetto_app.activities.SessionManager
 
 
-class PageAdapter(fm: FragmentManager, val context: Context) : FragmentPagerAdapter(fm) {
+class PageAdapter(fm: FragmentManager, val context: Context) : FragmentStatePagerAdapter(fm, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT) {
     private lateinit var sessionManager: SessionManager
     val openedChatFragment = OpenedChatFragment()
     val taskViewFragment = AssignedTaskFragment()

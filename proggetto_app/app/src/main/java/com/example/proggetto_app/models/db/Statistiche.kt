@@ -91,19 +91,31 @@ class Statistiche {
             .get()
             .addOnSuccessListener { document ->
                 if (document.exists()) {
-                    val statistica = Statistica(
-                        iniziate = (document.getLong("taskIniziate") ?: 0).toInt(),
-                        finite = (document.getLong("taskFinite") ?: 0).toInt(),
-                        scadute = (document.getLong("taskScadute") ?: 0).toInt(),
-                        user = document.getString("user") ?: "",
-                    )
-                    onResult(statistica)
+                    try {
+                        val statistica = Statistica(
+                            iniziate = (document.getLong("taskIniziate") ?: 0).toInt(),
+                            finite = (document.getLong("taskFinite") ?: 0).toInt(),
+                            scadute = (document.getLong("taskScadute") ?: 0).toInt(),
+                            user = document.getString("user") ?: username, // Usa username come fallback
+                        )
+                        onResult(statistica)
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        onResult(null)
+                    }
                 } else {
-                    onResult(null)
+                    // Documento non esiste, crea una statistica vuota
+                    val statisticaVuota = Statistica(
+                        iniziate = 0,
+                        finite = 0,
+                        scadute = 0,
+                        user = username
+                    )
+                    onResult(statisticaVuota)
                 }
             }
-            .addOnFailureListener {
-                it.printStackTrace()
+            .addOnFailureListener { exception ->
+                exception.printStackTrace()
                 onResult(null)
             }
     }

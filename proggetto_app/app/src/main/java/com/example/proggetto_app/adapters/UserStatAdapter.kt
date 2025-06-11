@@ -9,11 +9,13 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.adapters.UserStatAdapter.UserStatViewHolder
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.Statistica
+import com.example.proggetto_app.models.db.Chat
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -39,12 +41,15 @@ class UserStatAdapter(
 
     override fun getItemCount(): Int = userStats.size
 
+
+
     @SuppressLint("NotifyDataSetChanged")
     fun updateStats(newStats: List<Statistica>) {
         userStats.clear()
         userStats.addAll(newStats)
         notifyDataSetChanged()
     }
+
 
     inner class UserStatViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val profileName: TextView = itemView.findViewById(R.id.profileNameStat)
@@ -53,16 +58,32 @@ class UserStatAdapter(
         private val card: CardView = itemView.findViewById(R.id.profileCardStat)
 
         fun bind(stat: Statistica) {
-            profileName.text = stat.user
+            if (SessionManager(itemView.context).getUserType().toString() == "Utente") {
+                profileName.text = itemView.context.getString(R.string.label_you)
+            } else {
+                profileName.text = stat.user
+            }
+
             val score = stat.finite * 10 + stat.iniziate * 5 - stat.scadute * 2
             profileScore.text = "Punteggio: $score"
+
+            Chat().getUserPfpUri(stat.user){ uri ->
+                if (uri != null) {
+                    Glide.with(itemView.context)
+                        .load(uri)
+                        .circleCrop() // Rende l'immagine rotonda
+                        .into(profileImage)
+                } else {
+                    // Mostra immagine di default se l'uri è vuoto
+                    profileImage.setImageResource(R.drawable.person)
+                }
+            }
 
             card.setOnClickListener {
                 onUserStatClickListener.onUserClick(stat)
             }
 
-            // TODO: carica immagine da URI se disponibile (con Glide/Picasso)
-            // Glide.with(context).load(stat.uri).into(profileImage)
+
         }
     }
 }

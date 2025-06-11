@@ -57,7 +57,7 @@
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/label_task_assegnato_ad"
+                android:id="@+id/label_premi_caregiver"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -66,7 +66,7 @@
                 android:textColor="#000000" />
 
             <ImageView
-                android:id="@+id/image_user_premi"
+                android:id="@+id/image_caregiver_premi"
                 android:layout_width="100dp"
                 android:layout_height="100dp"
                 android:layout_gravity="center"
@@ -74,18 +74,6 @@
                 android:src="@android:drawable/ic_menu_camera"
                 android:scaleType="centerCrop"
                 android:background="@drawable/circular_image" />
-
-            <TextView
-                android:id="@+id/label_task_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Title"
-                android:textSize="23sp"
-                android:textColor="#000000" />
-
-
-
 
             <TextView
                 android:id="@+id/lista_sotto_attivita"

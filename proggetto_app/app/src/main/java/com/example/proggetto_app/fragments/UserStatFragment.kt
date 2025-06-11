@@ -24,55 +24,121 @@ import com.example.proggetto_app.models.db.Statistiche
 import com.example.proggetto_app.models.db.Tasks
 import com.google.firebase.firestore.ListenerRegistration
 
-
 class UserStatFragment : Fragment(R.layout.view_user_box_stat_fragment) {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var userStatAdapter: UserStatAdapter
     private lateinit var sessionManager: SessionManager
-
-    private val userStats: MutableList<Statistica> = mutableListOf()
+    private var isDataLoaded = false
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        recyclerView = view.findViewById(R.id.view_user_box_stat_fragment)
+        recyclerView = view.findViewById(R.id.recyclerUserStats)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
 
         sessionManager = SessionManager(requireContext())
-        val username = sessionManager.getUsername() ?: return
 
-        // 1) Prendi la lista amici
-        SendFriendReq().getListaAmici(username) { amiciList ->
+        // Inizializza l'adapter subito
+        initializeAdapter()
 
-            if (amiciList.isEmpty()) {
-                // Nessun amico trovato, mostra lista vuota
-                updateRecyclerView(emptyList())
-                return@getListaAmici
+        // Carica i dati
+        loadStats()
+    }
+
+    private fun initializeAdapter() {
+        userStatAdapter = UserStatAdapter(mutableListOf(), object : UserStatAdapter.OnUserStatClickListener {
+            override fun onUserClick(stat: Statistica) {
+                SessionManager(requireContext()).setSingleSingleStat(stat)
+                startActivity(Intent(requireContext(), StatisticheActivity::class.java))
             }
+        }, requireContext())
+        recyclerView.adapter = userStatAdapter
+    }
 
-            // 2) Prendi statistiche di tutti gli amici
-           Statistiche().getStatisticheUtenti(amiciList, onResult = { statistiche ->
-                updateRecyclerView(statistiche)
-            }, onError = { e ->
-                Toast.makeText(requireContext(), "Errore caricamento statistiche: ${e.message}", Toast.LENGTH_SHORT).show()
-                updateRecyclerView(emptyList())
-            })
+    private fun loadStats() {
+        val username = sessionManager.getUsername() ?: return
+        val type = sessionManager.getUserType() ?: return
+
+        if (type == "Caregiver") {
+            // 1) Prendi la lista amici
+            SendFriendReq().getListaAmici(username) { amiciList ->
+                if (amiciList.isEmpty()) {
+                    // Nessun amico trovato, mostra lista vuota
+                    updateRecyclerView(emptyList())
+                    return@getListaAmici
+                }
+
+                // 2) Prendi statistiche di tutti gli amici
+                Statistiche().getStatisticheUtenti(amiciList, onResult = { statistiche ->
+                    updateRecyclerView(statistiche)
+                    isDataLoaded = true
+                }, onError = { e ->
+                    Toast.makeText(requireContext(), "Errore caricamento statistiche: ${e.message}", Toast.LENGTH_SHORT).show()
+                    updateRecyclerView(emptyList())
+                    isDataLoaded = true
+                })
+            }
+        } else if (type == "Utente") {
+            // Per gli utenti, mostra solo la propria statistica
+            Statistiche().leggiStatistica(username) { statistica ->
+                if (statistica != null) {
+                    // Converti la singola statistica in una lista con un elemento
+                    updateRecyclerView(listOf(statistica))
+                } else {
+                    // Se non c'è statistica, mostra lista vuota
+                    updateRecyclerView(emptyList())
+                }
+                isDataLoaded = true
+            }
+        }
+    }
+
+    private fun refreshStats() {
+        val username = sessionManager.getUsername() ?: return
+        val type = sessionManager.getUserType() ?: return
+
+        if (type == "Caregiver") {
+            SendFriendReq().getListaAmici(username) { amiciList ->
+                if (amiciList.isEmpty()) {
+                    updateRecyclerView(emptyList())
+                    return@getListaAmici
+                }
+                Statistiche().getStatisticheUtenti(amiciList, onResult = { statistiche ->
+                    updateRecyclerView(statistiche)
+                }, onError = { e ->
+                    Toast.makeText(requireContext(), "Errore caricamento statistiche: ${e.message}", Toast.LENGTH_SHORT).show()
+                    updateRecyclerView(emptyList())
+                })
+            }
+        } else if (type == "Utente") {
+            Statistiche().leggiStatistica(username) { statistica ->
+                if (statistica != null) {
+                    updateRecyclerView(listOf(statistica))
+                } else {
+                    updateRecyclerView(emptyList())
+                }
+            }
         }
     }
 
     private fun updateRecyclerView(statistiche: List<Statistica>) {
-        if (!::userStatAdapter.isInitialized) {
-            userStatAdapter = UserStatAdapter(userStats, object : UserStatAdapter.OnUserStatClickListener {
-                override fun onUserClick(stat: Statistica) {
-                    SessionManager(requireContext()).setSingleSingleStat(stat)
-                    startActivity(Intent(requireContext(), StatisticheActivity::class.java))
-                    requireActivity().finish()
-                }
-            }, requireContext())
-            recyclerView.adapter = userStatAdapter
-        }
         userStatAdapter.updateStats(statistiche)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Ricarica i dati quando il fragment diventa visibile
+        if (isDataLoaded) {
+            refreshStats()
+        }
+    }
+
+    override fun setUserVisibleHint(isVisibleToUser: Boolean) {
+        super.setUserVisibleHint(isVisibleToUser)
+        if (isVisibleToUser && isResumed) {
+            refreshStats()
+        }
     }
 
 }

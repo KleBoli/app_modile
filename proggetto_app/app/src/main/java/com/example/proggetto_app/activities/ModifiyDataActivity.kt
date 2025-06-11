@@ -36,17 +36,15 @@ class ModifiyDataActivity : AppCompatActivity() {
     private var imageUri: Uri? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_create_account)
+        setContentView(R.layout.activity_modify_data)
 
         val labelUsername : TextView = findViewById(R.id.label_username)
-        val labelCategoria : TextView = findViewById(R.id.label_categoria)
-        val layoutCategoria : LinearLayout = findViewById(R.id.layout_scegli_categoria)
         val usernameField : EditText = findViewById(R.id.username_field)
         val backbtn : Button = findViewById(R.id.button_indietro)
-        labelCategoria.visibility = View.GONE
+
         labelUsername.visibility = View.GONE
         usernameField.visibility = View.GONE
-        layoutCategoria.visibility = View.GONE
+
         val editNome : EditText = findViewById(R.id.name_field)
         val editSurname : EditText = findViewById(R.id.surname_field)
         val editPhone : EditText = findViewById(R.id.phone_field)

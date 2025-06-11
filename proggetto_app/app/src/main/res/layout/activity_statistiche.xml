@@ -66,7 +66,7 @@
                 android:textColor="#000000" />
 
             <ImageView
-                android:id="@+id/image_user_premi"
+                android:id="@+id/image_user_stat"
                 android:layout_width="100dp"
                 android:layout_height="100dp"
                 android:layout_gravity="center"
@@ -203,7 +203,7 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="@string/Tempo_medio_attivia"
-                android:textSize="15sp"
+                android:textSize="18sp"
                 android:textColor="@color/main_theme_dark"
                 android:layout_marginTop="10dp" />
 
@@ -214,7 +214,8 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
                 android:text="@string/assegna_premio"
-                android:layout_marginTop="15dp"
+                android:textSize="20sp"
+                android:layout_marginTop="40dp"
                 android:theme="@style/AppTheme"
                 android:textColor="@color/white"
                 android:backgroundTint="@color/main_theme_light" />
