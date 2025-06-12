@@ -5,6 +5,7 @@ data class MessageOpenChatBox(
     var lastMessage: String,
     var time: String,
     var uri: String,
-    var id: String
+    var id: String,
+    var unreadCount : Int = 0
 )
 

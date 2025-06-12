@@ -45,6 +45,23 @@
                     android:textColor="@color/main_theme_dark"
                     tools:text="User name" />
 
+                <!-- Contatore accanto al nome -->
+                <TextView
+                    android:id="@+id/unread_count_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_toEndOf="@id/user_name_text_opened_chat"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/circle_red_badge"
+                    android:padding="4dp"
+                    android:textColor="@android:color/white"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:minWidth="24dp"
+                    android:layout_marginTop="3dp"
+                    android:gravity="center"
+                    tools:visibility="visible" />
+
                 <TextView
                     android:id="@+id/last_message_time_text"
                     android:layout_width="wrap_content"

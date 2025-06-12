@@ -22,11 +22,16 @@ import java.util.Locale
 class UserStatAdapter(
     private val userStats: MutableList<Statistica>,
     private val onUserStatClickListener: OnUserStatClickListener,
+    private val modifyStatClick: OnUserStatModifyClickListener,
     private val context: Context
 ) : RecyclerView.Adapter<UserStatAdapter.UserStatViewHolder>() {
 
     interface OnUserStatClickListener {
         fun onUserClick(stat: Statistica)
+    }
+
+    interface OnUserStatModifyClickListener {
+        fun onUserModifyClick(stat: Statistica)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserStatViewHolder {
@@ -84,6 +89,10 @@ class UserStatAdapter(
 
             card.setOnClickListener {
                 onUserStatClickListener.onUserClick(stat)
+            }
+
+            scoreIcon.setOnClickListener{
+                modifyStatClick.onUserModifyClick(stat)
             }
 
 

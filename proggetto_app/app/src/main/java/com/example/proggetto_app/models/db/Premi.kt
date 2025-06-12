@@ -175,4 +175,19 @@ class Premi {
                 onFailure(exception)
             }
     }
+
+    fun getPremiByUsername(username: String, onResult: (List<Premio>) -> Unit, onError: (Exception) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        db.collection("users")
+            .document(username)
+            .collection("premi")
+            .get()
+            .addOnSuccessListener { result ->
+                val premiList = result.mapNotNull { it.toObject(Premio::class.java) }
+                onResult(premiList)
+            }
+            .addOnFailureListener { exception ->
+                onError(exception)
+            }
+    }
 }

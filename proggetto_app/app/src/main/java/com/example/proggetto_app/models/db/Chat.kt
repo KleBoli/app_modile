@@ -125,7 +125,8 @@ class Chat {
                     val messageEntry = hashMapOf(
                         "sender" to user1,
                         "message" to message,
-                        "timeStamp" to FieldValue.serverTimestamp() // Use Firestore server timestamp
+                        "timeStamp" to FieldValue.serverTimestamp(), // Use Firestore server timestamp
+                        "isRead" to false
                     )
 
                     // Add the message to the "messages" subcollection
@@ -347,37 +348,43 @@ class Chat {
                         }
                     } ?: ""
 
-                    // 🔍 Ottieni l'immagine profilo dell'altro utente
-                    db.collection("users")
-                        .document(otherUser)
-                        .get()
-                        .addOnSuccessListener { userDoc ->
-                            val profilePicUrl = userDoc.getString("profilePicUrl") ?: ""
+                    // 🔁 Ottieni i messaggi non letti prima di completare l'oggetto
+                    getUnreadMessageCount(chatroomId, utente) { unreadCount ->
+                        // 🔍 Ottieni anche immagine profilo dell'altro utente
+                        db.collection("users")
+                            .document(otherUser)
+                            .get()
+                            .addOnSuccessListener { userDoc ->
+                                val profilePicUrl = userDoc.getString("profilePicUrl") ?: ""
 
-                            val chat = MessageOpenChatBox(
-                                username = otherUser,
-                                lastMessage = lastMessage,
-                                time = formattedTime,
-                                uri = profilePicUrl,
-                                id = chatroomId
-                            )
+                                val chat = MessageOpenChatBox(
+                                    username = otherUser,
+                                    lastMessage = lastMessage,
+                                    time = formattedTime,
+                                    uri = profilePicUrl,
+                                    id = chatroomId,
+                                    unreadCount = unreadCount
+                                )
 
-                            callback(chat)
-                        }
-                        .addOnFailureListener { e ->
-                            // Se non riesce a caricare l'immagine, fallback vuoto
-                            val chat = MessageOpenChatBox(
-                                username = otherUser,
-                                lastMessage = lastMessage,
-                                time = formattedTime,
-                                uri = "",
-                                id = chatroomId
-                            )
-                            callback(chat)
-                        }
+                                callback(chat)
+                            }
+                            .addOnFailureListener {
+                                // Fallback se non carica immagine profilo
+                                val chat = MessageOpenChatBox(
+                                    username = otherUser,
+                                    lastMessage = lastMessage,
+                                    time = formattedTime,
+                                    uri = "",
+                                    id = chatroomId,
+                                    unreadCount = unreadCount
+                                )
+                                callback(chat)
+                            }
+                    }
                 }
             }
     }
+
 
 
 
@@ -512,6 +519,72 @@ class Chat {
                 //res(null)
             }
     }
+
+
+    fun markMessagesAsRead(chatroomId: String, currentUsername: String) {
+        val db = FirebaseFirestore.getInstance()
+
+        // Primo passo: recupera tutti i messaggi non letti
+        db.collection("chatrooms")
+            .document(chatroomId)
+            .collection("messages")
+            .whereEqualTo("isRead", false)
+            .get()
+            .addOnSuccessListener { result ->
+                val unreadMessages = result.filter { it.getString("sender") != currentUsername }
+
+                if (unreadMessages.isEmpty()) {
+                    android.util.Log.d("ChatAdapter", "Nessun messaggio non letto da aggiornare")
+                    return@addOnSuccessListener
+                }
+
+                val batch = db.batch()
+
+                for (document in unreadMessages) {
+                    val messageRef = db.collection("chatrooms")
+                        .document(chatroomId)
+                        .collection("messages")
+                        .document(document.id)
+
+                    batch.update(messageRef, "isRead", true)
+                }
+
+                batch.commit()
+                    .addOnSuccessListener {
+                        android.util.Log.d("ChatAdapter", "Messaggi segnati come letti per $chatroomId")
+                    }
+                    .addOnFailureListener { e ->
+                        android.util.Log.e("ChatAdapter", "Errore nel segnare messaggi come letti", e)
+                    }
+            }
+            .addOnFailureListener { e ->
+                android.util.Log.e("ChatAdapter", "Errore nel recuperare messaggi non letti", e)
+            }
+    }
+
+
+    fun getUnreadMessageCount(
+        chatroomId: String,
+        currentUsername: String,
+        callback: (Int) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("chatrooms")
+            .document(chatroomId)
+            .collection("messages")
+            .whereEqualTo("isRead", false)
+            .get()
+            .addOnSuccessListener { result ->
+                val count = result.count { it.getString("sender") != currentUsername }
+                callback(count)
+            }
+            .addOnFailureListener { e ->
+                android.util.Log.e("ChatAdapter", "Errore nel contare i messaggi non letti", e)
+                callback(0) // fallback in caso di errore
+            }
+    }
+
 
 
 

@@ -40,12 +40,13 @@
             android:layout_centerVertical="true" />
     </RelativeLayout>
 
-    <!-- Main ScrollView positioned below toolbar -->
-    <ScrollView
+    <!-- Main content in NestedScrollView invece di ScrollView -->
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:background="@color/white"
         android:padding="16dp"
+        android:fillViewport="true"
         app:layout_constraintTop_toBottomOf="@id/toolbar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -116,27 +117,12 @@
                 android:layout_marginTop="23dp"
                 android:layout_marginBottom="4dp"/>
 
-            <HorizontalScrollView
+            <!-- Container per il fragment delle sotto-task -->
+            <FrameLayout
+                android:id="@+id/sotto_task_fragment_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fillViewport="true"
-                android:scrollbars="none"
-                android:layout_marginBottom="16dp">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <FrameLayout
-                        android:id="@+id/sotto_task_fragment_container"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        />
-
-                    <!-- Aggiungi altro contenuto se necessario -->
-                </LinearLayout>
-            </HorizontalScrollView>
+                android:layout_marginBottom="20dp" />
 
             <Button
                 android:id="@+id/deleteTask"
@@ -158,9 +144,9 @@
                 android:textColor="@color/white"
                 android:backgroundTint="@color/main_theme_light" />
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
-    <!-- ✅ Questo FrameLayout è il container per i tuoi Fragment -->
+    <!-- Container per i Fragment overlay -->
     <FrameLayout
         android:id="@+id/sotto_task_layout_fragment_container"
         android:layout_width="0dp"

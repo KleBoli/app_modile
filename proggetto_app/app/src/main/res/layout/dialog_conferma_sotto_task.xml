@@ -60,7 +60,7 @@
             <Button
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
-                android:text="@string/sotto_attivita_conclusa"
+                android:text="@string/chiudi_sooto_task"
                 android:id="@+id/conferma_sotto_task_concluso"
                 android:textSize="18sp"
                 android:textColor="@color/white"

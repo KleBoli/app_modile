@@ -82,6 +82,8 @@ class ChatRoomActivity : AppCompatActivity() {
                     chatFragment.onNewMessage(it.text, it.whichUser, it.timestamp)
                 }
             }
+
+            ch.markMessagesAsRead(sessionManager.getChatRoomId().toString(), sessionManager.getUsername().toString())
         }
 
 

@@ -100,9 +100,22 @@ class CreateAccountActivity : AppCompatActivity() {
 
         val buttonCreate: Button = findViewById<Button>(R.id.button_create)
         buttonCreate.setOnClickListener {
-            //buttonCreate.isEnabled = false
-            writeNewUserOnDb()
+            val username = editTextUsername.text.toString().trim()
+
+            if (username.isEmpty()) {
+                Toast.makeText(this, "Inserisci uno username", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            checkIfUsernameExists(username) { exists ->
+                if (exists) {
+                    Toast.makeText(this, "Username già esistente. Scegli un altro username.", Toast.LENGTH_LONG).show()
+                } else {
+                    writeNewUserOnDb()
+                }
+            }
         }
+
 
         val btnBack : Button = findViewById<Button>(R.id.button_indietro)
         btnBack.setOnClickListener{
@@ -307,6 +320,23 @@ class CreateAccountActivity : AppCompatActivity() {
         val matcher = pattern.matcher(password)
         return matcher.matches()
     }
+
+
+    private fun checkIfUsernameExists(username: String, onResult: (Boolean) -> Unit) {
+        val db = FirebaseFirestore.getInstance()
+        db.collection("users")
+            .document(username)
+            .get()
+            .addOnSuccessListener { document ->
+                onResult(document.exists()) // true se esiste, false altrimenti
+            }
+            .addOnFailureListener { exception ->
+                Log.e(TAG, "Errore durante il controllo dello username: ${exception.message}")
+                Toast.makeText(this, "Errore nel controllo username", Toast.LENGTH_SHORT).show()
+                onResult(true) // Per sicurezza, consideralo esistente in caso di errore
+            }
+    }
+
 
 
 

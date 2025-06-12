@@ -1,0 +1,30 @@
+package com.example.proggetto_app.adapters
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.recyclerview.widget.RecyclerView
+import com.example.proggetto_app.models.Premio
+import com.example.proggetto_app.R
+
+class DeletePremioAdapter (private val premiList: List<Premio>) : RecyclerView.Adapter<DeletePremioAdapter.PremioViewHolder>() {
+
+    inner class PremioViewHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val titolo = view.findViewById<TextView>(R.id.titoloPremioDaCancellare)
+        val scadenza = view.findViewById<TextView>(R.id.scadenzaPremio)
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PremioViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_delete_premio, parent, false)
+        return PremioViewHolder(view)
+    }
+
+    override fun onBindViewHolder(holder: PremioViewHolder, position: Int) {
+        val premio = premiList[position]
+        holder.titolo.text = premio.titolo
+        holder.scadenza.text = "Da consumare entro: ${premio.dataScadenza}"
+    }
+
+    override fun getItemCount(): Int = premiList.size
+}

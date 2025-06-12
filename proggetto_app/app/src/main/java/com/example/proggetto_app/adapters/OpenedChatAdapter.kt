@@ -46,17 +46,25 @@ class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
 
     inner class OpenedChatViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val usernameText: TextView = itemView.findViewById(R.id.user_name_text_opened_chat)
-        private val messageText: TextView = itemView.findViewById(R.id.last_message_text)
+        private val lastmessageText: TextView = itemView.findViewById(R.id.last_message_text)
         private val timeText: TextView = itemView.findViewById(R.id.last_message_time_text)
         private val openChatChoosen: View = itemView.findViewById(R.id.open_chat_choosen)
         private val imageIconeOpenChatBox : ImageView = itemView.findViewById<ImageView>(R.id.imageProfilePicChat)
         private val cancelChatBox : ImageView = itemView.findViewById(R.id.cancelChat)
+        private val unread_msg : TextView = itemView.findViewById(R.id.unread_count_badge)
 
         fun bind(data: MessageOpenChatBox) {
             var sessionManager: SessionManager
             usernameText.text = data.username
-            messageText.text = data.lastMessage
+            lastmessageText.text = data.lastMessage
             timeText.text = data.time
+            if (data.unreadCount == 0){
+                unread_msg.background = null
+                unread_msg.text = ""
+            }else{
+                unread_msg.setBackgroundResource(R.drawable.circle_red_badge)
+                unread_msg.text = data.unreadCount.toString()
+            }
             val position = adapterPosition
             // Carica immagine con Glide
             if (data.uri.isNotEmpty()) {

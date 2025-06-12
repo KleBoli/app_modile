@@ -35,6 +35,8 @@ class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
         st = SottoTasks()
 
         recyclerView?.layoutManager = LinearLayoutManager(requireContext())
+        recyclerView?.isNestedScrollingEnabled = false
+
         sottoTaskAdapter = SottoTaskAdapter(mutableListOf(),
             object : SottoTaskAdapter.OnSottoTaskClickListener {
                 override fun onSottoTaskUserClick(sottotask: SottoTask) {

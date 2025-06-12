@@ -1,28 +1,21 @@
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.R
-import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.activities.StatisticheActivity
-import com.example.proggetto_app.activities.TaskActivity
-import com.example.proggetto_app.adapters.AssignedTaskAdapter
+import com.example.proggetto_app.adapters.DeletePremioAdapter
 import com.example.proggetto_app.adapters.UserStatAdapter
-import com.example.proggetto_app.fragments.MakeTaskFragment
-import com.example.proggetto_app.models.AssignedTask
+import com.example.proggetto_app.fragments.DeletePremioFragment
 import com.example.proggetto_app.models.Statistica
+import com.example.proggetto_app.models.db.Premi
 import com.example.proggetto_app.models.db.SendFriendReq
-import com.example.proggetto_app.models.db.SottoTasks
 import com.example.proggetto_app.models.db.Statistiche
-import com.example.proggetto_app.models.db.Tasks
-import com.google.firebase.firestore.ListenerRegistration
 
 class UserStatFragment : Fragment(R.layout.view_user_box_stat_fragment) {
 
@@ -47,12 +40,19 @@ class UserStatFragment : Fragment(R.layout.view_user_box_stat_fragment) {
     }
 
     private fun initializeAdapter() {
-        userStatAdapter = UserStatAdapter(mutableListOf(), object : UserStatAdapter.OnUserStatClickListener {
+        userStatAdapter = UserStatAdapter(mutableListOf(),
+            object : UserStatAdapter.OnUserStatClickListener {
             override fun onUserClick(stat: Statistica) {
                 SessionManager(requireContext()).setSingleSingleStat(stat)
                 startActivity(Intent(requireContext(), StatisticheActivity::class.java))
             }
-        }, requireContext())
+        },
+            object : UserStatAdapter.OnUserStatModifyClickListener {
+                override fun onUserModifyClick(stat: Statistica) {
+                    showPremiFragment(stat)
+                }
+            },
+            requireContext())
         recyclerView.adapter = userStatAdapter
     }
 
@@ -140,5 +140,16 @@ class UserStatFragment : Fragment(R.layout.view_user_box_stat_fragment) {
             refreshStats()
         }
     }
+
+    private fun showPremiFragment(statistica: Statistica) {
+        val premiFragment = DeletePremioFragment.newInstance(statistica.user)
+
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.fragmetn_score_container, premiFragment) // Sostituisci con il tuo container ID
+            .addToBackStack("PremiAssegnatiFragment")
+            .commit()
+    }
+
+
 
 }
