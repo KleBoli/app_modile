@@ -30,7 +30,10 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
     private lateinit var st: SottoTasks
     private lateinit var sa: Statistiche
     private val assignedTasks: MutableList<AssignedTask> = mutableListOf()
-    private var listenerRegistration: ListenerRegistration? = null
+    private var userTasksListenerInAttesa: ListenerRegistration? = null
+    private var userTasksListenerIniziato: ListenerRegistration? = null
+    private var caregiverTasksListenerInAttesa: ListenerRegistration? = null
+    private var caregiverTasksListenerIniziato: ListenerRegistration? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -44,7 +47,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
 
         // Initialize adapter
         assignedTaskAdapter = AssignedTaskAdapter(
-            assignedTasks, // Usa la lista che viene aggiornata dal listener
+            assignedTasks,
             object : AssignedTaskAdapter.OnAssignedTaskClickListener {
                 override fun onAssignedTaskUserClick(task: AssignedTask) {
                     if (sessionManager.getUserType() == "Utente") {
@@ -70,9 +73,14 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
                             sessionManager.setSottoTasks(listTask)
                             sessionManager.setTask(
                                 AssignedTask(
-                                    task.id.toString(), task.title.toString(), task.description.toString(),
-                                    task.dueDate.toString(), task.status.toString(), task.utente.toString(),
-                                    task.parallelo, ""
+                                    task.id.toString(),
+                                    task.title.toString(),
+                                    task.description.toString(),
+                                    task.dueDate.toString(),
+                                    task.status.toString(),
+                                    task.utente.toString(),
+                                    task.parallelo,
+                                    ""
                                 )
                             )
                             val makeTaskFragment = MakeTaskFragment()
@@ -80,7 +88,11 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
                         },
                         onError = { exception ->
                             Log.e("SottoTask", "Errore nel recupero delle sotto-task", exception)
-                            Toast.makeText(requireContext(), "Errore nel caricamento delle sotto-task", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                requireContext(),
+                                "Errore nel caricamento delle sotto-task",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     )
                 }
@@ -89,21 +101,35 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
         )
         recyclerView.adapter = assignedTaskAdapter
 
-        // Avvia il listener per i task
-        loadAssignedTasks()
-        //listenForUserTasks(sessionManager.getUsername().toString())
+        // Avvia il listener real-time per i task
+        setupTaskListeners()
     }
 
-    private fun loadAssignedTasks() {
-        val ts = Tasks()
-        ts.getPendingOrStartedTasks(sessionManager.getUsername().toString()) { tasks ->
-            assignedTaskAdapter.updateTasks(tasks)
-        }
-    }
-
-    private fun listenForUserTasks(username: String) {
+    private fun setupTaskListeners() {
+        val username = sessionManager.getUsername().toString()
         val db = FirebaseFirestore.getInstance()
         val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+
+        // Combina i risultati di entrambi i listener
+        val allTasks = mutableSetOf<AssignedTask>()
+
+        fun updateUI() {
+            // Filtra solo task con status "In attesa" o "Iniziato"
+            val filteredTasks = allTasks.filter { task ->
+                task.status.lowercase() in listOf(
+                    "in attesa",
+                    "iniziato",
+                    "not started",
+                    "in progress"
+                )
+            }.sortedBy { it.dueDate }
+
+            Log.d(
+                "TaskListener",
+                "Aggiornamento UI con ${filteredTasks.size} task (solo In attesa/Iniziato)"
+            )
+            assignedTaskAdapter.updateTasks(filteredTasks)
+        }
 
         fun processTask(doc: com.google.firebase.firestore.DocumentSnapshot): AssignedTask? {
             return try {
@@ -117,21 +143,18 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
                     null
                 }
 
-                // Aggiorna automaticamente i task scaduti
-                val finalStatus = if (dueDate != null && dueDate.before(Date()) &&
-                    currentStatus != "scaduto" && currentStatus != "finito") {
-                    // Aggiorna Firestore
-                    db.collection("tasks").document(id)
-                        .update("status", "scaduto")
-                        .addOnSuccessListener {
-                            Log.d("Firestore", "Task $id aggiornato a 'scaduto'")
-                        }
-                        .addOnFailureListener {
-                            Log.e("Firestore", "Errore aggiornamento status per $id", it)
-                        }
-                    "scaduto"
-                } else {
-                    currentStatus
+                // Non aggiornare automaticamente i task scaduti - mantieni solo In attesa/Iniziato
+                val finalStatus = currentStatus
+
+                // Salta i task che non sono "In attesa" o "Iniziato"
+                if (finalStatus.lowercase() !in listOf(
+                        "in attesa",
+                        "iniziato",
+                        "not started",
+                        "in progress"
+                    )
+                ) {
+                    return null
                 }
 
                 AssignedTask(
@@ -140,7 +163,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
                     description = doc.getString("description") ?: "",
                     dueDate = dueDateStr,
                     status = finalStatus,
-                    utente = doc.getString("user") ?: "", // Usa "user" invece di "utente"
+                    utente = doc.getString("user") ?: "",
                     parallelo = doc.getBoolean("parallelo") ?: true,
                     tempoEsecuzioneTask = doc.getString("tempoEsecuzioneTask") ?: ""
                 )
@@ -150,64 +173,200 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
             }
         }
 
-        // Listener per task dell'utente
-        val userTasksListener = db.collection("tasks")
+        // Lista degli status validi
+        val validStatuses =
+            listOf("In attesa", "Iniziato", "in attesa", "iniziato", "not started", "in progress")
+
+        // Listener per task dell'utente (dove l'utente è assegnatario)
+        // Filtriamo per status "In attesa"
+        var userTasksListenerInAttesa = db.collection("tasks")
             .whereEqualTo("user", username)
+            .whereIn("status", listOf("In attesa", "in attesa", "not started"))
             .addSnapshotListener { snapshots, error ->
                 if (error != null) {
-                    Log.e("TaskListener", "Errore durante il listening user tasks", error)
+                    Log.e(
+                        "TaskListener",
+                        "Errore durante il listening user tasks (In attesa)",
+                        error
+                    )
                     return@addSnapshotListener
                 }
 
-                Log.d("TaskListener", "Ricevuti ${snapshots?.documents?.size ?: 0} user tasks")
-                updateTasksList(snapshots?.documents ?: emptyList(), ::processTask)
+                Log.d(
+                    "TaskListener",
+                    "Ricevuti ${snapshots?.documents?.size ?: 0} user tasks (In attesa)"
+                )
+
+                // Rimuovi i task precedenti "In attesa" di questo utente
+                allTasks.removeIf {
+                    it.utente == username && it.status.lowercase() in listOf(
+                        "in attesa",
+                        "not started"
+                    )
+                }
+
+                // Aggiungi i nuovi task
+                snapshots?.documents?.forEach { doc ->
+                    val task = processTask(doc)
+                    if (task != null && task.status.lowercase() in listOf(
+                            "in attesa",
+                            "not started"
+                        )
+                    ) {
+                        allTasks.add(task)
+                    }
+                }
+
+                updateUI()
             }
+
+        // Listener per task dell'utente (dove l'utente è assegnatario)
+        // Filtriamo per status "Iniziato"
+        var userTasksListenerIniziato = db.collection("tasks")
+            .whereEqualTo("user", username)
+            .whereIn("status", listOf("Iniziato", "iniziato", "in progress"))
+            .addSnapshotListener { snapshots, error ->
+                if (error != null) {
+                    Log.e(
+                        "TaskListener",
+                        "Errore durante il listening user tasks (Iniziato)",
+                        error
+                    )
+                    return@addSnapshotListener
+                }
+
+                Log.d(
+                    "TaskListener",
+                    "Ricevuti ${snapshots?.documents?.size ?: 0} user tasks (Iniziato)"
+                )
+
+                // Rimuovi i task precedenti "Iniziato" di questo utente
+                allTasks.removeIf {
+                    it.utente == username && it.status.lowercase() in listOf(
+                        "iniziato",
+                        "in progress"
+                    )
+                }
+
+                // Aggiungi i nuovi task
+                snapshots?.documents?.forEach { doc ->
+                    val task = processTask(doc)
+                    if (task != null && task.status.lowercase() in listOf(
+                            "iniziato",
+                            "in progress"
+                        )
+                    ) {
+                        allTasks.add(task)
+                    }
+                }
+
+                updateUI()
+            }
+
+        // Salva i listener
+        userTasksListenerInAttesa = userTasksListenerInAttesa
+        userTasksListenerIniziato = userTasksListenerIniziato
 
         // Listener per task dove l'utente è caregiver
-        val caregiverTasksListener = db.collection("tasks")
-            .whereEqualTo("caregiver", username)
-            .addSnapshotListener { snapshots, error ->
-                if (error != null) {
-                    Log.e("TaskListener", "Errore durante il listening caregiver tasks", error)
-                    return@addSnapshotListener
+        if (sessionManager.getUserType() == "Caregiver") {
+            // Listener per task del caregiver - "In attesa"
+            caregiverTasksListenerInAttesa = db.collection("tasks")
+                .whereEqualTo("caregiver", username)
+                .whereIn("status", listOf("In attesa", "in attesa", "not started"))
+                .addSnapshotListener { snapshots, error ->
+                    if (error != null) {
+                        Log.e(
+                            "TaskListener",
+                            "Errore durante il listening caregiver tasks (In attesa)",
+                            error
+                        )
+                        return@addSnapshotListener
+                    }
+
+                    Log.d(
+                        "TaskListener",
+                        "Ricevuti ${snapshots?.documents?.size ?: 0} caregiver tasks (In attesa)"
+                    )
+
+                    // Rimuovi i task precedenti "In attesa" dove questo utente è caregiver
+                    allTasks.removeIf { task ->
+                        task.utente != username && task.status.lowercase() in listOf(
+                            "in attesa",
+                            "not started"
+                        )
+                    }
+
+                    // Aggiungi i nuovi task
+                    snapshots?.documents?.forEach { doc ->
+                        val task = processTask(doc)
+                        if (task != null && task.status.lowercase() in listOf(
+                                "in attesa",
+                                "not started"
+                            )
+                        ) {
+                            allTasks.add(task)
+                        }
+                    }
+
+                    updateUI()
                 }
 
-                Log.d("TaskListener", "Ricevuti ${snapshots?.documents?.size ?: 0} caregiver tasks")
-                updateTasksList(snapshots?.documents ?: emptyList(), ::processTask)
-            }
+            // Listener per task del caregiver - "Iniziato"
+            caregiverTasksListenerIniziato = db.collection("tasks")
+                .whereEqualTo("caregiver", username)
+                .whereIn("status", listOf("Iniziato", "iniziato", "in progress"))
+                .addSnapshotListener { snapshots, error ->
+                    if (error != null) {
+                        Log.e(
+                            "TaskListener",
+                            "Errore durante il listening caregiver tasks (Iniziato)",
+                            error
+                        )
+                        return@addSnapshotListener
+                    }
 
-        // Salva i listener per rimuoverli quando necessario
-        listenerRegistration = userTasksListener
+                    Log.d(
+                        "TaskListener",
+                        "Ricevuti ${snapshots?.documents?.size ?: 0} caregiver tasks (Iniziato)"
+                    )
+
+                    // Rimuovi i task precedenti "Iniziato" dove questo utente è caregiver
+                    allTasks.removeIf { task ->
+                        task.utente != username && task.status.lowercase() in listOf(
+                            "iniziato",
+                            "in progress"
+                        )
+                    }
+
+                    // Aggiungi i nuovi task
+                    snapshots?.documents?.forEach { doc ->
+                        val task = processTask(doc)
+                        if (task != null && task.status.lowercase() in listOf(
+                                "iniziato",
+                                "in progress"
+                            )
+                        ) {
+                            allTasks.add(task)
+                        }
+                    }
+
+                    updateUI()
+                }
+        }
     }
 
-    private fun updateTasksList(
-        documents: List<com.google.firebase.firestore.DocumentSnapshot>,
-        processTask: (com.google.firebase.firestore.DocumentSnapshot) -> AssignedTask?
-    ) {
-        val newTasks = mutableListOf<AssignedTask>()
-
-        documents.forEach { doc ->
-            val task = processTask(doc)
-            if (task != null) {
-                newTasks.add(task)
-            }
-        }
-
-        // Filtra solo task in attesa, iniziati o scaduti (non quelli finiti)
-        val filteredTasks = newTasks.filter { task ->
-            task.status.lowercase() in listOf("in attesa", "iniziato", "scaduto", "not started", "in progress", "expired")
-        }
-
-        Log.d("TaskUpdate", "Aggiornamento con ${filteredTasks.size} task")
-
-        // Aggiorna la lista e notifica l'adapter
-        assignedTasks.clear()
-        assignedTasks.addAll(filteredTasks)
-        assignedTaskAdapter.notifyDataSetChanged()
-    }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        listenerRegistration?.remove()
+        userTasksListenerInAttesa?.remove()
+        userTasksListenerIniziato?.remove()
+        caregiverTasksListenerInAttesa?.remove()
+        caregiverTasksListenerIniziato?.remove()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Ricarica i dati quando il fragment torna visibile
+        Log.d("TaskFragment", "Fragment resumed, listeners already active")
     }
 }
