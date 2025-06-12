@@ -49,8 +49,10 @@ import com.example.proggetto_app.fragments.MakeTaskFragment
 import com.example.proggetto_app.fragments.TaskFiniteFragment
 import com.example.proggetto_app.fragments.TaskScaduteFragment
 import com.example.proggetto_app.models.db.Account
+import com.example.proggetto_app.models.db.Premi
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
+import java.util.Date
 
 class MainActivity : AppCompatActivity() {
     private lateinit var burgerMenu : ImageButton
@@ -101,6 +103,19 @@ class MainActivity : AppCompatActivity() {
         })
 
         if (sessionManager.getUserType() == "Utente"){
+
+            Premi().rimuoviPremiScaduti(sessionManager.getUsername().toString() , Date(),
+                onComplete = { count ->
+                    Log.d("Premi", "Rimossi $count premi scaduti.")
+                },
+                onFailure = { e ->
+                    Log.e("Premi", "Errore: ${e.message}")
+                }
+            )
+
+
+
+
             Account().getAmicoUsername(sessionManager.getUsername().toString(),
                 onSuccess = { amicoUsername ->
                     Log.d("Amico", "Username amico: $amicoUsername")

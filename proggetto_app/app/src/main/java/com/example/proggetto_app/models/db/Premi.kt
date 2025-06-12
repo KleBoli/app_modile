@@ -1,7 +1,11 @@
 package com.example.proggetto_app.models.db
 
+import android.util.Log
 import com.example.proggetto_app.models.Premio
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class Premi {
     fun assegnaPremioAUser(username: String, premio: Premio, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
@@ -24,6 +28,114 @@ class Premi {
                 }
             }
             .addOnFailureListener { e ->
+                onFailure(e)
+            }
+    }
+
+    fun rimuoviPremiScaduti(
+        username: String,
+        tempoCorrente: Date,
+        onComplete: (rimosso: Int) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val TAG = "PremiScaduti"
+        val db = FirebaseFirestore.getInstance()
+        val premiCollection = db.collection("users").document(username).collection("premi")
+
+        val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val todayString = dateFormat.format(tempoCorrente)
+        val oggiNormalizzato = dateFormat.parse(todayString)  // elimina ore/min/sec
+
+        premiCollection.get()
+            .addOnSuccessListener { snapshot ->
+                if (snapshot.isEmpty) {
+                    Log.d(TAG, "Nessun premio trovato per l'utente $username.")
+                    onComplete(0)
+                    return@addOnSuccessListener
+                }
+
+                var countRimossi = 0
+                val premiScaduti = snapshot.documents.filter { doc ->
+                    val dataStr = doc.getString("dataScadenza")
+                    try {
+                        val dataScadenza = dateFormat.parse(dataStr ?: "")
+                        // Elimina premi solo se la data è *prima di oggi*
+                        dataScadenza != null && dataScadenza.before(oggiNormalizzato)
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Errore nel parsing della dataScadenza: $dataStr", e)
+                        false
+                    }
+                }
+
+                if (premiScaduti.isEmpty()) {
+                    Log.d(TAG, "Nessun premio scaduto da rimuovere.")
+                    onComplete(0)
+                    return@addOnSuccessListener
+                }
+
+                val batch = db.batch()
+                for (premioDoc in premiScaduti) {
+                    batch.delete(premioDoc.reference)
+                    countRimossi++
+                }
+
+                batch.commit()
+                    .addOnSuccessListener {
+                        Log.d(TAG, "Rimossi $countRimossi premi scaduti per l'utente $username.")
+                        onComplete(countRimossi)
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e(TAG, "Errore nella cancellazione batch dei premi scaduti", e)
+                        onFailure(e)
+                    }
+            }
+            .addOnFailureListener { e ->
+                Log.e(TAG, "Errore nel recupero dei premi per l'utente $username", e)
+                onFailure(e)
+            }
+    }
+
+
+    fun cancellaTuttiIPremi(
+        username: String,
+        onComplete: (eliminati: Int) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val TAG = "CancellaPremi"
+        val db = FirebaseFirestore.getInstance()
+        val premiRef = db.collection("users").document(username).collection("premi")
+
+        // Ottengo tutti i documenti della sottocollezione "premi"
+        premiRef.get()
+            .addOnSuccessListener { snapshot ->
+                if (snapshot.isEmpty) {
+                    Log.d(TAG, "Nessun premio da cancellare per l'utente $username.")
+                    onComplete(0)
+                    return@addOnSuccessListener
+                }
+
+                val batch = db.batch()
+                var count = 0
+
+                // Elimino ogni documento singolarmente
+                for (document in snapshot.documents) {
+                    batch.delete(document.reference)
+                    count++
+                }
+
+                // Committo il batch di cancellazioni
+                batch.commit()
+                    .addOnSuccessListener {
+                        Log.d(TAG, "Cancellati $count premi per l'utente $username.")
+                        onComplete(count)
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e(TAG, "Errore nella cancellazione dei premi", e)
+                        onFailure(e)
+                    }
+            }
+            .addOnFailureListener { e ->
+                Log.e(TAG, "Errore nel recupero dei premi per $username", e)
                 onFailure(e)
             }
     }
@@ -63,8 +175,4 @@ class Premi {
                 onFailure(exception)
             }
     }
-
-
-
-
 }

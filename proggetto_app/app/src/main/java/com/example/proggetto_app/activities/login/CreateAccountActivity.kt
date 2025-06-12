@@ -216,8 +216,10 @@ class CreateAccountActivity : AppCompatActivity() {
             "tipo" to tipo
         )
 
+
         // Upload profile picture if selected
         if (imageUri != null) {
+            sessionManager.setPassword(password)
             val storageReference = FirebaseStorage.getInstance().reference
             val profilePicRef = storageReference.child("profile_pictures/${username}.jpg")
             profilePicRef.putFile(imageUri!!)
@@ -233,6 +235,7 @@ class CreateAccountActivity : AppCompatActivity() {
                     createAccountInFirebase(entry)  // Proceed with account creation even if image upload fails
                 }
         } else {
+            sessionManager.setPassword(password)
             createAccountInFirebase(entry)  // Proceed with account creation if no image is selected
         }
 

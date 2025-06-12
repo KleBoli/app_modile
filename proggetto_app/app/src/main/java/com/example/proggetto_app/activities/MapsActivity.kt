@@ -11,6 +11,10 @@ import com.example.proggetto_app.R
 import com.example.proggetto_app.databinding.ActivityMapsBinding
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -29,6 +33,12 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
     private lateinit var binding: ActivityMapsBinding
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var backBtn: ImageButton
+    private lateinit var locationRequest: LocationRequest
+    private lateinit var locationCallback: LocationCallback
+
+    private val LOCATION_PERMISSION_REQUEST_CODE = 1
+    private var locationPermissionGranted = false
+    private var isRequestingLocationUpdates = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,55 +46,137 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         binding = ActivityMapsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Initialize the FusedLocationProviderClient
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
-        // Obtain the SupportMapFragment and get notified when the map is ready to be used.
-        val mapFragment = supportFragmentManager
-            .findFragmentById(R.id.map) as SupportMapFragment
+        // Configura la richiesta di localizzazione
+        createLocationRequest()
+        createLocationCallback()
+
+        val mapFragment = supportFragmentManager.findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)
 
-        // Check if the location permission is granted
-        if (ActivityCompat.checkSelfPermission(
-                this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-            && ActivityCompat.checkSelfPermission(
-                this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            // Request the location permission
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), 1)
-        }
+        // Controlla permessi, e se non sono concessi, li richiede
+        checkLocationPermission()
 
         backBtn = findViewById<ImageButton>(R.id.back_btn_maps)
         backBtn.setOnClickListener{
+            // Ferma gli aggiornamenti di localizzazione prima di uscire
+            stopLocationUpdates()
             startActivity(Intent(this, MainActivity::class.java))
             finish()
         }
     }
 
-    // Callback for when the map is ready to be used
+    private fun createLocationRequest() {
+        locationRequest = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 10000)
+            .setWaitForAccurateLocation(false)
+            .setMinUpdateIntervalMillis(5000)
+            .setMaxUpdateDelayMillis(15000)
+            .build()
+    }
+
+    private fun createLocationCallback() {
+        locationCallback = object : LocationCallback() {
+            override fun onLocationResult(locationResult: LocationResult) {
+                super.onLocationResult(locationResult)
+                locationResult.lastLocation?.let { location ->
+                    updateMapWithLocation(location)
+                    // Ferma gli aggiornamenti dopo aver ottenuto la prima posizione
+                    stopLocationUpdates()
+                }
+            }
+        }
+    }
+
+    private fun checkLocationPermission() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION), LOCATION_PERMISSION_REQUEST_CODE)
+        } else {
+            locationPermissionGranted = true
+            // Se la mappa è pronta, aggiorna la posizione subito
+            if (::mMap.isInitialized) {
+                mostraPosizioneUtente()
+            }
+        }
+    }
+
+    // Quando la mappa è pronta
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
 
-        if (ActivityCompat.checkSelfPermission(
-                this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-            fusedLocationClient.lastLocation.addOnSuccessListener(this, OnSuccessListener<Location> { location ->
-                if (location != null) {
-                    val latitude = location.latitude
-                    val longitude = location.longitude
-
-                    // Crea un oggetto LatLng con la posizione attuale
-                    val userLocation = LatLng(latitude, longitude)
-                    Toast.makeText(this, "Latitudine: $latitude, Longitudine: $longitude", Toast.LENGTH_LONG).show()
-
-                    // Aggiungi un marker sulla mappa nella posizione attuale
-                    mMap.addMarker(MarkerOptions().position(userLocation).title("La tua posizione"))
-                    mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(userLocation, 15f)) // Zoom sulla posizione
-
-                    // Mostra la posizione con un messaggio
-                    Toast.makeText(this, "Posizione: $latitude, $longitude", Toast.LENGTH_LONG).show()
-                } else {
-                    Toast.makeText(this, "Impossibile ottenere la posizione", Toast.LENGTH_LONG).show()
-                }
-            })
+        if (locationPermissionGranted) {
+            mostraPosizioneUtente()
         }
+    }
+
+    // Funzione che mostra la posizione dell'utente
+    @SuppressLint("MissingPermission")
+    private fun mostraPosizioneUtente() {
+        // Prima prova a ottenere l'ultima posizione conosciuta
+        fusedLocationClient.lastLocation.addOnSuccessListener(this) { location ->
+            if (location != null) {
+                updateMapWithLocation(location)
+            } else {
+                // Se lastLocation è null, richiedi una nuova posizione
+                Toast.makeText(this, "Ottenimento posizione in corso...", Toast.LENGTH_SHORT).show()
+                startLocationUpdates()
+            }
+        }.addOnFailureListener {
+            // Se fallisce, richiedi una nuova posizione
+            Toast.makeText(this, "Ottenimento posizione in corso...", Toast.LENGTH_SHORT).show()
+            startLocationUpdates()
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startLocationUpdates() {
+        if (locationPermissionGranted && !isRequestingLocationUpdates) {
+            fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, mainLooper)
+            isRequestingLocationUpdates = true
+        }
+    }
+
+    private fun stopLocationUpdates() {
+        if (isRequestingLocationUpdates) {
+            fusedLocationClient.removeLocationUpdates(locationCallback)
+            isRequestingLocationUpdates = false
+        }
+    }
+
+    private fun updateMapWithLocation(location: Location) {
+        val userLocation = LatLng(location.latitude, location.longitude)
+
+        mMap.clear() // Pulisce marker precedenti
+        mMap.addMarker(MarkerOptions().position(userLocation).title("La tua posizione"))
+        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(userLocation, 15f))
+
+        Toast.makeText(this, "Posizione trovata: ${location.latitude}, ${location.longitude}", Toast.LENGTH_LONG).show()
+    }
+
+    // Gestisci risposta permessi
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                locationPermissionGranted = true
+                if (::mMap.isInitialized) {
+                    mostraPosizioneUtente()
+                }
+            } else {
+                Toast.makeText(this, "Permessi posizione negati", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        stopLocationUpdates()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        stopLocationUpdates()
     }
 }

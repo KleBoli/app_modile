@@ -73,7 +73,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
 
-        //kleiditahiri@gmail.com
+
         var datiUtente: UserModel? = null
         // Try to sign in using Firebase Authentication
         auth.signInWithEmailAndPassword(email, passwordBox)
@@ -81,6 +81,7 @@ class LoginActivity : AppCompatActivity() {
                 // Save all session data
                 sessionManager.setLoggedIn(true)
                 sessionManager.setUserEmail(email)
+                sessionManager.setPassword(passwordBox)
                 val fb = FirebaseUtil()
                 fb.getTypeUser(email) { tipo ->
                     sessionManager.setUserType(tipo.toString())

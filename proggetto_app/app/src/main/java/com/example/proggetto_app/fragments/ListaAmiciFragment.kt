@@ -18,6 +18,7 @@ import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.Amico
+import com.example.proggetto_app.models.db.Premi
 import com.example.proggetto_app.models.db.SendFriendReq
 import com.example.proggetto_app.utils.FirebaseUtil
 import kotlin.collections.mutableListOf
@@ -50,6 +51,26 @@ class ListaAmiciFragment : Fragment() {
                 val sm = SessionManager(requireContext())
                 val sender = sm.getUsername().toString()
                 val receiver = amicoSelected.friendName
+
+                if (sm.getUserType() == "Utente"){
+                    Premi().cancellaTuttiIPremi(sm.getUsername().toString(),
+                        onComplete = { eliminati ->
+                            Log.d("Premi", "Premi eliminati: $eliminati")
+                        },
+                        onFailure = { e ->
+                            Log.e("Premi", "Errore: ${e.message}")
+                        }
+                    )
+                }else{
+                    Premi().cancellaTuttiIPremi(amicoSelected.friendName,
+                        onComplete = { eliminati ->
+                            Log.d("Premi", "Premi eliminati: $eliminati")
+                        },
+                        onFailure = { e ->
+                            Log.e("Premi", "Errore: ${e.message}")
+                        }
+                    )
+                }
 
                 val req = SendFriendReq()
                 req.rimuoviAmico(sender, receiver) { success ->

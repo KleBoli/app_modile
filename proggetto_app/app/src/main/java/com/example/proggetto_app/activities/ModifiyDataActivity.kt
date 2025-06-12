@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.util.Log
 import android.util.Patterns
 import android.view.View
 import android.widget.Button
@@ -23,6 +24,8 @@ import com.example.proggetto_app.R
 import com.example.proggetto_app.models.Profile
 import com.example.proggetto_app.models.db.Account
 import com.example.proggetto_app.models.db.Tasks
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.storage.FirebaseStorage
 import com.hbb20.CountryCodePicker
 
@@ -104,7 +107,7 @@ class ModifiyDataActivity : AppCompatActivity() {
                 fullPhoneNumber, password,
                 sessionManager.getUsername().toString()
             )
-
+            modifyPassAuth(password)
             ac.modifiyData(this, profile, sessionManager.getUsername().toString())
             sessionManager.setUserEmail(email)
             goToMain()
@@ -147,6 +150,47 @@ class ModifiyDataActivity : AppCompatActivity() {
             }
         }
     }
+
+
+    private fun modifyPassAuth(newPassword: String) {
+        val TAG = "ModifyPassAuth"
+        val user = FirebaseAuth.getInstance().currentUser
+
+        if (user != null) {
+            val email = user.email
+            val oldPassword = sessionManager.getPassword()  // Assicurati che questa sia salvata in modo sicuro
+
+            if (email != null && oldPassword != null) {
+                Log.d(TAG, "Email e vecchia password ottenute. Inizio re-authentication...")
+
+                val credential = EmailAuthProvider.getCredential(email, oldPassword)
+
+                user.reauthenticate(credential)
+                    .addOnCompleteListener { authTask ->
+                        if (authTask.isSuccessful) {
+                            Log.d(TAG, "Re-authentication completata con successo. Procedo con l'aggiornamento della password...")
+
+                            user.updatePassword(newPassword)
+                                .addOnCompleteListener { updateTask ->
+                                    if (updateTask.isSuccessful) {
+                                        Log.d(TAG, "Password aggiornata correttamente.")
+                                        sessionManager.setPassword(newPassword)
+                                    } else {
+                                        Log.e(TAG, "Errore durante l'aggiornamento della password: ${updateTask.exception?.message}")
+                                    }
+                                }
+                        } else {
+                            Log.e(TAG, "Re-authentication fallita: ${authTask.exception?.message}")
+                        }
+                    }
+            } else {
+                Log.e(TAG, "Email o vecchia password non disponibili. Non posso procedere con la re-authentication.")
+            }
+        } else {
+            Log.e(TAG, "Utente non autenticato. Operazione impossibile.")
+        }
+    }
+
 }
 
 private fun ModifiyDataActivity.isValidPassword(password: String): Boolean {

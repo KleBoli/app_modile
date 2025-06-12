@@ -144,6 +144,7 @@
     <string name="da_consumare_entro">Da usare entro: %1$s</string>
     <string name="premio_tiolo_box">"Premio: %1$s"</string>
     <string name="motivazione">Motivazione</string>
+    <string name="da_consumare">Da consumare entro</string>
 
 
 </resources>
