@@ -48,6 +48,7 @@ import com.bumptech.glide.Glide
 import com.example.proggetto_app.fragments.MakeTaskFragment
 import com.example.proggetto_app.fragments.TaskFiniteFragment
 import com.example.proggetto_app.fragments.TaskScaduteFragment
+import com.example.proggetto_app.models.db.Account
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
 
@@ -98,6 +99,19 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPageScrollStateChanged(state: Int) {}
         })
+
+        if (sessionManager.getUserType() == "Utente"){
+            Account().getAmicoUsername(sessionManager.getUsername().toString(),
+                onSuccess = { amicoUsername ->
+                    Log.d("Amico", "Username amico: $amicoUsername")
+                    sessionManager.setUsernameCaregiver(amicoUsername)
+                },
+                onFailure = { error ->
+                    Log.e("Errore", "Errore durante la ricerca: ${error.message}")
+                }
+            )
+
+        }
 
 
 

@@ -18,10 +18,10 @@
 
         <!-- Titolo o descrizione del premio -->
         <TextView
-            android:id="@+id/textPremioDescrizione"
+            android:id="@+id/textPremioTitolo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Premio: Buono sconto 10€"
+            android:text="@string/premio_tiolo_box"
             android:textSize="20sp"
             android:textStyle="bold"
             android:textColor="@color/main_theme_dark" />
@@ -32,7 +32,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Da consumare entro: 20/07/2025"
+            android:text="@string/da_consumare_entro"
             android:textSize="16sp"
             android:textColor="@color/main_theme_dark" />
 

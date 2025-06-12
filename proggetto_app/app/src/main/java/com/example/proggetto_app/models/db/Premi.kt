@@ -30,5 +30,41 @@ class Premi {
 
 
 
+    fun getPremiPerUtente(
+        username: String,
+        onSuccess: (List<Premio>) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("users")
+            .document(username)
+            .collection("premi")
+            .get()
+            .addOnSuccessListener { querySnapshot ->
+                val premiList = mutableListOf<Premio>()
+                for (doc in querySnapshot.documents) {
+                    val caregiver = doc.getString("caregiver") ?: ""
+                    val titolo = doc.getString("titolo") ?: ""
+                    val motivazione = doc.getString("motivazione") ?: ""
+                    val dataScadenza = doc.getString("dataScadenza") ?: ""
+
+                    val premio = Premio(
+                        caregiver = caregiver,
+                        titolo = titolo,
+                        motivazione = motivazione,
+                        dataScadenza = dataScadenza
+                    )
+                    premiList.add(premio)
+                }
+                onSuccess(premiList)
+            }
+            .addOnFailureListener { exception ->
+                onFailure(exception)
+            }
+    }
+
+
+
 
 }

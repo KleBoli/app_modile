@@ -91,7 +91,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
 
         // Avvia il listener per i task
         loadAssignedTasks()
-       // listenForUserTasks(sessionManager.getUsername().toString())
+        //listenForUserTasks(sessionManager.getUsername().toString())
     }
 
     private fun loadAssignedTasks() {
@@ -101,7 +101,7 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
         }
     }
 
-    /**private fun listenForUserTasks(username: String) {
+    private fun listenForUserTasks(username: String) {
         val db = FirebaseFirestore.getInstance()
         val sdf = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
 
@@ -209,5 +209,5 @@ class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
     override fun onDestroyView() {
         super.onDestroyView()
         listenerRegistration?.remove()
-    }**/
+    }
 }

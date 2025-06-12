@@ -81,6 +81,36 @@ class Account {
 
 
 
+    fun getAmicoUsername(
+        username: String,
+        onSuccess: (String) -> Unit,
+        onFailure: (Exception) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+
+        // Accede al documento "users/username/listaAmici"
+        db.collection("users")
+            .document(username)
+            .collection("listaAmici")
+            .limit(1) // se ce n'è solo uno
+            .get()
+            .addOnSuccessListener { result ->
+                if (!result.isEmpty) {
+                    val documento = result.documents.first()
+                    val amicoUsername = documento.getString("username")
+                    if (amicoUsername != null) {
+                        onSuccess(amicoUsername)
+                    } else {
+                        onFailure(Exception("Campo 'username' mancante nel documento"))
+                    }
+                } else {
+                    onFailure(Exception("Nessun documento trovato in listaAmici"))
+                }
+            }
+            .addOnFailureListener { e ->
+                onFailure(e)
+            }
+    }
 
 
 

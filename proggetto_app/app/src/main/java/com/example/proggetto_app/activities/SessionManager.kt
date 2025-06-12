@@ -24,6 +24,7 @@ class SessionManager(context: Context) {
         private const val KEY_USER_EMAIL = "userEmail"
         private const val KEY_USER_TYPE = "userType"
         private const val KEY_USERNAME = "username"
+        private const val KEY_USERNAME_CAREGIVER = "usernameCaregiver"
         private const val KEY_USERNAME_RECEIVER = "usernameReceiver"
         private const val KEY_LAST_CHECKED_TIME = "lastCheckedTime"
         private const val KEY_USERNAME_USER_TO_MESSAGE = "messageUser"
@@ -132,6 +133,15 @@ class SessionManager(context: Context) {
     // Get username
     fun getUsername(): String? {
         return sharedPreferences.getString(KEY_USERNAME, null)
+    }
+
+    fun setUsernameCaregiver(username: String) {
+        sharedPreferences.edit().putString(KEY_USERNAME_CAREGIVER, username).apply()
+    }
+
+    // Get username
+    fun getUsernameCaregiver(): String? {
+        return sharedPreferences.getString(KEY_USERNAME_CAREGIVER, null)
     }
 
     // Clear all session data (for logout)

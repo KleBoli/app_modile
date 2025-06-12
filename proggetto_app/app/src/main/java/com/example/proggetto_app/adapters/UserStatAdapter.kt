@@ -52,14 +52,17 @@ class UserStatAdapter(
 
 
     inner class UserStatViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+
         private val profileName: TextView = itemView.findViewById(R.id.profileNameStat)
         private val profileScore: TextView = itemView.findViewById(R.id.profileScore)
         private val profileImage: ImageView = itemView.findViewById(R.id.profileImage)
+        private val scoreIcon: ImageView = itemView.findViewById(R.id.scoreIcon)
         private val card: CardView = itemView.findViewById(R.id.profileCardStat)
 
         fun bind(stat: Statistica) {
             if (SessionManager(itemView.context).getUserType().toString() == "Utente") {
                 profileName.text = itemView.context.getString(R.string.label_you)
+                scoreIcon.visibility = View.GONE
             } else {
                 profileName.text = stat.user
             }
