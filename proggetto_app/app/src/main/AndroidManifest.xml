@@ -129,6 +129,10 @@
             android:name=".activities.TaskScaduteActivity"
             android:exported="true"
             android:theme="@style/AppTheme"></activity>
+        <activity
+            android:name=".activities.DeletePremioActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme"></activity>
     </application>
 
 </manifest>

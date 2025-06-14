@@ -18,8 +18,15 @@ import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.SessionManager
+import com.example.proggetto_app.models.AssignedTask
+import com.example.proggetto_app.models.Commento
+import com.example.proggetto_app.models.SottoTask
+import com.example.proggetto_app.models.db.Commenti
 import com.example.proggetto_app.models.db.SottoTasks
 import com.google.android.material.chip.Chip
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class SottoTaskLayoutFragment : Fragment() {
 
@@ -29,9 +36,13 @@ class SottoTaskLayoutFragment : Fragment() {
     private lateinit var viewFotoSottoTask: ImageView
     private lateinit var btnCommentaSottoTask: Button
     private lateinit var btnConfermaSottoTask: Button
+    private lateinit var iconComment : ImageView
+    private lateinit var task : AssignedTask
+    private lateinit var sottoTask : SottoTask
 
     private lateinit var st: SottoTasks
     private var imageUri: Uri? = null
+    private var commentiFragment: CommentiFragment? = null
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -76,6 +87,12 @@ class SottoTaskLayoutFragment : Fragment() {
         initializeViews(view)
         setupClickListeners()
         loadExistingImage()
+
+
+        iconComment.setOnClickListener{
+            //TODO show a dialago with al the object comments
+            loadCommentiFragment()
+        }
     }
 
     private fun initializeViews(view: View) {
@@ -83,6 +100,7 @@ class SottoTaskLayoutFragment : Fragment() {
         takePicture = view.findViewById(R.id.image_foto_sottoTask)
         viewFotoSottoTask = view.findViewById(R.id.image_foto_sottoTask_viewFoto)
         btnCommentaSottoTask = view.findViewById(R.id.button_commenta_sotto_task)
+        iconComment = view.findViewById(R.id.visualizza_commenti)
 
         val sottoTask = sessionManager.getSingleSottoTask()
         desrcizioneSottoTask.text = sottoTask?.nome
@@ -108,11 +126,19 @@ class SottoTaskLayoutFragment : Fragment() {
         }
 
         view?.findViewById<ImageButton>(R.id.back_btn_sotto_task)?.setOnClickListener {
+            onBackPressed()
             sessionManager.clearImageUrlSottoTask()
             sessionManager.clearSingleSottoTask()
-            onBackPressed()
+
         }
     }
+
+    private fun loadCommentiFragment() {
+        commentiFragment = CommentiFragment()
+        commentiFragment?.show(childFragmentManager, "CommentiDialog")
+    }
+
+
 
     private fun loadExistingImage() {
         val task = sessionManager.getTask()
@@ -137,7 +163,6 @@ class SottoTaskLayoutFragment : Fragment() {
         imageUri?.let { uri ->
             val task = sessionManager.getTask()
             val sottoTask = sessionManager.getSingleSottoTask()
-
             st.uploadSottoTaskImage(requireContext(), uri, task?.id.toString(), sottoTask,
                 onSuccess = { imageUrl ->
                     st.writeSottoTaskImageUrl(task?.id.toString(), sottoTask, imageUrl, requireContext()) { resultUrl ->
@@ -269,9 +294,34 @@ class SottoTaskLayoutFragment : Fragment() {
 
         commentEditText.setOnFocusChangeListener { _, hasFocus ->
             sendChip.visibility = if (hasFocus) View.VISIBLE else View.GONE
+
+            sendChip.setOnClickListener{
+                val task = sessionManager.getTask()
+                val sottoTask = sessionManager.getSingleSottoTask()
+                Commenti().inviaCommento(
+                    taskId = task?.id.toString(),
+                    sottoTask = sottoTask,
+                    username = sessionManager.getUsername().toString(),
+                    testo = commentEditText.text.toString(),
+                    onSuccess = {
+                        Toast.makeText(context, "Commento inviato", Toast.LENGTH_SHORT).show()
+                        sottoTaskDialog.dismiss()
+                        // Refresh comments in the main view
+                        refreshCommenti()
+                    },
+                    onError = { e ->
+                        Toast.makeText(context, "Errore: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
+                )
+            }
         }
 
         sottoTaskDialog.show()
+    }
+
+    private fun refreshCommenti() {
+        // Refresh comments after sending a new comment
+        commentiFragment?.refreshCommenti()
     }
 
     private fun onBackPressed() {

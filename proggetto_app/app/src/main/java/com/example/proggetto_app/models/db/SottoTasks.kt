@@ -277,7 +277,7 @@ class SottoTasks {
                             onResult(null)
                         }
                 } else {
-                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    Log.w("DEBUG_SOTTO_TASK", "SottoTask non trovato - writeSottoTaskImageUrl")
                     onResult(null)
                 }
             }
@@ -429,7 +429,7 @@ class SottoTasks {
                         onResult(null)
                     }
                 } else {
-                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    Log.w("DEBUG_SOTTO_TASK", "SottoTask non trovato - readSottoTaskImageUrl")
                     onResult(null)
                 }
             }
@@ -467,7 +467,7 @@ class SottoTasks {
                         onResult(null)
                     }
                 } else {
-                    Toast.makeText(context, "Task non trovato", Toast.LENGTH_SHORT).show()
+                    Log.w("DEBUG_SOTTO_TASK", "SottoTask non trovato - updateStatusSottoTask")
                     onResult(null)
                 }
             }
@@ -516,7 +516,7 @@ class SottoTasks {
                             onResult(null)
                         }
                 } else {
-                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    Log.w("DEBUG_SOTTO_TASK", "SottoTask non trovato - updateSottoTaskStatus")
                     onResult(null)
                 }
             }
@@ -598,7 +598,7 @@ class SottoTasks {
                             onResult(null)
                         }
                 } else {
-                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    Log.w("DEBUG_SOTTO_TASK", "SottoTask non trovato - updateTempoInvioFotoSottoTask")
                     onResult(null)
                 }
             },
@@ -653,7 +653,7 @@ class SottoTasks {
                             onResult(null)
                         }
                 } else {
-                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    Log.w("DEBUG_SOTTO_TASK", "SottoTask non trovato - updateTempoInizioSottoTask")
                     onResult(null)
                 }
             },
@@ -718,7 +718,7 @@ class SottoTasks {
                             onResult(null)
                         }
                 } else {
-                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    Log.w("DEBUG_SOTTO_TASK", "SottoTask non trovato - updateTempoConfermaCaregiver")
                     onResult(null)
                 }
             },
@@ -831,7 +831,7 @@ class SottoTasks {
                             onResult(false)
                         }
                 } else {
-                    Toast.makeText(context, "SottoTask non trovato", Toast.LENGTH_SHORT).show()
+                    Log.w("DEBUG_SOTTO_TASK", "SottoTask non trovato - aggiornaTempoFineSottoTask")
                     onResult(false)
                 }
             },

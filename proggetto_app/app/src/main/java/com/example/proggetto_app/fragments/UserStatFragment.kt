@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.R
+import com.example.proggetto_app.activities.DeletePremioActivity
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.activities.StatisticheActivity
 import com.example.proggetto_app.adapters.DeletePremioAdapter
@@ -49,7 +50,7 @@ class UserStatFragment : Fragment(R.layout.view_user_box_stat_fragment) {
         },
             object : UserStatAdapter.OnUserStatModifyClickListener {
                 override fun onUserModifyClick(stat: Statistica) {
-                    showPremiFragment(stat)
+                    showPremiActivity(stat)
                 }
             },
             requireContext())
@@ -141,14 +142,12 @@ class UserStatFragment : Fragment(R.layout.view_user_box_stat_fragment) {
         }
     }
 
-    private fun showPremiFragment(statistica: Statistica) {
-        val premiFragment = DeletePremioFragment.newInstance(statistica.user)
-
-        parentFragmentManager.beginTransaction()
-            .replace(R.id.fragmetn_score_container, premiFragment) // Sostituisci con il tuo container ID
-            .addToBackStack("PremiAssegnatiFragment")
-            .commit()
+    private fun showPremiActivity(statistica: Statistica) {
+        val intent = Intent(requireContext(), DeletePremioActivity::class.java)
+        intent.putExtra(DeletePremioActivity.EXTRA_USERNAME, statistica.user)
+        startActivity(intent)
     }
+
 
 
 

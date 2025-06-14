@@ -8,11 +8,19 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.models.Premio
 import com.example.proggetto_app.R
 
-class DeletePremioAdapter (private val premiList: List<Premio>) : RecyclerView.Adapter<DeletePremioAdapter.PremioViewHolder>() {
+class DeletePremioAdapter(
+    private val premiList: MutableList<Premio>,
+    private val listener: OnPremioDeleteClickListener
+) : RecyclerView.Adapter<DeletePremioAdapter.PremioViewHolder>() {
+
+    interface OnPremioDeleteClickListener {
+        fun onDeletePremioClicked(premio: Premio, position: Int)
+    }
 
     inner class PremioViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val titolo = view.findViewById<TextView>(R.id.titoloPremioDaCancellare)
         val scadenza = view.findViewById<TextView>(R.id.scadenzaPremio)
+        val deleteButton = view.findViewById<TextView>(R.id.deletePremio)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PremioViewHolder {
@@ -24,7 +32,16 @@ class DeletePremioAdapter (private val premiList: List<Premio>) : RecyclerView.A
         val premio = premiList[position]
         holder.titolo.text = premio.titolo
         holder.scadenza.text = "Da consumare entro: ${premio.dataScadenza}"
+
+        holder.deleteButton.setOnClickListener {
+            listener.onDeletePremioClicked(premio, position)
+        }
     }
 
     override fun getItemCount(): Int = premiList.size
+
+    fun removeItem(position: Int) {
+        premiList.removeAt(position)
+        notifyItemRemoved(position)
+    }
 }

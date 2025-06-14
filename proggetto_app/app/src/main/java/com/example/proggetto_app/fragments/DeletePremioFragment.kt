@@ -87,7 +87,7 @@ class DeletePremioFragment : Fragment(R.layout.fragment_delete_premi) {
                     showLoading(false)
 
                     if (premiList.isNotEmpty()) {
-                        recyclerView.adapter = DeletePremioAdapter(premiList)
+                       // recyclerView.adapter = DeletePremioAdapter(premiList)
                     } else {
                         Toast.makeText(requireContext(), "Nessun premio trovato per $user", Toast.LENGTH_SHORT).show()
                     }

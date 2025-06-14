@@ -190,4 +190,41 @@ class Premi {
                 onError(exception)
             }
     }
+
+    fun deletePremioIfMatch(
+        username: String,
+        premioToDelete: Premio,
+        onSuccess: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        val db = FirebaseFirestore.getInstance()
+        val premiRef = db.collection("users")
+            .document(username)
+            .collection("premi")
+
+        premiRef.get()
+            .addOnSuccessListener { result ->
+                val matchingDoc = result.documents.find { doc ->
+                    val premio = doc.toObject(Premio::class.java)
+                    premio != null &&
+                            premio.caregiver == premioToDelete.caregiver &&
+                            premio.titolo == premioToDelete.titolo &&
+                            premio.motivazione == premioToDelete.motivazione &&
+                            premio.dataScadenza == premioToDelete.dataScadenza
+                }
+
+                if (matchingDoc != null) {
+                    premiRef.document(matchingDoc.id)
+                        .delete()
+                        .addOnSuccessListener { onSuccess() }
+                        .addOnFailureListener { onError(it) }
+                } else {
+                    onError(Exception("Nessun premio corrispondente trovato"))
+                }
+            }
+            .addOnFailureListener { exception ->
+                onError(exception)
+            }
+    }
+
 }

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:layout_marginTop="@dimen/activity_horizontal_margin">
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_gravity="center_horizontal"
+            android:padding="20dp"
+            android:layout_margin="@dimen/activity_horizontal_margin"
+            android:background="@drawable/lavender_border">
+
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_view_commenti"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:paddingTop="10dp" />
+
+            <TextView
+                android:id="@+id/text_view_no_commenti"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:text="Nessun commento presente"
+                android:textAlignment="center"
+                android:textSize="16sp"
+                android:textColor="@color/my_grey"
+                android:gravity="center"
+                android:visibility="gone" />
+
+
+        </LinearLayout>
+
+
+</ScrollView>
+
+
+
+
+
+
+
+
+
