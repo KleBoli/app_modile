@@ -9,9 +9,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
-import com.google.firebase.messaging.FirebaseMessagingService
 
-class NotificationHelper(private val context: Context) {
+class NotificationFriendReqHelper(private val context: Context) {
 
     private val notificationManager: NotificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     private val channelId = "friend_requests_channel"

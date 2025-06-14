@@ -1,13 +1,13 @@
 package com.example.proggetto_app.services
 
-import NotificationHelper
+import NotificationFriendReqHelper
 import android.util.Log
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
 
 
-class NotificationService : FirebaseMessagingService() {
+class NotificationFriendReqService : FirebaseMessagingService() {
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
@@ -18,7 +18,7 @@ class NotificationService : FirebaseMessagingService() {
         remoteMessage.notification?.let { notification ->
             val senderName = remoteMessage.data["senderName"] ?: "Unknown"
             val message = remoteMessage.data["message"] ?: notification.body ?: "You have a new friend request"
-            NotificationHelper(applicationContext).showFriendRequestNotification(
+            NotificationFriendReqHelper(applicationContext).showFriendRequestNotification(
                 senderName,
                 message
             )
@@ -28,7 +28,7 @@ class NotificationService : FirebaseMessagingService() {
         if (remoteMessage.notification == null && remoteMessage.data.isNotEmpty()) {
             val senderName = remoteMessage.data["senderName"] ?: "Unknown"
             val message = remoteMessage.data["message"] ?: "You have a new friend request"
-            NotificationHelper(applicationContext).showFriendRequestNotification(
+            NotificationFriendReqHelper(applicationContext).showFriendRequestNotification(
                 senderName,
                 message
             )

@@ -1,23 +1,19 @@
 package com.example.proggetto_app.models.db
 
-import NotificationHelper
+import NotificationFriendReqHelper
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.Context.MODE_PRIVATE
 import android.util.Log
 import android.widget.EditText
 import android.widget.Toast
 import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.Amico
 import com.example.proggetto_app.models.FriendRequest
-import com.example.proggetto_app.models.MessageContact
 
 import com.example.proggetto_app.utils.FirebaseUtil
-import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
-import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Date
 import java.util.UUID
@@ -468,7 +464,7 @@ class SendFriendReq  {
     }
 
     fun showNotification(context: Context, senderName: String, message: String) {
-        val notificationHelper = NotificationHelper(context)
+        val notificationHelper = NotificationFriendReqHelper(context)
         notificationHelper.showFriendRequestNotification(senderName, message)
     }
 
