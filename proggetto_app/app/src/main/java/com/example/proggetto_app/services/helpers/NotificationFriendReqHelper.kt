@@ -12,33 +12,46 @@ import com.example.proggetto_app.activities.MainActivity
 
 class NotificationFriendReqHelper(private val context: Context) {
 
-    private val notificationManager: NotificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    private val channelId = "friend_requests_channel"
-    private val notificationId = 101
+    private val notificationManager: NotificationManager =
+        context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
-    init {
-        // Create the notification channel at the time the helper is initialized
-        createNotificationChannel(
-            channelId,
-            "Friend Requests",
-            "Notifications for new friend requests"
-        )
+    companion object {
+        private const val FRIEND_REQUEST_CHANNEL_ID = "friend_requests_channel"
+        private const val MESSAGE_CHANNEL_ID = "messages_channel"
+        private const val FRIEND_REQUEST_NOTIFICATION_ID = 101
+        private const val MESSAGE_NOTIFICATION_ID = 102
     }
 
-    private fun createNotificationChannel(id: String, name: String, description: String) {
+    init {
+        createNotificationChannels()
+    }
+
+    private fun createNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // Ensure the channel is created only if it doesn't exist
-            val existingChannel = notificationManager.getNotificationChannel(id)
-            if (existingChannel == null) {
-                val importance = NotificationManager.IMPORTANCE_HIGH
-                val channel = NotificationChannel(id, name, importance).apply {
-                    this.description = description
-                }
-                notificationManager.createNotificationChannel(channel)
-                Log.d("NotificationHelper", "Notification channel created with ID: $id")
-            } else {
-                Log.d("NotificationHelper", "Notification channel already exists with ID: $id")
+            // Canale per richieste di amicizia
+            val friendRequestChannel = NotificationChannel(
+                FRIEND_REQUEST_CHANNEL_ID,
+                "Richieste di Amicizia",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Notifiche per nuove richieste di amicizia"
+                enableLights(true)
+                enableVibration(true)
             }
+
+            // Canale per messaggi
+            val messageChannel = NotificationChannel(
+                MESSAGE_CHANNEL_ID,
+                "Messaggi",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "Notifiche per nuovi messaggi"
+                enableLights(true)
+                enableVibration(true)
+            }
+
+            notificationManager.createNotificationChannel(friendRequestChannel)
+            notificationManager.createNotificationChannel(messageChannel)
         }
     }
 
@@ -46,54 +59,85 @@ class NotificationFriendReqHelper(private val context: Context) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra("open_friend_requests", true)
+            putExtra("sender_name", senderName)
         }
 
         val pendingIntent = PendingIntent.getActivity(
             context,
-            0,
+            FRIEND_REQUEST_NOTIFICATION_ID,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, channelId)
+        val notification = NotificationCompat.Builder(context, FRIEND_REQUEST_CHANNEL_ID)
             .setSmallIcon(R.drawable.add_user)
             .setColor(ContextCompat.getColor(context, R.color.main_theme_light))
-            .setContentTitle("New Friend Request")
+            .setContentTitle("Nuova Richiesta di Amicizia")
             .setContentText("$senderName: $message")
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setStyle(NotificationCompat.BigTextStyle().bigText("$senderName: $message"))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
             .build()
 
-
-        notificationManager.notify(notificationId, notification)
+        notificationManager.notify(FRIEND_REQUEST_NOTIFICATION_ID, notification)
     }
 
     fun showFriendRequestNotificationAccepted(senderName: String, message: String) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            putExtra("open_friend_requests", true)
         }
 
         val pendingIntent = PendingIntent.getActivity(
             context,
-            0,
+            FRIEND_REQUEST_NOTIFICATION_ID + 1,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val notification = NotificationCompat.Builder(context, channelId)
+        val notification = NotificationCompat.Builder(context, FRIEND_REQUEST_CHANNEL_ID)
             .setSmallIcon(R.drawable.baseline_add_reaction_24)
             .setColor(ContextCompat.getColor(context, R.color.main_theme_light))
-            .setContentTitle("Accepted friend request")
-            .setContentText("$senderName: ha accettato la tua richiesta di amicizia")
+            .setContentTitle("Richiesta Accettata")
+            .setContentText("$senderName ha accettato la tua richiesta di amicizia")
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText("$senderName ha accettato la tua richiesta di amicizia"))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
             .build()
 
-
-        notificationManager.notify(notificationId, notification)
+        notificationManager.notify(FRIEND_REQUEST_NOTIFICATION_ID + 1, notification)
     }
 
+    fun showMessageNotification(senderName: String, message: String) {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("open_messages", true)
+            putExtra("sender_name", senderName)
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            MESSAGE_NOTIFICATION_ID,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, MESSAGE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.add_user) // Assicurati di avere questa icona
+            .setColor(ContextCompat.getColor(context, R.color.main_theme_light))
+            .setContentTitle("Nuovo Messaggio")
+            .setContentText("$senderName: $message")
+            .setStyle(NotificationCompat.BigTextStyle().bigText("$senderName: $message"))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .build()
+
+        notificationManager.notify(MESSAGE_NOTIFICATION_ID, notification)
+    }
 }

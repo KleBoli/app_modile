@@ -78,7 +78,7 @@ class MainActivity : AppCompatActivity() {
             redirectToLogin()
             return
         }
-       // notification.recieveNotification(sessionManager.getUsername().toString(), this)
+
         setContentView(R.layout.activity_main)
 
 
@@ -469,6 +469,26 @@ class MainActivity : AppCompatActivity() {
             .addOnFailureListener { e ->
                 Log.e("FCM Token", "Errore nel recuperare il token", e)
             }
+    }
+
+    private fun handleNotificationIntent() {
+        intent?.let { intent ->
+            when {
+                intent.getBooleanExtra("open_friend_requests", false) -> {
+                    val senderName = intent.getStringExtra("sender_name")
+                    Log.d("MainActivity", "Opening friend requests from notification, sender: $senderName")
+                    // Apri la schermata delle richieste di amicizia
+                    val friendRequestFragment = FriendRequestsFragment()
+                    openFragment(friendRequestFragment, hideActivityLayout = true)
+                }
+                intent.getBooleanExtra("open_messages", false) -> {
+                    val senderName = intent.getStringExtra("sender_name")
+                    Log.d("MainActivity", "Opening messages from notification, sender: $senderName")
+                    // Apri la schermata dei messaggi
+                    selectUserToMsg()
+                }
+            }
+        }
     }
 
     fun mostraPosizione(){

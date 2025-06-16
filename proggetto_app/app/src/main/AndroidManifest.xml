@@ -13,6 +13,10 @@
     <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
 
     <!-- Lettura multimediale (Android 13+) -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
@@ -53,13 +57,7 @@
             android:label="@string/title_activity_maps"
             android:theme="@style/AppTheme"/>
 
-        <service
-            android:name=".services.NotificationFriendReqService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service> <!-- Activities -->
+         <!-- Activities -->
         <activity
             android:name=".activities.LoadScreenActivity"
             android:exported="true"
@@ -133,6 +131,32 @@
             android:name=".activities.DeletePremioActivity"
             android:exported="true"
             android:theme="@style/AppTheme"></activity>
+
+
+        <!-- Il tuo service FCM -->
+
+
+        <service
+            android:name=".services.NotificationFriendReqService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Default notification channel ID (opzionale) -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="friend_requests_channel" />
+
+        <!-- Auto-inizializzazione FCM -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/add_user" />
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/main_theme_light" />
     </application>
 
 </manifest>

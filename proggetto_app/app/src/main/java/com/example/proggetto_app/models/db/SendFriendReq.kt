@@ -409,25 +409,66 @@ class SendFriendReq  {
             }
     }
 
-    fun sendNotification(sender : String, receiver : String){
+    private fun sendFriendRequestNotification(targetUsername: String, senderName: String) {
+        // Recupera il token FCM dell'utente target dal database
         val db = FirebaseFirestore.getInstance()
-        val friendRequest = hashMapOf(
-            "senderId" to sender,  // current user's ID
-            "receiverId" to receiver,  // the person who will receive the friend request
-            "message" to "wants to be your friend",
-            "timestamp" to FieldValue.serverTimestamp()  // Add a timestamp to track when the request was made
-        )
 
-        db.collection("notification")
-            .add(friendRequest)
-            .addOnSuccessListener { documentReference ->
-                Log.d("FriendRequest", "Friend request sent: ${documentReference.id}")
+        db.collection("users").document(targetUsername)
+            .get()
+            .addOnSuccessListener { document ->
+                val fcmToken = document.getString("fcmToken")
+                if (fcmToken != null) {
+                    // Prepara i dati per la notifica
+                    val data = mapOf(
+                        "type" to "friend_request",
+                        "senderName" to senderName,
+                        "message" to "$senderName ti ha inviato una richiesta di amicizia"
+                    )
+
+                    // Invia la notifica tramite il tuo server backend
+                    // sendPushNotification(fcmToken, data)
+                    Log.d("FCM", "Invio notifica a token: $fcmToken")
+                }
             }
             .addOnFailureListener { e ->
-                Log.w("FriendRequest", "Error sending friend request", e)
+                Log.e("FCM", "Errore nel recuperare il token FCM", e)
             }
-
     }
+
+    private val notificationSender = FirebaseNotificationSender()
+
+    fun sendFriendRequest(senderUsername: String, targetUsername: String) {
+        // Il tuo codice esistente per salvare la richiesta in Firestore...
+
+        // Aggiungi l'invio della notifica:
+        notificationSender.sendFriendRequestNotification(
+            targetUsername = targetUsername,
+            senderName = senderUsername,
+            onSuccess = {
+                Log.d("SendFriendReq", "Notifica inviata con successo")
+            },
+            onFailure = { error ->
+                Log.e("SendFriendReq", "Errore nell'invio notifica: ${error.message}")
+            }
+        )
+    }
+
+    fun acceptFriendRequest(senderUsername: String, accepterUsername: String) {
+        // Il tuo codice esistente per accettare la richiesta...
+
+        // Invia notifica di accettazione:
+        notificationSender.sendFriendRequestAcceptedNotification(
+            targetUsername = senderUsername,
+            accepterName = accepterUsername,
+            onSuccess = {
+                Log.d("SendFriendReq", "Notifica accettazione inviata")
+            },
+            onFailure = { error ->
+                Log.e("SendFriendReq", "Errore notifica accettazione: ${error.message}")
+            }
+        )
+    }
+
 
 
 

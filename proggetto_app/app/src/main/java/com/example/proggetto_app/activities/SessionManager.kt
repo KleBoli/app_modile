@@ -393,4 +393,15 @@ class SessionManager(context: Context) {
         sharedPreferences.edit().remove(COMING_FROM_TASK_SCADUTA).apply()
     }
 
+    fun setFcmToken(token: String) {
+        val editor = sharedPreferences.edit()
+        editor.putString("fcm_token", token)
+        editor.apply()
+    }
+
+    fun getFcmToken(): String? {
+        return sharedPreferences.getString("fcm_token", null)
+    }
+
+
 } 
