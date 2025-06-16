@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log;
 import android.widget.Toast
 import com.example.proggetto_app.R
+import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.MakeTask
 
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -397,6 +398,9 @@ class SottoTasks {
             onFailure(e)
         }
     }
+
+
+
 
     fun readSottoTaskImageUrl(
         taskId: String,

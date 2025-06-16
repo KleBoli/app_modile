@@ -147,6 +147,7 @@
     <string name="da_consumare">Da consumare entro</string>
     <string name="premi_assegnati">Premi assegnati</string>
     <string name="chiudi_sooto_task">Completato</string>
+    <string name="foto_conferma_task">"Foto conferma task "</string>
 
 
 </resources>

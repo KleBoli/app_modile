@@ -1,10 +1,16 @@
 package com.example.proggetto_app.activities
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.app.ProgressDialog
+import android.content.ContentValues
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import android.util.Log
 import android.view.View
 import android.widget.Button
@@ -13,11 +19,14 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.bumptech.glide.Glide
 import com.example.proggetto_app.R
+import com.example.proggetto_app.fragments.CommentiFragment
 import com.example.proggetto_app.fragments.SottoTaskFragment
 import com.example.proggetto_app.models.db.Chat
 import com.example.proggetto_app.models.db.SottoTasks
@@ -32,6 +41,8 @@ class TaskActivity : AppCompatActivity() {
     private lateinit var ch : Chat
     private lateinit var st : SottoTasks
     private lateinit var sa : Statistiche
+    private lateinit var imageFotoTaskUtente : ImageView
+    private lateinit var imageFotoTaskCaregiver : ImageView
 
     @SuppressLint("MissingInflatedId")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,8 +66,12 @@ class TaskActivity : AppCompatActivity() {
         val deleteTask : Button = findViewById(R.id.deleteTask)
         val finshTask : Button = findViewById(R.id.button_finish_task)
         val imageAssegnatoAd : ImageView = findViewById(R.id.image_assegnato_ad)
+        imageFotoTaskUtente = findViewById(R.id.image_foto_Task)
+        imageFotoTaskCaregiver = findViewById(R.id.image_foto_Task_viewFoto)
 
         val userType = sessionManager.getUserType()
+        setupClickListeners()
+        loadExistingImage()
 
         if (task != null) {
             taskTitle.text = task.title.toString()
@@ -68,7 +83,8 @@ class TaskActivity : AppCompatActivity() {
                     finshTask.visibility = View.GONE
                     assegnatoAd.visibility = View.VISIBLE
                     assegnatoAd.text = getString(R.string.assigned_to, task.utente)
-
+                    imageFotoTaskUtente.visibility = View.VISIBLE
+                    imageFotoTaskCaregiver.visibility = View.GONE
                     if (uri != null) {
                         Glide.with(this)
                             .load(uri)
@@ -78,10 +94,13 @@ class TaskActivity : AppCompatActivity() {
                         imageAssegnatoAd.setImageResource(R.drawable.person)
                     }
                 }
+
             } else {
                 deleteTask.visibility = View.GONE
                 assegnatoAd.visibility = View.GONE
                 imageAssegnatoAd.visibility = View.GONE
+                imageFotoTaskUtente.visibility = View.GONE
+                imageFotoTaskCaregiver.visibility = View.VISIBLE
             }
         } else {
             Toast.makeText(this, "Task non trovata", Toast.LENGTH_SHORT).show()
@@ -156,5 +175,163 @@ class TaskActivity : AppCompatActivity() {
     private fun goBackToMain(){
         startActivity(Intent(this, MainActivity::class.java))
         finish()
+    }
+
+
+    //------------------------- FOTO TASK
+
+   
+    private var imageUri: Uri? = null
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val cameraGranted = permissions[Manifest.permission.CAMERA] == true
+        val storageGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            true
+        } else {
+            permissions[Manifest.permission.WRITE_EXTERNAL_STORAGE] == true
+        }
+
+        if (cameraGranted && storageGranted) {
+            openCamera() // 📸 APRE DIRETTAMENTE LA FOTOCAMERA SE I PERMESSI SONO STATI CONCESSI
+        } else {
+            Toast.makeText(this, "Permessi necessari per scattare foto", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private val takePictureLauncher = registerForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success && imageUri != null) {
+            Toast.makeText(this, "Foto salvata!", Toast.LENGTH_SHORT).show()
+            processImage()
+        } else {
+            Toast.makeText(this, "Cattura annullata", Toast.LENGTH_SHORT).show()
+            imageUri = null
+        }
+    }
+
+    private fun checkPermissionsAndOpenCamera() {
+        val permissionsToRequest = mutableListOf<String>()
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+            != PackageManager.PERMISSION_GRANTED) {
+            permissionsToRequest.add(Manifest.permission.CAMERA)
+        }
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            != PackageManager.PERMISSION_GRANTED) {
+            permissionsToRequest.add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+
+        if (permissionsToRequest.isNotEmpty()) {
+            requestPermissionLauncher.launch(permissionsToRequest.toTypedArray())
+        } else {
+            openCamera()
+        }
+    }
+
+    private fun openCamera() {
+        try {
+            val values = ContentValues().apply {
+                put(MediaStore.Images.Media.TITLE, "SottoTask_${System.currentTimeMillis()}")
+                put(MediaStore.Images.Media.DESCRIPTION, "Foto per sotto-task")
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/SottoTasks")
+                }
+            }
+
+            imageUri = this.contentResolver.insert(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values
+            )
+
+            imageUri?.let { takePictureLauncher.launch(it) }
+                ?: Toast.makeText(this, "Errore nella creazione del file immagine", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Errore nell'apertura della fotocamera", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun processImage() {
+        imageUri?.let { uri ->
+            val task = sessionManager.getTask()
+            val taskId = task?.id
+            if (task != null && !taskId.isNullOrEmpty()) {
+                Tasks().uploadTaskImage(this, uri, taskId, task,
+                    onSuccess = { imageUrl ->
+                        Tasks().updateTaskImageUrl(taskId, imageUrl)
+                    },
+                    onFailure = {
+                        Toast.makeText(this, "Errore durante l'upload dell'immagine", Toast.LENGTH_SHORT).show()
+                    }
+                )
+            } else {
+                Toast.makeText(this, "Task non valido o immagine mancante", Toast.LENGTH_SHORT).show()
+            }
+
+        }
+    }
+
+
+    private fun loadExistingImage() {
+        val task = sessionManager.getTask()
+
+        Tasks().readTaskImageUrl(task?.id.toString(), this) { imageUrl ->
+            if (imageUrl != null) {
+                sessionManager.setImageUrlSottoTask(imageUrl)
+                showImageSottoTask(imageUrl)
+            } else {
+                imageFotoTaskUtente.visibility = View.VISIBLE
+                imageFotoTaskCaregiver.visibility = View.GONE
+            }
+        }
+
+        sessionManager.getImageUrlSottoTask()?.let { imageUrl ->
+            showImageSottoTask(imageUrl)
+        }
+    }
+
+    private fun showImageSottoTask(imageUri: String) {
+        imageFotoTaskUtente.visibility = View.GONE
+        imageFotoTaskCaregiver.visibility = View.VISIBLE
+        Glide.with(this).load(imageUri).into(imageFotoTaskCaregiver)
+    }
+
+    private fun showNoImageDialog() {
+        AlertDialog.Builder(this , R.style.PopUpAnimation)
+            .setTitle("Conferma")
+            .setMessage("Nessuna immagine caricata dall'utente.")
+            .setCancelable(false)
+            .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
+            .show()
+    }
+
+    private fun showPhotoOptionsDialog() {
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Opzioni Foto")
+        val options = arrayOf("Scatta nuova foto", "Annulla")
+        builder.setItems(options) { dialog, which ->
+            if (which == 0) checkPermissionsAndOpenCamera()
+            dialog.dismiss()
+        }
+        builder.setCancelable(true).show()
+    }
+
+
+    private fun setupClickListeners() {
+        imageFotoTaskUtente.setOnClickListener {
+            if (sessionManager.getUserType() == "Utente") {
+                checkPermissionsAndOpenCamera()
+            } else {
+                showNoImageDialog()
+            }
+        }
+        imageFotoTaskCaregiver.setOnClickListener {
+            if (sessionManager.getUserType() == "Utente") {
+                showPhotoOptionsDialog()
+            }
+        }
     }
 }
