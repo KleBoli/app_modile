@@ -1,12 +1,14 @@
 package com.example.proggetto_app.models.db
 
-import NotificationFriendReqHelper
+import FirebaseNotificationSender
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import android.widget.EditText
 import android.widget.Toast
 import com.example.proggetto_app.activities.SessionManager
+
 import com.example.proggetto_app.models.Amico
 import com.example.proggetto_app.models.FriendRequest
 
@@ -505,8 +507,8 @@ class SendFriendReq  {
     }
 
     fun showNotification(context: Context, senderName: String, message: String) {
-        val notificationHelper = NotificationFriendReqHelper(context)
-        notificationHelper.showFriendRequestNotification(senderName, message)
+        //val notificationHelper = NotificationFriendReqHelper(context)
+       // notificationHelper.showFriendRequestNotification(senderName, message)
     }
 
     fun acceptedFriendReqNotifi(context: Context, user: String, owner: String) {

@@ -15,7 +15,7 @@ class FirebaseNotificationSender {
         private const val TAG = "FCMSender"
         private const val FCM_URL = "https://fcm.googleapis.com/fcm/send"
         // IMPORTANTE: Sostituisci con la tua Server Key di Firebase
-        private const val SERVER_KEY = "AAAAxxxxxxx:APA91bxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        private const val SERVER_KEY = "AIzaSyAVSqcwThYG_ZOaNgR-k3OCpX0oB1PaoAs"
     }
 
     private val client = OkHttpClient()

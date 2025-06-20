@@ -50,7 +50,6 @@ class FriendRequestsFragment : Fragment() {
                 fr.acceptFriendReq(requireContext(), friendRequest.friendNameSender, friendRequest.friendNameReceiver)
                 fr.acceptedFriendReqNotifi(requireContext(), friendRequest.friendNameReceiver, friendRequest.friendNameSender)
                 fr.cancelEntry(friendRequest.ID)
-
             }
         })
 

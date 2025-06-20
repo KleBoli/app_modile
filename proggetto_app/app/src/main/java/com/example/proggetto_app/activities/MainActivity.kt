@@ -1,12 +1,21 @@
 package com.example.proggetto_app.activities
+import FirebaseNotificationSender
 import FriendRequestsFragment
+import NotificationFriendReqHelper
 import PageAdapter
 import android.animation.LayoutTransition
 import android.annotation.SuppressLint
+import android.Manifest
+import android.app.ActivityManager
 import android.app.Dialog
+import android.app.NotificationManager
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Gravity
@@ -28,10 +37,14 @@ import android.widget.TextView
 import android.widget.TimePicker
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.viewpager.widget.ViewPager
 import androidx.viewpager2.widget.ViewPager2
 import com.example.proggetto_app.R
@@ -50,6 +63,8 @@ import com.example.proggetto_app.fragments.TaskFiniteFragment
 import com.example.proggetto_app.fragments.TaskScaduteFragment
 import com.example.proggetto_app.models.db.Account
 import com.example.proggetto_app.models.db.Premi
+import com.example.proggetto_app.services.Listeners
+import com.example.proggetto_app.services.NotificationListenerService
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
 import java.util.Date
@@ -66,12 +81,18 @@ class MainActivity : AppCompatActivity() {
     private lateinit var notification: SendFriendReq
     var openChats: MutableList<MessageOpenChatBox> = mutableListOf()
     private lateinit var ch : Chat
+    private lateinit var notificationReceiver: BroadcastReceiver
+
+    private lateinit var listeners: Listeners
+
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         sessionManager = SessionManager(this)
         notification = SendFriendReq()
+        listeners = Listeners(this)
 
 
         if (!sessionManager.isValidSession()) {
@@ -162,6 +183,7 @@ class MainActivity : AppCompatActivity() {
         }
         buttonNotfication.setImageResource(initialIcon)
 
+
         buttonNotfication.setOnClickListener {
             val enabled = sessionManager.isNotificationEnabled()
             val newState = !enabled
@@ -238,7 +260,139 @@ class MainActivity : AppCompatActivity() {
             }
         }
         getFCMToken()
+        setupNotificationListeners()
+
     }
+    private fun setupNotificationListeners() {
+        // Richiedi permessi per Android 13+ (API 33+)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    123
+                )
+                return
+            }
+        }
+
+        // Avvia il servizio in background
+        val username = sessionManager.getUsername()
+        if (!username.isNullOrEmpty()) {
+            Log.d("MainActivity", "Starting background service for user: $username")
+            NotificationListenerService.startListening(this, username)
+            setupListeners()
+        } else {
+            Log.w("MainActivity", "Username is null or empty, cannot start service")
+        }
+    }
+
+    // Gestisci la risposta alla richiesta di permessi
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        when (requestCode) {
+            123 -> {
+                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                    Log.d("MainActivity", "Notification permission granted")
+                    // Permesso concesso, avvia il servizio
+                    val username = sessionManager.getUsername()
+                    if (!username.isNullOrEmpty()) {
+                        NotificationListenerService.startListening(this, username)
+                    }
+                } else {
+                    Log.w("MainActivity", "Notification permission denied")
+                    // Permesso negato, gestisci di conseguenza
+                    // Potresti mostrare un dialogo che spiega perché il permesso è necessario
+                }
+            }
+        }
+    }
+
+    private fun setupListeners() {
+
+
+        val username = sessionManager.getUsername()
+
+        // CONTROLLA se il servizio è già attivo
+        if (!isServiceRunning()) {
+            NotificationListenerService.startListening(this, username.toString())
+            Log.d("MainActivity", "Service started")
+        } else {
+            Log.d("MainActivity", "Service already running")
+        }
+        if (!username.isNullOrEmpty()) {
+            Log.d("MainActivity", "Setting up listeners for user: $username")
+            listeners.setupFriendRequestListener(username)
+            listeners.setupFriendAcceptedListener(username)
+            listeners.setupTasksListener(username) // Aggiungi se non presente
+            listeners.setupMessageListenerOptimized(username)
+        }
+    }
+
+    private fun isServiceRunning(): Boolean {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        for (service in manager.getRunningServices(Integer.MAX_VALUE)) {
+            if (NotificationListenerService::class.java.name == service.service.className) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun stopNotificationService() {
+        Log.d("MainActivity", "Stopping notification service")
+        NotificationListenerService.stopListening(this)
+    }
+    // Controlla se le notifiche sono abilitate
+    private fun areNotificationsEnabled(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.areNotificationsEnabled()
+        } else {
+            NotificationManagerCompat.from(this).areNotificationsEnabled()
+        }
+    }
+
+    // NUOVO: Metodo per verificare se tutti i listener sono attivi
+    private fun checkListenerStatus() {
+        val username = sessionManager.getUsername()
+        if (!username.isNullOrEmpty()) {
+            Log.d("MainActivity", "Checking listener status for user: $username")
+
+            // Verifica se le notifiche sono abilitate
+            if (!areNotificationsEnabled()) {
+                Log.w("MainActivity", "Notifications are disabled")
+                // Potresti mostrare un dialogo per chiedere all'utente di abilitare le notifiche
+            }
+
+            // Log per debug
+            Log.d("MainActivity", "All listeners should be active for: $username")
+        }
+    }
+
+
+    override fun onDestroy() {
+        super.onDestroy()
+
+        // Rimuovi i listener locali per evitare memory leaks
+        listeners.removeAllListeners()
+
+        // Il servizio continuerà a funzionare in background
+        // Se vuoi fermare il servizio quando l'app viene chiusa, decommentare la riga sotto:
+        // NotificationListenerService.stopListening(this)
+
+        Log.d("MainActivity", "Activity destroyed, local listeners removed, background service continues")
+    }
+
+    // NUOVO: Metodo da chiamare al logout per pulire tutto
+
+
 
     fun openBurgerMenu(navigationView: NavigationView) {
         navigationView.setNavigationItemSelectedListener { menuItem ->
@@ -414,6 +568,7 @@ class MainActivity : AppCompatActivity() {
             sessionManager.setloadChat(false)
             sessionManager.setShouldLoadChat(true)  // Resetta il flag
         }
+
     }
 
 
@@ -520,6 +675,12 @@ class MainActivity : AppCompatActivity() {
     // Handle the logout logic
     fun logout() {
         sessionManager.clearSession()
+        // Ferma tutti i listener
+        listeners.removeAllListeners()
+        NotificationListenerService.stopListening(this)
+
+        // Ferma il servizio in background
+        NotificationListenerService.stopListening(this)
         val intent = Intent(this, LoginActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
@@ -532,4 +693,7 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent)
         finish()
     }
+
+
+
 }

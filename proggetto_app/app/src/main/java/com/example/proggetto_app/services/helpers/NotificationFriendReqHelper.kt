@@ -18,8 +18,10 @@ class NotificationFriendReqHelper(private val context: Context) {
     companion object {
         private const val FRIEND_REQUEST_CHANNEL_ID = "friend_requests_channel"
         private const val MESSAGE_CHANNEL_ID = "messages_channel"
+        private const val TASKS_CHANNEL_ID = "tasks_channel"
         private const val FRIEND_REQUEST_NOTIFICATION_ID = 101
         private const val MESSAGE_NOTIFICATION_ID = 102
+        private const val TASK_NOTIFICATION_ID = 103
     }
 
     init {
@@ -50,8 +52,20 @@ class NotificationFriendReqHelper(private val context: Context) {
                 enableVibration(true)
             }
 
+            // Canale per tasks
+            val tasksChannel = NotificationChannel(
+                TASKS_CHANNEL_ID,
+                "Tasks e Attività",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "Notifiche per nuove task e aggiornamenti"
+                enableLights(true)
+                enableVibration(true)
+            }
+
             notificationManager.createNotificationChannel(friendRequestChannel)
             notificationManager.createNotificationChannel(messageChannel)
+            notificationManager.createNotificationChannel(tasksChannel)
         }
     }
 
@@ -127,7 +141,7 @@ class NotificationFriendReqHelper(private val context: Context) {
         )
 
         val notification = NotificationCompat.Builder(context, MESSAGE_CHANNEL_ID)
-            .setSmallIcon(R.drawable.add_user) // Assicurati di avere questa icona
+            .setSmallIcon(R.drawable.baseline_chat_24)
             .setColor(ContextCompat.getColor(context, R.color.main_theme_light))
             .setContentTitle("Nuovo Messaggio")
             .setContentText("$senderName: $message")
@@ -139,5 +153,95 @@ class NotificationFriendReqHelper(private val context: Context) {
             .build()
 
         notificationManager.notify(MESSAGE_NOTIFICATION_ID, notification)
+    }
+
+    // NUOVE FUNZIONI PER LE TASKS
+    fun showTaskNotification(assignedBy: String, taskTitle: String, taskDescription: String) {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("open_tasks", true)
+            putExtra("task_title", taskTitle)
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            TASK_NOTIFICATION_ID,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, TASKS_CHANNEL_ID)
+            .setSmallIcon(R.drawable.task_square_svgrepo_com) // Assicurati di avere questa icona
+            .setColor(ContextCompat.getColor(context, R.color.main_theme_light))
+            .setContentTitle("Nuova Task Assegnata")
+            .setContentText("$assignedBy: $taskTitle")
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText("$assignedBy ti ha assegnato: $taskTitle\n\n$taskDescription"))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .build()
+
+        notificationManager.notify(TASK_NOTIFICATION_ID, notification)
+    }
+
+    fun showTaskCompletedNotification(taskTitle: String) {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("open_tasks", true)
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            TASK_NOTIFICATION_ID + 1,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, TASKS_CHANNEL_ID)
+            .setSmallIcon(R.drawable.task_square_svgrepo_com) // Assicurati di avere questa icona
+            .setColor(ContextCompat.getColor(context, android.R.color.holo_green_dark))
+            .setContentTitle("Task Completata!")
+            .setContentText("Hai completato: $taskTitle")
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText("Congratulazioni! Hai completato la task: $taskTitle"))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .build()
+
+        notificationManager.notify(TASK_NOTIFICATION_ID + 1, notification)
+    }
+
+    fun showTaskUrgentNotification(taskTitle: String) {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("open_tasks", true)
+            putExtra("task_title", taskTitle)
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            TASK_NOTIFICATION_ID + 2,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(context, TASKS_CHANNEL_ID)
+            .setSmallIcon(R.drawable.task_square_svgrepo_com) // Assicurati di avere questa icona
+            .setColor(ContextCompat.getColor(context, android.R.color.holo_red_dark))
+            .setContentTitle("Task Urgente!")
+            .setContentText("Attenzione: $taskTitle")
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText("La task è diventata urgente: $taskTitle\nRichiede attenzione immediata!"))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .build()
+
+        notificationManager.notify(TASK_NOTIFICATION_ID + 2, notification)
     }
 }
