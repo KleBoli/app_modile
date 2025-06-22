@@ -13,6 +13,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
+import com.example.proggetto_app.activities.SessionManager
 
 class NotificationListenerService : Service() {
 
@@ -58,8 +59,13 @@ class NotificationListenerService : Service() {
         // Configura tutti i listener
         listeners.setupFriendRequestListener(username)
         listeners.setupFriendAcceptedListener(username)
-        listeners.setupTasksListener(username)
         listeners.setupMessageListenerOptimized(username)
+
+        if (SessionManager(this).getUserType().toString() == "Utente"){
+            listeners.setupUserTasksListener(username)
+        }else{
+            listeners.setupCaregiverTasksStatusListener(username)
+        }
 
         Log.d(TAG, "All listeners started successfully")
     }

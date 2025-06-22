@@ -1,13 +1,11 @@
 package com.example.proggetto_app.services
 
-import NotificationFriendReqHelper
-import android.content.Intent
+import NotificationHelper
 import android.util.Log
-import com.example.proggetto_app.activities.MainActivity
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
-class NotificationFriendReqService : FirebaseMessagingService() {
+class NotificationService : FirebaseMessagingService() {
 
     companion object {
         private const val TAG = "FCMService"
@@ -38,11 +36,11 @@ class NotificationFriendReqService : FirebaseMessagingService() {
 
         when (type) {
             "friend_request" -> {
-                NotificationFriendReqHelper(applicationContext)
+                NotificationHelper(applicationContext)
                     .showFriendRequestNotification(senderName, message)
             }
             "friend_request_accepted" -> {
-                NotificationFriendReqHelper(applicationContext)
+                NotificationHelper(applicationContext)
                     .showFriendRequestNotificationAccepted(senderName, message)
             }
             "new_message" -> {
@@ -51,7 +49,7 @@ class NotificationFriendReqService : FirebaseMessagingService() {
             }
             else -> {
                 // Notifica generica
-                NotificationFriendReqHelper(applicationContext)
+                NotificationHelper(applicationContext)
                     .showFriendRequestNotification(senderName, message)
             }
         }
@@ -61,13 +59,13 @@ class NotificationFriendReqService : FirebaseMessagingService() {
         val senderName = remoteMessage.data["senderName"] ?: "Sconosciuto"
         val message = remoteMessage.notification?.body ?: "Hai una nuova notifica"
 
-        NotificationFriendReqHelper(applicationContext)
+        NotificationHelper(applicationContext)
             .showFriendRequestNotification(senderName, message)
     }
 
     private fun showMessageNotification(senderName: String, message: String) {
         // Implementa la logica per le notifiche dei messaggi
-        NotificationFriendReqHelper(applicationContext)
+        NotificationHelper(applicationContext)
             .showMessageNotification(senderName, message)
     }
 

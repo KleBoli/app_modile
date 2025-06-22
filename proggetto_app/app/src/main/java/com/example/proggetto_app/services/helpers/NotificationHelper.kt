@@ -4,13 +4,12 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.MainActivity
 
-class NotificationFriendReqHelper(private val context: Context) {
+class NotificationHelper(private val context: Context) {
 
     private val notificationManager: NotificationManager =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -186,7 +185,7 @@ class NotificationFriendReqHelper(private val context: Context) {
         notificationManager.notify(TASK_NOTIFICATION_ID, notification)
     }
 
-    fun showTaskCompletedNotification(taskTitle: String) {
+    fun showTaskCompletedNotification(taskTitle: String, user : String) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra("open_tasks", true)
@@ -203,7 +202,7 @@ class NotificationFriendReqHelper(private val context: Context) {
             .setSmallIcon(R.drawable.task_square_svgrepo_com) // Assicurati di avere questa icona
             .setColor(ContextCompat.getColor(context, android.R.color.holo_green_dark))
             .setContentTitle("Task Completata!")
-            .setContentText("Hai completato: $taskTitle")
+            .setContentText("$user ha completato: $taskTitle")
             .setStyle(NotificationCompat.BigTextStyle()
                 .bigText("Congratulazioni! Hai completato la task: $taskTitle"))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

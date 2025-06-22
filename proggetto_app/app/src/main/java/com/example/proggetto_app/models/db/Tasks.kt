@@ -53,6 +53,8 @@ class Tasks {
         return null
     }
 
+
+
     private fun processTask(doc: DocumentSnapshot, db: FirebaseFirestore): AssignedTask {
         val dueDateStr = doc.getString("dueDate") ?: ""
         val currentStatus = doc.getString("status") ?: ""

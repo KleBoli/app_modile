@@ -1,11 +1,10 @@
 package com.example.proggetto_app.services
 
-import NotificationFriendReqHelper
+import NotificationHelper
 
 import android.content.Context
 import android.util.Log
 import com.google.firebase.firestore.DocumentChange
-import com.google.firebase.firestore.Filter
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
@@ -15,6 +14,7 @@ class Listeners(private val context: Context) {
     private var friendRequestListener: ListenerRegistration? = null
     private var friendAcceptedListener: ListenerRegistration? = null
     private var tasksListener: ListenerRegistration? = null
+    private var tasksListenerCaregiver: ListenerRegistration? = null
 
     fun setupFriendRequestListener(username: String) {
         val db = FirebaseFirestore.getInstance()
@@ -38,7 +38,7 @@ class Listeners(private val context: Context) {
 
                             Log.d("FriendRequest", "Showing notification for: $sender")
 
-                            val notificationHelper = NotificationFriendReqHelper(context)
+                            val notificationHelper = NotificationHelper(context)
                             notificationHelper.showFriendRequestNotification(sender, message)
 
                             // Marca come notificato
@@ -80,7 +80,7 @@ class Listeners(private val context: Context) {
 
                                     Log.d("FriendAccepted", "Showing accepted notification for: $friendName")
 
-                                    val notificationHelper = NotificationFriendReqHelper(context)
+                                    val notificationHelper = NotificationHelper(context)
                                     notificationHelper.showFriendRequestNotificationAccepted(friendName, message)
 
                                     // Marca come notificato per evitare notifiche duplicate
@@ -96,7 +96,7 @@ class Listeners(private val context: Context) {
                                     Log.e("FriendAccepted", "Errore nel recuperare dati amico: ${e.message}")
 
                                     // Fallback: usa l'username se non riesce a recuperare il nome
-                                    val notificationHelper = NotificationFriendReqHelper(context)
+                                    val notificationHelper = NotificationHelper(context)
                                     notificationHelper.showFriendRequestNotificationAccepted(friendUsername, "Ora siete amici!")
 
                                     document.reference.update("notified", true)
@@ -124,7 +124,9 @@ class Listeners(private val context: Context) {
         tasksListener = null
         Log.d("Listeners", "Friend accepted listener removed")
     }
-    fun setupTasksListener(username: String) {
+
+
+    fun setupUserTasksListener(username: String) {
         val db = FirebaseFirestore.getInstance()
 
         tasksListener = db.collection("tasks")
@@ -136,71 +138,76 @@ class Listeners(private val context: Context) {
                 }
 
                 snapshot?.documentChanges?.forEach { change ->
-                    when (change.type) {
-                        DocumentChange.Type.ADDED -> {
-                            val document = change.document
-                            val notified = document.getBoolean("notified") ?: false
+                    if (change.type == DocumentChange.Type.ADDED) {
+                        val document = change.document
+                        val notified = document.getBoolean("notified") ?: false
 
-                            if (!notified) {
-                                val taskTitle = document.getString("title") ?: "Nuova Task"
-                                val taskDescription = document.getString("description") ?: "Hai una nuova task assegnata"
-                                val assignedBy = document.getString("caregiver") ?: "Sistema"
+                        if (!notified) {
+                            val taskTitle = document.getString("title") ?: "Nuova Task"
+                            val taskDescription = document.getString("description") ?: "Hai una nuova task assegnata"
+                            val assignedBy = document.getString("caregiver") ?: "Sistema"
 
-                                Log.d("TasksListener", "Nuova task: $taskTitle per $username")
+                            Log.d("TasksListener", "Nuova task: $taskTitle per $username")
 
-                                val notificationHelper = NotificationFriendReqHelper(context)
-                                notificationHelper.showTaskNotification(assignedBy, taskTitle, taskDescription)
+                            val notificationHelper = NotificationHelper(context)
+                            notificationHelper.showTaskNotification(assignedBy, taskTitle, taskDescription)
 
-                                // Marca come notificato
-                                document.reference.update("notified", true)
-                                    .addOnSuccessListener {
-                                        Log.d("TasksListener", "Task marked as notified: $taskTitle")
-                                    }
-                                    .addOnFailureListener { e ->
-                                        Log.e("TasksListener", "Failed to mark task as notified: ${e.message}")
-                                    }
-                            }
-                        }
-                        DocumentChange.Type.MODIFIED -> {
-                            val document = change.document
-                            val status = document.getString("status")
-                            val taskTitle = document.getString("title") ?: "Task"
-
-                            // Notifica per cambi di stato importanti
-                            when (status) {
-                                "completed" -> {
-                                    val completedNotified = document.getBoolean("completedNotified") ?: false
-                                    if (!completedNotified) {
-                                        Log.d("TasksListener", "Task completata: $taskTitle")
-
-                                        val notificationHelper = NotificationFriendReqHelper(context)
-                                        notificationHelper.showTaskCompletedNotification(taskTitle)
-
-                                        document.reference.update("completedNotified", true)
-                                    }
-                                }
-                                "urgent" -> {
-                                    val urgentNotified = document.getBoolean("urgentNotified") ?: false
-                                    if (!urgentNotified) {
-                                        Log.d("TasksListener", "Task urgente: $taskTitle")
-
-                                        val notificationHelper = NotificationFriendReqHelper(context)
-                                        notificationHelper.showTaskUrgentNotification(taskTitle)
-
-                                        document.reference.update("urgentNotified", true)
-                                    }
-                                }
-                            }
-                        }
-                        DocumentChange.Type.REMOVED -> {
-                            val document = change.document
-                            val taskTitle = document.getString("title") ?: "Task"
-                            Log.d("TasksListener", "Task rimossa: $taskTitle")
+                            document.reference.update("notified", true)
                         }
                     }
                 }
             }
     }
+
+
+    fun setupCaregiverTasksStatusListener(username: String) {
+        val db = FirebaseFirestore.getInstance()
+
+        tasksListenerCaregiver = db.collection("tasks")
+            .whereEqualTo("caregiver", username)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.e("FirestoreListener", "Errore nel listener caregiver: ${error.message}")
+                    return@addSnapshotListener
+                }
+
+                snapshot?.documentChanges?.forEach { change ->
+                    if (change.type == DocumentChange.Type.MODIFIED) {
+                        val document = change.document
+                        val status = document.getString("status")
+                        val taskTitle = document.getString("title") ?: "Task"
+                        val user = document.getString("user") ?: "User"
+
+                        when (status) {
+                            "finito" -> {
+                                val completedNotified = document.getBoolean("completedNotified") ?: false
+                                if (!completedNotified) {
+                                    Log.d("TasksListener", "Task completata: $taskTitle")
+
+                                    val notificationHelper = NotificationHelper(context)
+                                    notificationHelper.showTaskCompletedNotification(taskTitle, user)
+
+                                    document.reference.update("completedNotified", true)
+                                }
+                            }
+                            "scaduto" -> {
+                                val urgentNotified = document.getBoolean("scadutoNotified") ?: false
+                                if (!urgentNotified) {
+                                    Log.d("TasksListener", "Task urgente: $taskTitle")
+
+                                    val notificationHelper = NotificationHelper(context)
+                                    notificationHelper.showTaskUrgentNotification(taskTitle)
+
+                                    document.reference.update("scadutoNotified", true)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+    }
+
+
 
     // Aggiungi questa variabile nella classe Listeners
     private var messageListener: ListenerRegistration? = null
@@ -242,7 +249,7 @@ class Listeners(private val context: Context) {
                                         Log.d("MessageListener", "Nuovo messaggio da $sender: $message")
 
                                         // USA appContext invece di context
-                                        val notificationHelper = NotificationFriendReqHelper(appContext)
+                                        val notificationHelper = NotificationHelper(appContext)
                                         notificationHelper.showMessageNotification(sender, message)
 
                                         document.reference.update("notified", true)

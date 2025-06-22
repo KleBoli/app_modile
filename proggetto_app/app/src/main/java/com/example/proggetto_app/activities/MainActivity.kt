@@ -1,10 +1,6 @@
 package com.example.proggetto_app.activities
-import FirebaseNotificationSender
 import FriendRequestsFragment
-import NotificationFriendReqHelper
 import PageAdapter
-import android.animation.LayoutTransition
-import android.annotation.SuppressLint
 import android.Manifest
 import android.app.ActivityManager
 import android.app.Dialog
@@ -12,29 +8,21 @@ import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.BaseExpandableListAdapter
 import android.widget.Button
-import android.widget.CalendarView
 import android.widget.EditText
-import android.widget.ExpandableListView
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TableRow
 import android.widget.TextView
-import android.widget.TimePicker
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
@@ -44,9 +32,10 @@ import androidx.core.view.GravityCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.viewpager.widget.ViewPager
-import androidx.viewpager2.widget.ViewPager2
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import com.example.proggetto_app.R
 import com.example.proggetto_app.activities.login.LoginActivity
 import com.example.proggetto_app.fragments.ListaAmiciFragment
@@ -65,9 +54,11 @@ import com.example.proggetto_app.models.db.Account
 import com.example.proggetto_app.models.db.Premi
 import com.example.proggetto_app.services.Listeners
 import com.example.proggetto_app.services.NotificationListenerService
+import com.example.proggetto_app.services.workers.ExpiredTaskWorker
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.messaging.FirebaseMessaging
 import java.util.Date
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
     private lateinit var burgerMenu : ImageButton
@@ -204,6 +195,18 @@ class MainActivity : AppCompatActivity() {
             }.start()
         }
 
+        //------WORKER PER LE TASK SCADUTE
+        val workRequest = PeriodicWorkRequestBuilder<ExpiredTaskWorker>(
+            15, TimeUnit.MINUTES
+        ).build()
+
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "ExpiredTaskChecker",
+            ExistingPeriodicWorkPolicy.KEEP,
+            workRequest
+        )
+
+
 
 
         // Set up the burger menu to open the drawer
@@ -330,8 +333,13 @@ class MainActivity : AppCompatActivity() {
             Log.d("MainActivity", "Setting up listeners for user: $username")
             listeners.setupFriendRequestListener(username)
             listeners.setupFriendAcceptedListener(username)
-            listeners.setupTasksListener(username) // Aggiungi se non presente
             listeners.setupMessageListenerOptimized(username)
+
+            if (sessionManager.getUserType().toString() == "Utente"){
+                listeners.setupUserTasksListener(username)
+            }else{
+                listeners.setupCaregiverTasksStatusListener(username)
+            }
         }
     }
 
