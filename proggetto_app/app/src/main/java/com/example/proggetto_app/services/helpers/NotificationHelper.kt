@@ -214,7 +214,7 @@ class NotificationHelper(private val context: Context) {
         notificationManager.notify(TASK_NOTIFICATION_ID + 1, notification)
     }
 
-    fun showTaskUrgentNotification(taskTitle: String) {
+    fun showTaskUrgentNotification(taskTitle: String, user : String) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             putExtra("open_tasks", true)
@@ -231,10 +231,10 @@ class NotificationHelper(private val context: Context) {
         val notification = NotificationCompat.Builder(context, TASKS_CHANNEL_ID)
             .setSmallIcon(R.drawable.task_square_svgrepo_com) // Assicurati di avere questa icona
             .setColor(ContextCompat.getColor(context, android.R.color.holo_red_dark))
-            .setContentTitle("Task Urgente!")
-            .setContentText("Attenzione: $taskTitle")
+            .setContentTitle("Task Scaduto!")
+            .setContentText("Attenzione il task ($taskTitle) è scaduto")
             .setStyle(NotificationCompat.BigTextStyle()
-                .bigText("La task è diventata urgente: $taskTitle\nRichiede attenzione immediata!"))
+                .bigText("La task è scaduta: $taskTitle\nScrivi a $user per maggiori informazioni"))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)

@@ -196,7 +196,7 @@ class Listeners(private val context: Context) {
                                     Log.d("TasksListener", "Task urgente: $taskTitle")
 
                                     val notificationHelper = NotificationHelper(context)
-                                    notificationHelper.showTaskUrgentNotification(taskTitle)
+                                    notificationHelper.showTaskUrgentNotification(taskTitle, user)
 
                                     document.reference.update("scadutoNotified", true)
                                 }
