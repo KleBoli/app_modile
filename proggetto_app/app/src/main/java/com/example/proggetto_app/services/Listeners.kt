@@ -169,7 +169,7 @@ class Listeners(private val context: Context) {
         val db = FirebaseFirestore.getInstance()
 
         tasksListener = db.collection("tasks")
-            .whereEqualTo("user", username)
+            .whereEqualTo("caregiver", username)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
                     Log.e("FirestoreListener", "Errore nel listener tasks: ${error.message}")
@@ -180,23 +180,10 @@ class Listeners(private val context: Context) {
                     val document = change.document
 
                     val taskTitle = document.getString("title") ?: "Nuova Task"
-                    val assignedBy = document.getString("caregiver") ?: "Sistema"
+                    val assignedTo = document.getString("user") ?: "Sistema"
                     val imageUrl = document.getString("imageUrl")
 
                     val notificationHelper = NotificationHelper(context)
-
-                    if (change.type == DocumentChange.Type.ADDED) {
-                        val notified = document.getBoolean("notified") ?: false
-
-                        if (!notified) {
-                            notificationHelper.showTaskNotification(
-                                assignedBy,
-                                taskTitle,
-                                "Hai una nuova task assegnata"
-                            )
-                            document.reference.update("notified", true)
-                        }
-                    }
 
                     if (!imageUrl.isNullOrEmpty()) {
                         val notifiedImage = document.getBoolean("notifiedImage") ?: false
@@ -212,7 +199,7 @@ class Listeners(private val context: Context) {
                                     val bitmap = BitmapFactory.decodeStream(url.openConnection().getInputStream())
 
                                     withContext(Dispatchers.Main) {
-                                        notificationHelper.showTaskImageUpload(taskTitle, assignedBy, bitmap)
+                                        notificationHelper.showTaskImageUpload(taskTitle, assignedTo, bitmap)
                                         document.reference.update(
                                             mapOf(
                                                 "notifiedImage" to true,
@@ -224,7 +211,7 @@ class Listeners(private val context: Context) {
                                     Log.e("ImageLoad", "Errore nel caricamento immagine: ${e.message}")
                                     withContext(Dispatchers.Main) {
                                         notificationHelper.showTaskNotification(
-                                            assignedBy,
+                                            assignedTo,
                                             taskTitle,
                                             "Impossibile caricare l'immagine del task"
                                         )

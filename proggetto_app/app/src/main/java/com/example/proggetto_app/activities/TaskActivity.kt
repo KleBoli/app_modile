@@ -93,7 +93,7 @@ class TaskActivity : AppCompatActivity() {
                         imageAssegnatoAd.setImageResource(R.drawable.person)
                     }
                 }
-                Tasks().resetTaskImageNotification(task)
+
             } else {
                 deleteTask.visibility = View.GONE
                 assegnatoAd.visibility = View.GONE
@@ -262,6 +262,7 @@ class TaskActivity : AppCompatActivity() {
                     onSuccess = { imageUrl ->
                         Tasks().updateTaskImageUrl(taskId, imageUrl)
                         showImageSottoTask(imageUrl)
+                        Tasks().resetTaskImageNotification(task)
                     },
                     onFailure = {
                         Toast.makeText(this, "Errore durante l'upload dell'immagine", Toast.LENGTH_SHORT).show()
