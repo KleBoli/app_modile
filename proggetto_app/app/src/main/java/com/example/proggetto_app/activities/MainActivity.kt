@@ -339,6 +339,7 @@ class MainActivity : AppCompatActivity() {
                 listeners.setupUserTasksListener(username)
             }else{
                 listeners.setupCaregiverTasksStatusListener(username)
+                listeners.setupImageTaskListener(username)
             }
         }
     }

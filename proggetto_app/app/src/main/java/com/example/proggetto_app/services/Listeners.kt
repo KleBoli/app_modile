@@ -3,11 +3,17 @@ package com.example.proggetto_app.services
 import NotificationHelper
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.util.Log
 import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.net.URL
 
 class Listeners(private val context: Context) {
 
@@ -158,6 +164,82 @@ class Listeners(private val context: Context) {
                 }
             }
     }
+
+    fun setupImageTaskListener(username: String) {
+        val db = FirebaseFirestore.getInstance()
+
+        tasksListener = db.collection("tasks")
+            .whereEqualTo("user", username)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    Log.e("FirestoreListener", "Errore nel listener tasks: ${error.message}")
+                    return@addSnapshotListener
+                }
+
+                snapshot?.documentChanges?.forEach { change ->
+                    val document = change.document
+
+                    val taskTitle = document.getString("title") ?: "Nuova Task"
+                    val assignedBy = document.getString("caregiver") ?: "Sistema"
+                    val imageUrl = document.getString("imageUrl")
+
+                    val notificationHelper = NotificationHelper(context)
+
+                    if (change.type == DocumentChange.Type.ADDED) {
+                        val notified = document.getBoolean("notified") ?: false
+
+                        if (!notified) {
+                            notificationHelper.showTaskNotification(
+                                assignedBy,
+                                taskTitle,
+                                "Hai una nuova task assegnata"
+                            )
+                            document.reference.update("notified", true)
+                        }
+                    }
+
+                    if (!imageUrl.isNullOrEmpty()) {
+                        val notifiedImage = document.getBoolean("notifiedImage") ?: false
+                        val notifiedImageUrl = document.getString("notifiedImageUrl")
+
+                        // Mostra la notifica solo se:
+                        // - non è mai stata notificata
+                        // - oppure l’URL è cambiato
+                        if (!notifiedImage || notifiedImageUrl != imageUrl) {
+                            GlobalScope.launch(Dispatchers.IO) {
+                                try {
+                                    val url = URL(imageUrl)
+                                    val bitmap = BitmapFactory.decodeStream(url.openConnection().getInputStream())
+
+                                    withContext(Dispatchers.Main) {
+                                        notificationHelper.showTaskImageUpload(taskTitle, assignedBy, bitmap)
+                                        document.reference.update(
+                                            mapOf(
+                                                "notifiedImage" to true,
+                                                "notifiedImageUrl" to imageUrl
+                                            )
+                                        )
+                                    }
+                                } catch (e: Exception) {
+                                    Log.e("ImageLoad", "Errore nel caricamento immagine: ${e.message}")
+                                    withContext(Dispatchers.Main) {
+                                        notificationHelper.showTaskNotification(
+                                            assignedBy,
+                                            taskTitle,
+                                            "Impossibile caricare l'immagine del task"
+                                        )
+                                        document.reference.update("notifiedImage", true)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                }
+            }
+    }
+
+
 
 
     fun setupCaregiverTasksStatusListener(username: String) {

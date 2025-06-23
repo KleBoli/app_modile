@@ -3,6 +3,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -204,7 +205,7 @@ class NotificationHelper(private val context: Context) {
             .setContentTitle("Task Completata!")
             .setContentText("$user ha completato: $taskTitle")
             .setStyle(NotificationCompat.BigTextStyle()
-                .bigText("Congratulazioni! Hai completato la task: $taskTitle"))
+                .bigText("Congratulazioni! $user ha completato la task: $taskTitle"))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
@@ -243,4 +244,38 @@ class NotificationHelper(private val context: Context) {
 
         notificationManager.notify(TASK_NOTIFICATION_ID + 2, notification)
     }
+
+    fun showTaskImageUpload(taskTitle: String, user: String, imageBitmap: Bitmap) {
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("open_tasks", true)
+            putExtra("task_title", taskTitle)
+        }
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            TASK_NOTIFICATION_ID + 2,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val bigPictureStyle = NotificationCompat.BigPictureStyle()
+            .bigPicture(imageBitmap)
+           // .bigLargeIcon(null) // per non duplicare l'icona grande
+            .setSummaryText("$user ha caricato una foto per il task ($taskTitle)")
+
+        val notification = NotificationCompat.Builder(context, TASKS_CHANNEL_ID)
+            .setSmallIcon(R.drawable.photo_svgrepo_com)
+            .setContentTitle("Foto task caricata!")
+            .setContentText("$user ha caricato una foto per il task ($taskTitle)")
+            .setStyle(bigPictureStyle)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .build()
+
+        notificationManager.notify(TASK_NOTIFICATION_ID + 2, notification)
+    }
+
 }

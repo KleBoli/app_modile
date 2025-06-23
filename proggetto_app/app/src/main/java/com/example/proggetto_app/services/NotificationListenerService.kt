@@ -61,10 +61,12 @@ class NotificationListenerService : Service() {
         listeners.setupFriendAcceptedListener(username)
         listeners.setupMessageListenerOptimized(username)
 
+
         if (SessionManager(this).getUserType().toString() == "Utente"){
             listeners.setupUserTasksListener(username)
         }else{
             listeners.setupCaregiverTasksStatusListener(username)
+            listeners.setupImageTaskListener(username)
         }
 
         Log.d(TAG, "All listeners started successfully")

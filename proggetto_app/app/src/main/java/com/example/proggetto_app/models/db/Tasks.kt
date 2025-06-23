@@ -462,6 +462,21 @@ class Tasks {
     }
 
 
+    fun resetTaskImageNotification(task: AssignedTask) {
+        val db = FirebaseFirestore.getInstance()
+
+        db.collection("tasks")
+            .document(task.id)
+            .update("notifiedImage", false)
+            .addOnSuccessListener {
+                Log.d("ResetNotifiedImage", "Campo 'notifiedImage' reimpostato con successo per task ${task.id}")
+            }
+            .addOnFailureListener { e ->
+                Log.e("ResetNotifiedImage", "Errore nel reset di 'notifiedImage': ${e.message}")
+            }
+    }
+
+
 
 
     fun calculateTaskExecutionTime(task: AssignedTask, context: Context) {

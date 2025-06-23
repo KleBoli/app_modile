@@ -83,8 +83,7 @@ class TaskActivity : AppCompatActivity() {
                     finshTask.visibility = View.GONE
                     assegnatoAd.visibility = View.VISIBLE
                     assegnatoAd.text = getString(R.string.assigned_to, task.utente)
-                    imageFotoTaskUtente.visibility = View.VISIBLE
-                    imageFotoTaskCaregiver.visibility = View.GONE
+
                     if (uri != null) {
                         Glide.with(this)
                             .load(uri)
@@ -94,7 +93,7 @@ class TaskActivity : AppCompatActivity() {
                         imageAssegnatoAd.setImageResource(R.drawable.person)
                     }
                 }
-
+                Tasks().resetTaskImageNotification(task)
             } else {
                 deleteTask.visibility = View.GONE
                 assegnatoAd.visibility = View.GONE
@@ -262,6 +261,7 @@ class TaskActivity : AppCompatActivity() {
                 Tasks().uploadTaskImage(this, uri, taskId, task,
                     onSuccess = { imageUrl ->
                         Tasks().updateTaskImageUrl(taskId, imageUrl)
+                        showImageSottoTask(imageUrl)
                     },
                     onFailure = {
                         Toast.makeText(this, "Errore durante l'upload dell'immagine", Toast.LENGTH_SHORT).show()
@@ -301,7 +301,7 @@ class TaskActivity : AppCompatActivity() {
 
     private fun showNoImageDialog() {
         AlertDialog.Builder(this , R.style.PopUpAnimation)
-            .setTitle("Conferma")
+            .setTitle("Attenzione")
             .setMessage("Nessuna immagine caricata dall'utente.")
             .setCancelable(false)
             .setPositiveButton("OK") { dialog, _ -> dialog.dismiss() }
