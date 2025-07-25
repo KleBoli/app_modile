@@ -60,24 +60,70 @@ import com.google.firebase.messaging.FirebaseMessaging
 import java.util.Date
 import java.util.concurrent.TimeUnit
 
+/**
+ * MainActivity - Attività principale dell'applicazione
+ *
+ * Questa classe gestisce l'interfaccia utente principale dell'app, includendo:
+ * - Navigazione tramite ViewPager e TabLayout
+ * - Menu laterale (drawer) con opzioni utente
+ * - Bottom navigation per azioni rapide
+ * - Sistema di notifiche e messaggistica
+ * - Gestione delle sessioni utente
+ * - Background services per notifiche
+ *
+ * L'app supporta due tipi di utente: "Utente" e "Caregiver" con interfacce diverse
+ */
+
 class MainActivity : AppCompatActivity() {
+    // ====== DICHIARAZIONE VARIABILI UI ======
+
+    /** Pulsante menu hamburger per aprire il drawer laterale */
     private lateinit var burgerMenu : ImageButton
+
+    /** Pulsante per gestire lo stato delle notifiche */
     private lateinit var buttonNotfication : ImageButton
-    private lateinit var drawerLayout : DrawerLayout;
+
+    /** Layout drawer per il menu laterale */
+    private lateinit var drawerLayout : DrawerLayout
+
+    /** Label che mostra l'username nel menu burger */
     private lateinit var labelUsernameBurger: TextView
+
+    /** Label che mostra l'email nel menu burger */
     private lateinit var labelEmailBurger: TextView
+
+    /** ImageView per la foto profilo */
     private lateinit var profilePic : ImageView
+
+    // ====== VARIABILI DI STATO ======
+
+    /** Flag per verificare se il menu burger è stato inizializzato */
     private var isBurgerMenuInitialized = false
+
+    /** Gestore delle sessioni utente */
     private lateinit var sessionManager: SessionManager
+
+    /** Istanza per gestire le richieste di amicizia */
     private lateinit var notification: SendFriendReq
+
+    /** Lista delle chat aperte dall'utente */
     var openChats: MutableList<MessageOpenChatBox> = mutableListOf()
+
+    /** Istanza per la gestione delle chat */
     private lateinit var ch : Chat
+
+    /** Receiver per gestire i broadcast delle notifiche */
     private lateinit var notificationReceiver: BroadcastReceiver
 
+    /** Gestore dei listener per eventi real-time */
     private lateinit var listeners: Listeners
 
 
 
+    /**
+     * Metodo chiamato alla creazione dell'activity
+     * Inizializza tutti i componenti UI e i servizi necessari
+     */
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -85,7 +131,7 @@ class MainActivity : AppCompatActivity() {
         notification = SendFriendReq()
         listeners = Listeners(this)
 
-
+        // Verifica validità della sessione utente
         if (!sessionManager.isValidSession()) {
             redirectToLogin()
             return
