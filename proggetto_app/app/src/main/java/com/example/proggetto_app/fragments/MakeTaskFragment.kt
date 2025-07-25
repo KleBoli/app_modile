@@ -41,6 +41,28 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+/**
+ * MakeTaskFragment permette all'utente di creare o modificare un task assegnato ad un altro utente.
+ *
+ * Funzionalità principali:
+ * - Mostra una lista espandibile di utenti disponibili, dalla quale selezionare il destinatario del task.
+ * - Permette di scegliere data e ora di scadenza tramite DatePickerDialog e TimePickerDialog.
+ * - Visualizza e modifica campi del task: titolo, descrizione, data, ora e sotto-task.
+ * - Usa SharedTaskViewModel per condividere i sotto-task creati tra i fragment.
+ * - Se il flag 'modify task' è attivo, carica i dati del task da modificare e consente di aggiornarlo.
+ * - Consente di aggiungere sotto-task tramite un dialog personalizzato.
+ * - Alla conferma, salva il task nel database, sia in modalità creazione che modifica.
+ * - Gestisce il ritorno alla MainActivity pulendo lo stato necessario.
+ *
+ * Altri dettagli tecnici:
+ * - La lista utenti è caricata tramite la classe Messages, visualizzata con BaseExpandableListAdapter.
+ * - La data minima selezionabile è sempre la data odierna.
+ * - La UI si aggiorna con i valori scelti da picker e dalla selezione utente.
+ * - Utilizza coroutine (lifecycleScope.launch) per gestire operazioni asincrone con delay.
+ * - Salvataggio sotto-task avviene con SottoTasks() e i task con Tasks().
+ * - Supporta la selezione/deselezione di un RadioButton personalizzato per sotto-task.
+ */
+
 class MakeTaskFragment : Fragment() {
 
     private lateinit var selectedUser: String

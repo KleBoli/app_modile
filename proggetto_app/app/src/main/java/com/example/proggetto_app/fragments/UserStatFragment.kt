@@ -18,6 +18,21 @@ import com.example.proggetto_app.models.db.Premi
 import com.example.proggetto_app.models.db.SendFriendReq
 import com.example.proggetto_app.models.db.Statistiche
 
+/**
+ * Fragment per visualizzare le statistiche degli utenti.
+ *
+ * Funzionalità:
+ * - Per i "Caregiver": mostra le statistiche di tutti gli amici.
+ * - Per gli "Utente": mostra solo la propria statistica.
+ * - Permette di aprire la pagina dettagliata di una statistica.
+ * - Permette di aprire l'attività di gestione premi associata a uno specifico utente.
+ * - Ricarica i dati quando il fragment diventa visibile o torna in foreground.
+ *
+ * Utilizza SessionManager per ottenere username e tipo utente.
+ * Usa RecyclerView con UserStatAdapter per la visualizzazione delle statistiche.
+ */
+
+
 class UserStatFragment : Fragment(R.layout.view_user_box_stat_fragment) {
 
     private lateinit var recyclerView: RecyclerView

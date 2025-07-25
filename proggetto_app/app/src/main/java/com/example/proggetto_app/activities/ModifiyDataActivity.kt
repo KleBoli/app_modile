@@ -29,6 +29,39 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.storage.FirebaseStorage
 import com.hbb20.CountryCodePicker
 
+/**
+ * ModifiyDataActivity permette all'utente di modificare i propri dati personali.
+ *
+ * Funzionalità principali:
+ * - Carica i dati utente esistenti (nome, cognome, email, numero di telefono, password) da Firebase.
+ * - Consente all'utente di aggiornare i propri dati attraverso il layout `activity_modify_data.xml`.
+ * - Permette il cambio della password, gestito tramite Firebase Authentication con re-authentication.
+ * - Mostra e consente di aggiornare l'immagine del profilo (anche se il codice per l'upload non è incluso qui).
+ *
+ * Componenti UI:
+ * - Campi per modificare nome, cognome, email, telefono e password.
+ * - Picker del prefisso internazionale (CountryCodePicker).
+ * - Pulsante "Conferma" per validare ed eseguire le modifiche.
+ * - Pulsante "Indietro" per tornare alla MainActivity.
+ *
+ * Sicurezza:
+ * - La modifica della password è protetta da una fase di re-authentication con email e vecchia password,
+ *   secondo le policy Firebase per operazioni sensibili.
+ * - Le password sono validate con criteri di sicurezza: almeno 6 caratteri, una maiuscola, una minuscola, un numero, e un simbolo.
+ *
+ * Dipendenze e interazioni:
+ * - `SessionManager`: usato per accedere ai dati di sessione dell’utente.
+ * - `Account`: classe custom che interagisce con il database Firebase Firestore.
+ * - `FirebaseAuth`: per autenticazione e aggiornamento della password.
+ * - `Glide`: per il caricamento e visualizzazione dell'immagine del profilo.
+ *
+ * Note:
+ * - L’URI dell’immagine selezionata è salvato in `imageUri`, ma non viene caricato nel database in questa classe.
+ * - Il numero di telefono viene pulito rimuovendo eventuali prefissi o spazi extra.
+ * - In caso di errori durante le operazioni Firebase, i messaggi vengono mostrati tramite `Toast` o `Log`.
+ */
+
+
 class ModifiyDataActivity : AppCompatActivity() {
 
     private lateinit var profilePic : ImageButton

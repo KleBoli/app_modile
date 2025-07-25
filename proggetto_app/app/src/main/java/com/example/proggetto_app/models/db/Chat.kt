@@ -19,6 +19,30 @@ import java.util.UUID
 import com.example.proggetto_app.R
 import com.google.firebase.firestore.SetOptions
 
+/**
+ * Chat.kt
+ *
+ * Questa classe gestisce tutta la logica relativa al sistema di messaggistica dell'app,
+ * utilizzando Firebase Firestore come backend.
+ *
+ * Funzionalità principali:
+ * - Creazione e recupero delle chatroom tra due utenti
+ * - Invio, caricamento e ascolto in tempo reale dei messaggi
+ * - Gestione dei messaggi non letti e aggiornamento dello stato "letto"
+ * - Visualizzazione delle chat attive tramite il campo `createChatBox`
+ * - Supporto per la visualizzazione di immagini profilo dell'utente
+ * - Cancellazione delle chat tra due utenti
+ *
+ * Ogni chatroom è rappresentata da un documento nella collezione `chatrooms`
+ * e contiene una sottocollezione `messages` con i messaggi scambiati tra gli utenti,
+ * e una sottocollezione `chatBox` per gestire la visibilità della chat.
+ *
+ * Nota: la logica di ricerca delle chatroom si basa su `whereIn` su user1/user2,
+ * quindi è importante verificare attentamente le combinazioni utente1/utente2 per evitare ambiguità.
+ *
+ */
+
+
 class Chat {
     private lateinit var db : FirebaseFirestore
     private lateinit var sessionManager: SessionManager
@@ -584,11 +608,6 @@ class Chat {
                 callback(0) // fallback in caso di errore
             }
     }
-
-
-
-
-
 
     // Ricordati di chiamare questa funzione quando esci dalla chat
     fun cleanup() {

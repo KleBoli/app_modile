@@ -15,6 +15,23 @@ import com.example.proggetto_app.models.AssignedTask
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+/**
+ * Adapter per gestire e visualizzare una lista di task completati (AssignedTask) in un RecyclerView.
+ *
+ * @param assignedTasks Lista mutabile di task completati da mostrare.
+ * @param onTaskClickListener Interfaccia per gestire il click su un task completato.
+ * @param context Contesto dell'applicazione, usato per operazioni legate alla UI e gestione sessione.
+ *
+ * Funzionalità principali:
+ * - Inflaziona il layout item_task_box per ogni task completato.
+ * - Popola le viste con i dati del task, inclusi titolo, descrizione, data di scadenza, stato, utente assegnato e tempo svolto.
+ * - Cambia il colore dello stato in base al valore (es. "finito" mostra un background verde).
+ * - Nasconde o mostra elementi UI a seconda del tipo di utente (Caregiver o altro).
+ * - Gestisce il click su ogni card, salva il task in SessionManager e notifica l'interfaccia di callback.
+ * - Include un metodo privato per formattare la data da "yyyy-MM-dd" a formato più leggibile "MMM dd".
+ */
+
+
 class TaskFiniteAdapter (
     private val assignedTasks: MutableList<AssignedTask>,
     private val onTaskClickListener: OnFinitoTaskClickListener,

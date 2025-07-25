@@ -11,6 +11,20 @@ import com.example.proggetto_app.R
 import com.example.proggetto_app.models.Premio
 import com.example.proggetto_app.models.SottoTask
 
+/**
+ * Adapter per visualizzare una lista di premi in un RecyclerView.
+ *
+ * @param premi Lista mutabile di oggetti Premio da mostrare.
+ * @param onPremioClickListener Interfaccia per gestire il click su un premio.
+ * @param context Contesto dell'applicazione, usato per l'accesso alle risorse.
+ *
+ * Questo adapter si occupa di:
+ * - Creare e gestire le view dei singoli elementi (PremiViewHolder).
+ * - Aggiornare la lista dei premi tramite updatePremi().
+ * - Gestire il click su ogni card del premio tramite onPremioClickListener.
+ */
+
+
 class PremiAdapter (
     private val premi: MutableList<Premio>,
     private val onPremioClickListener: OnPremiClickListener,

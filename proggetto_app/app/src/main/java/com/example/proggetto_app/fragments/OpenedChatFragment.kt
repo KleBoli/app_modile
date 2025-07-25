@@ -20,6 +20,19 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * OpenedChatFragment mostra la lista delle chat attive dell'utente corrente,
+ * aggiornando in tempo reale con i messaggi più recenti da Firestore.
+ *
+ * Caratteristiche:
+ * - Recupera tutte le chatrooms dove l'utente è user1 o user2.
+ * - Per ogni chatroom, si iscrive all'ultimo messaggio per aggiornare UI in tempo reale.
+ * - Permette di aprire una chat cliccando sull'elemento.
+ * - Permette di eliminare una chat dalla lista e aggiornare Firestore.
+ * - Gestisce la rimozione dei listener al distruggere la view.
+ */
+
+
 class OpenedChatFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView

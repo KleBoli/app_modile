@@ -22,6 +22,41 @@ import java.util.UUID
 import kotlin.collections.List
 import kotlin.collections.hashMapOf
 
+/**
+ * Classe SendFriendReq
+ *
+ * Questa classe gestisce l'interazione con Firestore per il sistema di richieste di amicizia
+ * nell'applicazione. Include funzionalità per:
+ *
+ * - Inviare richieste di amicizia a un altro utente (`addUser`)
+ * - Verificare se l'utente a cui si vuole inviare la richiesta è un Caregiver (`onlyUsrNoCaregiver`)
+ * - Controllare se un Utente ha già un Caregiver assegnato (`checkifCaregiverIsAssigned`)
+ * - Scrivere una richiesta di amicizia nel database Firestore (`writeFriendReqOnDB`)
+ * - Recuperare la lista delle richieste ricevute (`friendReqList`)
+ * - Accettare una richiesta di amicizia ed effettuare il collegamento reciproco tra gli utenti (`acceptFriendReq`)
+ * - Rifiutare o cancellare una richiesta di amicizia (`cancelEntry`)
+ * - Recuperare la lista degli amici (`getListaAmici`)
+ * - Rimuovere un amico dalla lista (`rimuoviAmico`)
+ * - Recuperare informazioni dell'utente come email e immagine del profilo (`getUserMailAndUri`)
+ * - Inviare notifiche push (tramite FCM) quando viene inviata o accettata una richiesta di amicizia (`sendFriendRequest`, `acceptFriendRequest`)
+ * - Ricevere e mostrare notifiche in tempo reale legate alle richieste di amicizia (`recieveNotification`, `acceptedFriendReqNotifi`)
+ *
+ * Utilizza Firestore per salvare e leggere dati in tempo reale e SessionManager per accedere
+ * alle informazioni dell'utente corrente.
+ *
+ * Sono gestiti anche i vincoli logici:
+ * - Un Utente può avere un solo Caregiver
+ * - I Caregiver non possono essere amici tra loro
+ *
+ * Notifiche: le notifiche push vengono inviate tramite `FirebaseNotificationSender`, mentre
+ * il metodo `showNotification` può essere usato per visualizzarle localmente.
+ *
+ * NOTE:
+ * - Alcune funzionalità di notifica sono presenti ma commentate (es. `NotificationFriendReqHelper`)
+ * - La gestione di timestamp per le notifiche può essere estesa/rimossa in base al bisogno.
+ */
+
+
 class SendFriendReq  {
     private lateinit var db: FirebaseFirestore
     private lateinit var sessionManager: SessionManager

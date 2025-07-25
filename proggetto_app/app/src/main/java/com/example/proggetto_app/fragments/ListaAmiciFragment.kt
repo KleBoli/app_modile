@@ -23,6 +23,22 @@ import com.example.proggetto_app.models.db.SendFriendReq
 import com.example.proggetto_app.utils.FirebaseUtil
 import kotlin.collections.mutableListOf
 
+/**
+ * ListaAmiciFragment mostra la lista degli amici dell'utente corrente.
+ *
+ * Funzionalità principali:
+ * - Visualizza la lista amici tramite un RecyclerView con ListaAmiciAdapter.
+ * - Permette di rimuovere un amico dalla lista; alla rimozione:
+ *    - Se l'utente è di tipo "Utente", elimina tutti i premi associati all'utente,
+ *      altrimenti elimina i premi associati all'amico.
+ *    - Chiama il metodo per rimuovere la relazione di amicizia dal database.
+ *    - Aggiorna l'interfaccia rimuovendo l'amico dalla lista e notificando l'adapter.
+ * - Carica la lista amici dal database usando SendFriendReq e SessionManager per ottenere l'utente attuale.
+ * - Gestisce il bottone "Indietro" per tornare alla vista principale, restaurando eventuali elementi UI.
+ *
+ * La classe usa SessionManager per ottenere informazioni utente e SendFriendReq per operazioni legate agli amici.
+ */
+
 class ListaAmiciFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView

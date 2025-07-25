@@ -18,6 +18,22 @@ import com.example.proggetto_app.adapters.TaskScaduteAdapter
 import com.example.proggetto_app.models.AssignedTask
 import com.example.proggetto_app.models.db.Tasks
 
+/**
+ * Fragment che mostra la lista delle task scadute per l'utente corrente.
+ *
+ * Funzionalità principali:
+ * - Visualizza le task scadute in una RecyclerView tramite TaskScaduteAdapter.
+ * - Recupera le task scadute dal database tramite la classe Tasks.
+ * - Permette all'utente di selezionare una task scaduta per aprire la relativa attività dettagliata (TaskScaduteActivity).
+ * - Gestisce il bottone "Indietro" per tornare alla vista principale dell'utente nel MainActivity,
+ *   ripristinando la UI principale e chiudendo il fragment attuale.
+ *
+ * Dipendenze:
+ * - SessionManager per ottenere username e dati di sessione.
+ * - MainActivity per interagire con la UI globale (es. drawer, toolbar).
+ */
+
+
 class TaskScaduteFragment : Fragment(R.layout.fragment_task_scadute) {
     private lateinit var recyclerView: RecyclerView
     private lateinit var assignedTaskAdapter: TaskScaduteAdapter

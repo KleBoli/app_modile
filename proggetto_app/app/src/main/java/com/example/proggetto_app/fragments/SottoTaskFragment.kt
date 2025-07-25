@@ -21,6 +21,24 @@ import com.example.proggetto_app.models.SottoTask
 import com.example.proggetto_app.models.db.SottoTasks
 import com.example.proggetto_app.models.db.Tasks
 
+/**
+ * Fragment per visualizzare la lista delle sotto-task associate a un task selezionato.
+ *
+ * Funzionalità principali:
+ * - Recupera la RecyclerView dal layout e la configura con un LinearLayoutManager.
+ * - Disabilita lo scrolling annidato per evitare conflitti di scorrimento.
+ * - Inizializza un adapter personalizzato (SottoTaskAdapter) per mostrare la lista delle sotto-task.
+ * - Usa SessionManager per ottenere il task corrente e gestire la sotto-task selezionata.
+ * - Carica le sotto-task dal database tramite la classe SottoTasks e aggiorna l'adapter.
+ * - Gestisce il click su una sotto-task:
+ *     - Salva la sotto-task selezionata nella sessione.
+ *     - Avvia l'aggiornamento del tempo di inizio nel database con un piccolo delay per sincronizzazione.
+ *     - Mostra un nuovo fragment (SottoTaskLayoutFragment) nel container dedicato.
+ *     - Nasconde la toolbar principale per mostrare meglio il dettaglio.
+ * - Gestisce eventuali errori di caricamento mostrando un Toast e loggando l'eccezione.
+ */
+
+
 class SottoTaskFragment : Fragment(R.layout.view_sotto_task_fragment) {
     private lateinit var sottoTaskAdapter: SottoTaskAdapter
     private lateinit var sessionManager: SessionManager

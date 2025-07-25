@@ -25,6 +25,39 @@ import java.util.Date
 import android.Manifest
 import java.util.Locale
 
+
+/**
+ * ChatRoomActivity gestisce l'interfaccia e la logica della chat tra due utenti.
+ *
+ * Funzionalità principali:
+ * - Visualizza una conversazione privata tra due utenti (caregiver e utente).
+ * - Invia messaggi testuali o la posizione corrente dell’utente.
+ * - Carica i messaggi esistenti da Firebase Firestore all'apertura della chat.
+ * - Ascolta i nuovi messaggi in tempo reale (con listener Firebase).
+ * - Salva le chat aperte (per anteprima nella home).
+ * - Gestisce il profilo utente con foto e nome dell’interlocutore.
+ * - Esegue una "optimistic UI update" mostrando subito il messaggio nell'interfaccia utente prima della conferma da Firebase.
+ *
+ * Componenti utilizzati:
+ * - `SessionManager` per mantenere i dati utente e sessione.
+ * - `Chat` (classe helper Firebase) per interazioni con Firestore.
+ * - `ChatRoomFragment` per l'interfaccia della lista messaggi.
+ * - `FusedLocationProviderClient` per ottenere la posizione corrente e inviarla tramite chat.
+ *
+ * Permessi:
+ * - Richiede permesso `ACCESS_FINE_LOCATION` per inviare la posizione attuale tramite link di Google Maps.
+ *
+ * Comportamento UI:
+ * - Quando viene premuto il pulsante "Back", la sessione della chat viene resettata e l’utente viene riportato alla `MainActivity`.
+ * - Se la chat non è già stata caricata (`loadChat == false`), carica i messaggi esistenti una sola volta e imposta il listener per i messaggi in arrivo.
+ * - I messaggi inviati includono timestamp e vengono sincronizzati nel database.
+ *
+ * Considerazioni:
+ * - Usa Glide per caricare la foto profilo in modo asincrono.
+ * - Imposta e pulisce correttamente il listener di messaggi alla chiusura della chat (`ch.cleanup()`).
+ */
+
+
 class ChatRoomActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var ch : Chat

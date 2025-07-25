@@ -30,6 +30,44 @@ import com.example.proggetto_app.models.db.Premi
 import com.example.proggetto_app.models.db.Statistiche
 import java.util.Calendar
 
+/**
+ * StatisticheActivity è responsabile della visualizzazione delle statistiche utente relative ai task,
+ * come numero di task iniziati, completati, scaduti, tempo medio di completamento e immagine profilo.
+ *
+ * Funzionalità principali:
+ * - Visualizza i dati aggregati di un utente tramite oggetto `Statistica`.
+ * - Calcola e mostra un riepilogo con barre di progresso e viste pesate (task completati vs scaduti).
+ * - Mostra immagine profilo dell'utente.
+ * - Gestisce un'interfaccia caricamento prima di mostrare i dati.
+ * - Permette al caregiver di assegnare un premio personalizzato all’utente.
+ *
+ * Flusso dati:
+ * - Le statistiche vengono caricate in asincrono dopo 1 secondo (usando `Handler`).
+ * - Tre chiamate vengono effettuate in parallelo:
+ *   1. Recupero tempo medio di completamento.
+ *   2. Conteggio aggiornato dei task iniziati.
+ *   3. Caricamento dell’immagine profilo utente.
+ * - La UI viene mostrata solo dopo che tutte le chiamate sono completate.
+ *
+ * Premiazione:
+ * - Se l’utente corrente è un caregiver, è disponibile un pulsante per assegnare un premio.
+ * - Il premio contiene titolo, descrizione e data selezionata tramite `DatePickerDialog`.
+ * - I dati vengono salvati nel database tramite la classe `Premi`.
+ *
+ * Strutture coinvolte:
+ * - `SessionManager`: recupera utente corrente, tipo utente e oggetto statistica selezionata.
+ * - `Statistiche`, `Chat`, `Premi`: classi helper per accedere ai dati nel backend.
+ *
+ * UX:
+ * - UI caricamento durante il fetch dei dati.
+ * - UI responsive con aggiornamenti asincroni e feedback tramite `Toast`.
+ * - Barra di progresso per task iniziati + layout a peso per finite/scadute.
+ *
+ * Requisiti:
+ * - L’attività presume che una `Statistica` sia già stata salvata nel `SessionManager`.
+ * - Deve essere invocata da un contesto che seleziona una statistica specifica (es. da lista utenti).
+ */
+
 
 class StatisticheActivity : AppCompatActivity(){
     private lateinit var backBtn : ImageButton

@@ -27,6 +27,30 @@ import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.widget.ImageButton
 
+/**
+ * MapsActivity mostra una mappa con la posizione corrente dell'utente utilizzando le API di Google Maps.
+ *
+ * Funzionalità principali:
+ * - Richiede i permessi per accedere alla posizione dell'utente (ACCESS_FINE_LOCATION).
+ * - Recupera la posizione corrente tramite FusedLocationProviderClient.
+ * - Mostra la mappa con un marker centrato sulla posizione dell’utente.
+ * - Se la posizione corrente non è disponibile, avvia aggiornamenti di posizione in tempo reale.
+ * - Fornisce un pulsante per tornare alla MainActivity.
+ * - Rimuove gli aggiornamenti della posizione quando l'attività è in pausa o distrutta per evitare consumo di batteria inutile.
+ *
+ * Componenti principali:
+ * - `GoogleMap`: per gestire e visualizzare la mappa.
+ * - `FusedLocationProviderClient`: per ottenere la posizione dell’utente in modo efficiente.
+ * - `LocationRequest` e `LocationCallback`: per gestire aggiornamenti in tempo reale della posizione.
+ * - `ActivityMapsBinding`: per accedere ai componenti UI tramite ViewBinding.
+ *
+ * Note:
+ * - Gestisce correttamente la richiesta di permessi runtime.
+ * - Utilizza `SupportMapFragment` per integrare la mappa in un Fragment.
+ * - Utilizza `LatLng` per indicare la posizione su mappa e aggiorna la camera per centrare la vista.
+ */
+
+
 class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
 
     private lateinit var mMap: GoogleMap

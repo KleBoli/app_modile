@@ -16,6 +16,19 @@ import com.example.proggetto_app.adapters.CommentiAdapter
 import com.example.proggetto_app.models.Commento
 import com.example.proggetto_app.models.db.Commenti
 
+/**
+ * DialogFragment che visualizza una lista di commenti associati a un sotto-task specifico di un task.
+ *
+ * Si occupa di:
+ * - Caricare i commenti dal database tramite la classe Commenti,
+ * - Mostrare i commenti in un RecyclerView tramite CommentiAdapter,
+ * - Visualizzare un messaggio "Nessun commento" se la lista è vuota,
+ * - Gestire gli errori di caricamento con un Toast e log,
+ * - Consentire il refresh manuale dei commenti tramite metodo pubblico,
+ * - Impostare le dimensioni del dialog per occupare tutta la larghezza e il 75% dell'altezza dello schermo.
+ */
+
+
 class CommentiFragment : DialogFragment() {
 
     private lateinit var recyclerView: RecyclerView

@@ -9,6 +9,29 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.proggetto_app.models.FriendRequest
 
+
+/**
+ * Adapter per RecyclerView che mostra una lista di richieste di amicizia.
+ *
+ * Ogni elemento mostra il nome dell’utente mittente, l’orario della richiesta, l’email e l’immagine del profilo.
+ * Sono presenti due pulsanti: uno per accettare la richiesta e uno per rifiutarla.
+ *
+ * Implementa due listener separati:
+ * - OnRejectClickListener per gestire il click sul pulsante di rifiuto
+ * - OnAcceptClickListener per gestire il click sul pulsante di accettazione
+ *
+ * Quando uno dei pulsanti viene cliccato, la richiesta viene rimossa dalla lista e viene notificato
+ * il rispettivo listener con i dati della richiesta corrispondente.
+ *
+ * Usa Glide per caricare e visualizzare l’immagine del profilo, con un’immagine di default se
+ * l’URI dell’immagine è vuoto.
+ *
+ * @param friendRequests lista mutabile di richieste di amicizia da visualizzare
+ * @param onRejectClickListener listener per gestire la cancellazione di una richiesta
+ * @param onAcceptClickListener listener per gestire l’accettazione di una richiesta
+ */
+
+
 class FriendRequestAdapter(
     private val friendRequests: MutableList<FriendRequest>,
     private val onRejectClickListener: OnRejectClickListener,

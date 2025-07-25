@@ -16,6 +16,23 @@ import com.example.proggetto_app.fragments.viewmodel.SharedTaskViewModel
 import com.example.proggetto_app.models.SottoTask
 import com.example.proggetto_app.models.db.SottoTasks
 
+/**
+ * LabelSottoTaskFragment mostra una lista di "SottoTask" (sotto-attività) associati a un task principale.
+ *
+ * Questa classe:
+ * - Utilizza un RecyclerView per visualizzare i sotto-task con l'adapter LabelSottoTaskAdapter.
+ * - Usa un ViewModel condiviso (SharedTaskViewModel) per mantenere e osservare la lista di sotto-task,
+ *   garantendo che le modifiche siano propagate correttamente tra i componenti.
+ * - Carica inizialmente la lista dei sotto-task dal SessionManager, che gestisce lo stato dell'utente.
+ * - Permette di eliminare un sotto-task dalla lista e dal database tramite l'interazione con il ViewModel
+ *   e la classe SottoTasks (che si occupa delle operazioni di DB).
+ *
+ * L'eliminazione di un sotto-task comporta la rimozione dal ViewModel e la cancellazione dal database.
+ *
+ * Nota: l'aggiornamento dell'interfaccia avviene tramite l'osservazione di LiveData nel ViewModel.
+ */
+
+
 class LabelSottoTaskFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView

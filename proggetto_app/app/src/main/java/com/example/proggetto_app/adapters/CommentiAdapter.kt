@@ -8,6 +8,20 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.R
 import com.example.proggetto_app.models.Commento
 
+/**
+ * Adapter per RecyclerView che visualizza una lista di commenti.
+ *
+ * Ogni commento contiene informazioni su:
+ * - l'utente che ha scritto il commento,
+ * - il testo del commento,
+ * - l'orario di invio del commento.
+ *
+ * Il layout di ogni singolo commento è definito in `item_commento.xml`.
+ *
+ * @param commenti lista immutabile di oggetti Commento da mostrare nella RecyclerView
+ */
+
+
 class CommentiAdapter(
     private val commenti: List<Commento>
 ) : RecyclerView.Adapter<CommentiAdapter.CommentoViewHolder>() {

@@ -20,6 +20,34 @@ import com.example.proggetto_app.activities.login.CreateAccountActivity
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
 
+/**
+ * ProfileActivity gestisce la visualizzazione e modifica del profilo utente.
+ *
+ * Funzionalità principali:
+ * - Caricamento e visualizzazione dei dati dell'utente (username, email, nome, cognome, tipo, telefono, password).
+ * - Visualizzazione dell'immagine profilo con caricamento tramite Glide.
+ * - Permette all'utente di cambiare l'immagine del profilo selezionandola dalla galleria del dispositivo.
+ * - Gestisce i permessi runtime per l'accesso alla memoria esterna (o alle immagini su Android 13+).
+ * - Caricamento e salvataggio dell'immagine profilo su Firebase Storage e aggiornamento dell'URL su Firestore.
+ * - Navigazione verso l'attività di modifica dati personali (`ModifiyDataActivity`).
+ * - Ritorno alla schermata principale (`MainActivity`) tramite bottone indietro.
+ *
+ * Note importanti:
+ * - Utilizza `SessionManager` per recuperare informazioni correnti dell'utente e gestire sessione.
+ * - Utilizza `Account` per ottenere i dati profilo dal database.
+ * - Il caricamento dell'immagine aggiornata è sincronizzato con Firebase Storage e Firestore.
+ * - Mostra una ProgressDialog durante il caricamento dell'immagine per migliorare l'esperienza utente.
+ *
+ * Permessi richiesti:
+ * - READ_EXTERNAL_STORAGE o READ_MEDIA_IMAGES (a seconda della versione di Android).
+ *
+ * UI Components chiave:
+ * - ImageView per l'immagine profilo cliccabile per aggiornamento.
+ * - Bottoni per modifica dati e ritorno.
+ * - TextView per visualizzare i dettagli utente.
+ */
+
+
 class ProfileActivity : AppCompatActivity(){
     private lateinit var buttonIndietro : Button
     private lateinit var buttonModifica : Button

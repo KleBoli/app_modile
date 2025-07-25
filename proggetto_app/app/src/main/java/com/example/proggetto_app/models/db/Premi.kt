@@ -7,6 +7,30 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Classe che gestisce l'interazione con Firestore per l'assegnazione, il recupero
+ * e la rimozione dei premi associati a un utente.
+ *
+ * Struttura Firestore utilizzata:
+ * - Collection "users" → Documento utente (username) → Collection "premi"
+ *   → Documenti di tipo `Premio`
+ *
+ * Funzionalità principali:
+ * - `assegnaPremioAUser`: assegna un premio a un utente aggiungendolo alla sottocollezione "premi"
+ * - `rimuoviPremiScaduti`: elimina tutti i premi la cui data di scadenza è precedente alla data corrente
+ * - `cancellaTuttiIPremi`: rimuove tutti i premi di un utente
+ * - `getPremiPerUtente`: recupera l'elenco dei premi assegnati a un utente come oggetti `Premio`
+ * - `getPremiByUsername`: simile a `getPremiPerUtente` ma usa la deserializzazione diretta via `toObject`
+ * - `deletePremioIfMatch`: cancella un premio specifico se tutti i campi combaciano con quello fornito
+ *
+ * I premi sono identificati dal contenuto, non da un ID univoco, pertanto è importante che i dati
+ * forniti in fase di cancellazione siano coerenti con quelli salvati.
+ *
+ * Le date di scadenza sono salvate come stringhe in formato "dd/MM/yyyy", quindi devono essere
+ * confrontate dopo il parsing.
+ */
+
+
 class Premi {
     fun assegnaPremioAUser(username: String, premio: Premio, onSuccess: () -> Unit, onFailure: (Exception) -> Unit) {
         val db = FirebaseFirestore.getInstance()

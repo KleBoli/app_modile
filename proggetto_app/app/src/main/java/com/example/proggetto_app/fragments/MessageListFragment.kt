@@ -21,6 +21,22 @@ import com.example.proggetto_app.models.db.Chat
 import com.example.proggetto_app.models.db.Messages
 import com.example.proggetto_app.utils.FirebaseUtil
 
+/**
+ * MessageListFragment mostra la lista degli utenti con cui l'utente corrente ha una chat attiva o precedenti messaggi.
+ *
+ * Funzionalità principali:
+ * - Recupera da Firebase la lista degli utenti con cui l'utente ha messaggi.
+ * - Visualizza la lista in un RecyclerView tramite MessageListAdapter.
+ * - Al click su un elemento della lista, apre la chat con quell'utente tramite MainActivity.
+ * - Ha un pulsante per chiudere la lista messaggi e tornare alla vista principale.
+ *
+ * Dettagli tecnici:
+ * - Usa SessionManager per ottenere info utente e salvare dati di stato.
+ * - Recupera username da email con FirebaseUtil prima di caricare la lista messaggi.
+ * - Aggiorna dinamicamente l'adapter del RecyclerView con i dati ricevuti.
+ * - Gestisce la navigazione e la visibilità della UI tramite MainActivity.
+ */
+
 class MessageListFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView

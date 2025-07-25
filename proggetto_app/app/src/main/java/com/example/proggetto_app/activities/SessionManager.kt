@@ -12,6 +12,21 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 
+/**
+ * SessionManager gestisce la persistenza dei dati utente e delle preferenze
+ * usando SharedPreferences.
+ *
+ * Funzioni principali:
+ * - Gestione stato di login e dati base utente (email, username, tipo utente, password).
+ * - Memorizzazione e recupero di oggetti complessi come AssignedTask, SottoTask, Statistica.
+ * - Gestione chat (apertura chat, ID chat room, messaggi recenti).
+ * - Gestione preferenze notifiche e immagini profilo.
+ * - Gestione flag e dati temporanei legati alla navigazione e modifica task.
+ *
+ * Utilizza Gson per serializzare/deserializzare oggetti complessi.
+ */
+
+
 class SessionManager(context: Context) {
     private val sharedPreferences: SharedPreferences =
         context.getSharedPreferences("UserPrefs", Context.MODE_PRIVATE)

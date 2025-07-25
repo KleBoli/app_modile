@@ -30,6 +30,27 @@ import com.hbb20.CountryCodePicker
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
+/**
+ * CreateAccountActivity gestisce la registrazione di un nuovo utente nell'applicazione.
+ *
+ * Funzionalità principali:
+ * - Consente all'utente di inserire i propri dati personali: nome, cognome, email, username, password e numero di telefono.
+ * - Supporta la selezione del ruolo utente: "Utente" o "Caregiver".
+ * - Permette all'utente di selezionare un'immagine del profilo dalla galleria del dispositivo, con richiesta automatica dei permessi se necessario.
+ * - Verifica la validità della password secondo criteri di sicurezza (maiuscole, minuscole, numeri, caratteri speciali).
+ * - Controlla l'unicità dello username prima della creazione dell'account.
+ * - Carica l'immagine del profilo su Firebase Storage (se presente).
+ * - Crea l'account su Firebase Authentication e memorizza i dati utente su Firebase Firestore.
+ * - Se l'utente è di tipo "Utente", inizializza un documento statistico vuoto associato all'account.
+ * - Dopo la registrazione, effettua automaticamente il login e avvia la MainActivity.
+ *
+ * Dipendenze:
+ * - FirebaseAuth per la gestione dell'autenticazione.
+ * - FirebaseFirestore per la memorizzazione dei dati utente.
+ * - FirebaseStorage per il caricamento dell'immagine del profilo.
+ * - CountryCodePicker per il prefisso internazionale del numero di telefono.
+ * - SessionManager per la gestione della sessione utente.
+ */
 
 class CreateAccountActivity : AppCompatActivity() {
     private lateinit var editTextNome: EditText
@@ -125,6 +146,7 @@ class CreateAccountActivity : AppCompatActivity() {
     }
 
 
+    //permesso per aprire la galleria
     fun openGallery() {
         // Android 13+ usa READ_MEDIA_IMAGES
         val permission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
@@ -144,6 +166,7 @@ class CreateAccountActivity : AppCompatActivity() {
     }
 
 
+    //conferma permessi
     override fun onRequestPermissionsResult(
         requestCode: Int, permissions: Array<String>, grantResults: IntArray
     ) {
@@ -169,7 +192,7 @@ class CreateAccountActivity : AppCompatActivity() {
 
 
 
-
+    // scrive entry nel db
     fun writeNewUserOnDb() {
         val nome = editTextNome.text.toString().trim()
         val cognome = editTextCognome.text.toString().trim()
@@ -193,7 +216,6 @@ class CreateAccountActivity : AppCompatActivity() {
         }
 
 
-        // Check if any field is empty
         if (nome.isEmpty() || cognome.isEmpty() || username.isEmpty() || email.isEmpty() || password.isEmpty() || phoneNumber.isEmpty()) {
             Toast.makeText(this, "Please fill in all fields", Toast.LENGTH_SHORT).show()
             return
@@ -211,14 +233,14 @@ class CreateAccountActivity : AppCompatActivity() {
             return
         }
 
-        // Check if the email matches the standard email format
+
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             editTextUsername.error = "Please enter a valid email address"
             Log.d("LoginDebug", "Invalid email format: $email")
             return
         }
 
-        // Create a hash map of the user data
+
         val entry = hashMapOf(
             "nome" to nome,
             "cognome" to cognome,
@@ -230,7 +252,7 @@ class CreateAccountActivity : AppCompatActivity() {
         )
 
 
-        // Upload profile picture if selected
+        //carica la profile pic
         if (imageUri != null) {
             sessionManager.setPassword(password)
             val storageReference = FirebaseStorage.getInstance().reference
@@ -238,24 +260,24 @@ class CreateAccountActivity : AppCompatActivity() {
             profilePicRef.putFile(imageUri!!)
                 .addOnSuccessListener{
                     profilePicRef.downloadUrl.addOnSuccessListener { uri ->
-                        entry["profilePicUrl"] = uri.toString()  // Store the profile image URL
+                        entry["profilePicUrl"] = uri.toString()
                         sessionManager.setProfilePicUrl(uri.toString())
                         createAccountInFirebase(entry)
                     }
                 }.addOnFailureListener { e ->
                     Toast.makeText(this, "Failed to upload image", Toast.LENGTH_SHORT).show()
                     Log.e(TAG, "Error uploading image: ${e.message}")
-                    createAccountInFirebase(entry)  // Proceed with account creation even if image upload fails
+                    createAccountInFirebase(entry)
                 }
         } else {
             sessionManager.setPassword(password)
-            createAccountInFirebase(entry)  // Proceed with account creation if no image is selected
+            createAccountInFirebase(entry)
         }
 
     }
 
 
-    // Method to create account in Firebase Firestore
+    // crea account su firebase
     private fun createAccountInFirebase(entry: HashMap<String, String?>) {
         auth.createUserWithEmailAndPassword(entry["email"].toString(), entry["password"].toString())
             .addOnSuccessListener {
@@ -288,6 +310,7 @@ class CreateAccountActivity : AppCompatActivity() {
             }
     }
 
+    //login dopo la creazione dell'account
     private fun loginAfterCreateAccount(email: String, username : String, tipo : String){
 
 
@@ -322,6 +345,7 @@ class CreateAccountActivity : AppCompatActivity() {
     }
 
 
+    //controlla se lo username nel db c'è gia
     private fun checkIfUsernameExists(username: String, onResult: (Boolean) -> Unit) {
         val db = FirebaseFirestore.getInstance()
         db.collection("users")
@@ -336,8 +360,4 @@ class CreateAccountActivity : AppCompatActivity() {
                 onResult(true) // Per sicurezza, consideralo esistente in caso di errore
             }
     }
-
-
-
-
 }

@@ -15,6 +15,40 @@ import com.example.proggetto_app.adapters.DeletePremioAdapter
 import com.example.proggetto_app.models.Premio
 import com.example.proggetto_app.models.db.Premi
 
+/**
+ * DeletePremioActivity consente a un caregiver di visualizzare e cancellare i premi
+ * assegnati a un determinato utente.
+ *
+ * Funzionalità principali:
+ * - Recupera i premi associati a uno specifico utente da Firebase Firestore.
+ * - Mostra l’elenco dei premi in una RecyclerView.
+ * - Permette la cancellazione di un premio selezionato tramite interfaccia.
+ * - Gestisce feedback visivi con una ProgressBar durante il caricamento.
+ *
+ * Componenti UI:
+ * - `RecyclerView`: visualizza l’elenco dei premi.
+ * - `DeletePremioAdapter`: gestisce la logica della lista premi e le callback di eliminazione.
+ * - `TextView` (usernameTextView): mostra l’username dell’utente di riferimento.
+ * - `ProgressBar`: usata per indicare il caricamento dei dati.
+ * - `ImageButton` (backButton): consente di tornare alla schermata precedente.
+ *
+ * Interazioni:
+ * - Quando un premio viene eliminato, viene rimosso dalla lista e dall'adapter.
+ * - Se il caricamento fallisce o l’username non è disponibile, viene mostrato un Toast di errore.
+ *
+ * Dipendenze:
+ * - `Premi` (classe helper Firebase) per accesso e gestione dei dati premi.
+ * - `Premio` (data class): rappresenta un premio assegnato.
+ * - `DeletePremioAdapter.OnPremioDeleteClickListener`: interfaccia per gestire l’evento di eliminazione.
+ *
+ * Dati in ingresso:
+ * - `EXTRA_USERNAME`: passato via intent, rappresenta l’username dell’utente i cui premi vanno caricati.
+ *
+ * Nota:
+ * Questa activity è destinata principalmente agli operatori/caregiver con permesso di gestione premi.
+ */
+
+
 class DeletePremioActivity : AppCompatActivity(), DeletePremioAdapter.OnPremioDeleteClickListener {
 
     private lateinit var recyclerView: RecyclerView

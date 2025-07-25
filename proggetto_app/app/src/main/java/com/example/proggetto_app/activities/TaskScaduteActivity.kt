@@ -18,6 +18,30 @@ import com.example.proggetto_app.models.db.SottoTasks
 import com.example.proggetto_app.models.db.Statistiche
 import com.example.proggetto_app.models.db.Tasks
 
+/**
+ * TaskScaduteActivity mostra i dettagli di una task scaduta.
+ *
+ * Funzionalità principali:
+ * - Visualizza titolo, descrizione e data di scadenza della task scaduta.
+ * - Se l'utente è un Caregiver, mostra a chi è assegnata la task con relativa immagine profilo.
+ * - Inserisce dinamicamente il fragment `SottoTaskFragment` per visualizzare i sotto-task collegati.
+ * - Gestisce il pulsante "indietro" per pulire le informazioni di sessione relative alla task e torna alla MainActivity.
+ *
+ * Componenti UI coinvolti:
+ * - TextView per titolo, descrizione, scadenza e assegnatario della task.
+ * - ImageView per mostrare l'immagine profilo dell'assegnatario (se applicabile).
+ * - ImageButton per tornare alla schermata principale.
+ *
+ * Gestione dati:
+ * - Utilizza `SessionManager` per ottenere la task corrente e informazioni utente.
+ * - Usa le classi modello `Tasks`, `Chat`, `SottoTasks`, `Statistiche` per operazioni dati e logiche.
+ * - Carica l'immagine profilo da URI ottenuti tramite la classe `Chat`.
+ *
+ * Note:
+ * - Se la task non è presente, mostra un messaggio Toast e termina l'activity.
+ * - La visibilità di alcune UI dipende dal tipo utente (ad esempio, mostra l’assegnatario solo per caregiver).
+ */
+
 class TaskScaduteActivity: AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var ts : Tasks

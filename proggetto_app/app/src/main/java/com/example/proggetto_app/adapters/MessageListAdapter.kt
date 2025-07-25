@@ -13,6 +13,21 @@ import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.MessageContact
 import com.google.api.Distribution
 
+/**
+ * Adapter per RecyclerView che mostra una lista di contatti con cui è possibile avviare una conversazione.
+ *
+ * Ogni elemento della lista visualizza il nome dell’utente e il tipo di utente.
+ * Quando si clicca su un contatto, viene salvato il nome dell’utente selezionato nella sessione tramite SessionManager
+ * e viene notificato tramite il callback `OnMessageClickListener`.
+ *
+ * La lista interna è una MutableList di MessageContact e supporta la rimozione di elementi con aggiornamento della RecyclerView.
+ *
+ * @param messagelist lista mutabile di contatti da mostrare
+ * @param onMessageClickListener listener per gestire il click su un contatto
+ * @param context contesto usato per la gestione della sessione (SessionManager)
+ */
+
+
 class MessageListAdapter (private val messagelist: MutableList<MessageContact>,
                           private val onMessageClickListener: OnMessageClickListener,
                           private val context: Context

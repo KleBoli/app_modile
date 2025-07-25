@@ -19,6 +19,22 @@ import com.example.proggetto_app.models.db.SendFriendReq
 import com.example.proggetto_app.utils.FirebaseUtil
 import kotlin.collections.mutableListOf
 
+
+/**
+ * FriendRequestsFragment gestisce la visualizzazione e l'interazione con la lista delle richieste di amicizia ricevute
+ * dall'utente attualmente loggato.
+ *
+ * Funzionalità principali:
+ * - Mostra una RecyclerView con tutte le richieste di amicizia ricevute.
+ * - Permette di accettare o rifiutare una richiesta direttamente dalla lista.
+ * - Recupera la lista di richieste dal database Firebase tramite la classe SendFriendReq e FirebaseUtil,
+ *   usando l'email e lo username dell'utente corrente.
+ * - Implementa callback per accettare o rifiutare una richiesta, aggiornando il database e notificando l'altro utente.
+ * - Gestisce il pulsante "indietro" per tornare alla vista principale dell'app.
+ *
+ * Nota: L'adapter FriendRequestAdapter gestisce la visualizzazione di ogni singola richiesta con i relativi pulsanti.
+ */
+
 class FriendRequestsFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView

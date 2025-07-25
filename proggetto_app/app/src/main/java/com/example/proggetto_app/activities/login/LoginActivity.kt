@@ -17,6 +17,34 @@ import com.example.proggetto_app.utils.FirebaseUtil
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 
+/**
+ * LoginActivity gestisce il processo di autenticazione degli utenti tramite Firebase Authentication.
+ *
+ * Funzionalità principali:
+ * - Verifica credenziali utente (email e password).
+ * - Effettua login con Firebase e recupera informazioni aggiuntive dal database (tipo utente, username, foto profilo).
+ * - Salva i dati di sessione con `SessionManager` per uso persistente nell'app.
+ * - Naviga verso `MainActivity` in caso di login riuscito.
+ * - Permette all’utente di accedere alla schermata di registrazione (`CreateAccountActivity`).
+ *
+ * Validazioni:
+ * - Controlla che l'email sia nel formato corretto.
+ * - Richiede una password di almeno 6 caratteri.
+ * - Mostra errori direttamente nei campi input se i dati non sono validi.
+ *
+ * Sicurezza:
+ * - Evita login con dati incompleti o errati.
+ * - Non stampa direttamente la password nei log (anche se `passwordBox` è loggato solo se fallisce).
+ *
+ * Strutture utilizzate:
+ * - `FirebaseAuth` per autenticazione.
+ * - `FirebaseUtil` per operazioni aggiuntive su Firestore (tipo utente, username, profilo).
+ * - `SessionManager` per memorizzare lo stato dell'utente autenticato.
+ *
+ * UX:
+ * - Mostra messaggi `Toast` per successi o errori.
+ * - Naviga automaticamente alla schermata principale se il login ha successo.
+ */
 
 
 class LoginActivity : AppCompatActivity() {

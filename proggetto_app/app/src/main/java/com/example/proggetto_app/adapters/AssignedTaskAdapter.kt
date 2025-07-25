@@ -15,6 +15,29 @@ import com.example.proggetto_app.models.AssignedTask
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+/**
+ * Adapter per il RecyclerView che mostra una lista di task assegnati (AssignedTask).
+ *
+ * Gestisce la visualizzazione di ogni singolo task con titolo, descrizione, data di scadenza,
+ * stato, assegnatario e icona per la modifica (visibile solo a utenti di tipo "Caregiver").
+ *
+ * Permette di aggiornare dinamicamente la lista dei task tramite il metodo updateTasks().
+ *
+ * Offre due interfacce callback:
+ *  - OnAssignedTaskClickListener: per gestire il click sul task (intero CardView).
+ *  - OnModifyTaskClickListener: per gestire il click sull’icona modifica (per modificare il task).
+ *
+ * La data di scadenza viene formattata da stringa in formato "dd/MM/yyyy HH:mm" o "dd/MM/yyyy" a un formato più leggibile "dd MMM HH:mm" o "dd MMM".
+ *
+ * Lo sfondo dello stato cambia dinamicamente in base allo stato del task (es. "in attesa", "iniziato", "finito", "scaduto").
+ *
+ * @param assignedTasks lista modificabile dei task assegnati da mostrare
+ * @param onAssignedTaskClickListener listener per il click sul task
+ * @param onModifyTaskClickListener listener per il click sull’icona modifica
+ * @param context contesto per operazioni di accesso alle risorse e SessionManager
+ */
+
+
 class AssignedTaskAdapter(
     private val assignedTasks: MutableList<AssignedTask>,
     private val onAssignedTaskClickListener: OnAssignedTaskClickListener,

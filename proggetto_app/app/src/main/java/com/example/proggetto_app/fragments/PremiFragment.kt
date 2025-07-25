@@ -21,6 +21,24 @@ import com.example.proggetto_app.models.SottoTask
 import com.example.proggetto_app.models.db.Premi
 import com.example.proggetto_app.models.db.SottoTasks
 
+/**
+ * Fragment che mostra la lista dei premi associati all'utente corrente.
+ *
+ * Funzionalità principali:
+ * - Recupera la RecyclerView dal layout e la configura con un LinearLayoutManager.
+ * - Inizializza un adapter personalizzato (PremiAdapter) per mostrare i premi.
+ * - Utilizza SessionManager per ottenere l'username dell'utente loggato.
+ * - Fa una chiamata asincrona tramite la classe Premi per ottenere i premi associati all'utente.
+ * - Aggiorna la lista dell'adapter con i premi ottenuti da Firebase Firestore.
+ * - Gestisce il click su ogni premio per mostrare una dialog con la motivazione e la data di scadenza.
+ *
+ * Nota:
+ * - La RecyclerView viene popolata solo dopo che i dati sono stati recuperati.
+ * - È usata una dialog personalizzata per visualizzare i dettagli di ogni premio.
+ */
+
+
+
 class PremiFragment : Fragment(R.layout.view_preim_fragment) {
     private lateinit var premiAdapter: PremiAdapter
     private lateinit var sessionManager: SessionManager

@@ -7,6 +7,29 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Commenti.kt
+ *
+ * Classe che gestisce l'interazione con Firestore per quanto riguarda i commenti
+ * associati a una specifica sotto-task di un task principale.
+ *
+ * Funzionalità principali:
+ * - Recupero di un commento specifico scritto da un utente per una sotto-task (`getCommentoByUserInSottoTask`)
+ * - Invio/salvataggio di un nuovo commento per una sotto-task (`inviaCommento`)
+ * - Recupero di tutti i commenti di una sotto-task, ordinati per data/ora (`getCommenti`)
+ *
+ * Struttura Firestore utilizzata:
+ * - Collection "tasks" → Documento task → Collection "sottoTasks"
+ *   → Documento sottoTask → Collection "commenti" → Documenti di tipo `Commento`
+ *
+ *  Nota:
+ * - Le sotto-task sono cercate tramite il campo "nome": assicurati che i nomi delle sotto-task
+ *   siano univoci all'interno di un task, altrimenti potrebbero esserci ambiguità.
+ * - I timestamp sono salvati in formato stringa leggibile (es. "25/07/2025 14:32"),
+ *   quindi l'ordinamento si basa sull'ordinamento alfabetico. Se necessario, si può salvare
+ *   anche un `Timestamp` Firestore per un ordinamento preciso.
+ */
+
 class Commenti {
 
     fun getCommentoByUserInSottoTask(

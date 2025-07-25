@@ -28,6 +28,23 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Fragment dedicato alla visualizzazione e gestione di una singola sotto-task.
+ *
+ * Funzionalità principali:
+ * - Mostra la descrizione della sotto-task selezionata.
+ * - Permette all'utente di scattare una foto associata alla sotto-task, gestendo i permessi necessari.
+ * - Visualizza la foto salvata della sotto-task, se presente.
+ * - Consente di aprire un dialog con i commenti relativi alla sotto-task e di inviarne di nuovi.
+ * - Permette al caregiver di confermare il completamento della sotto-task.
+ * - Gestisce il caricamento e salvataggio dell'immagine su storage remoto, aggiornando il database con l'URL.
+ * - Controlla la visibilità degli elementi UI in base al tipo di utente (Utente o Caregiver).
+ * - Gestisce la navigazione indietro e la corretta visualizzazione/nascosta delle toolbar.
+ *
+ * Utilizza SessionManager per ottenere dati di sessione e SottoTasks per operazioni di database.
+ */
+
+
 class SottoTaskLayoutFragment : Fragment() {
 
     private lateinit var sessionManager: SessionManager

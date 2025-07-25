@@ -35,6 +35,47 @@ import com.example.proggetto_app.models.db.Tasks
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * TaskActivity gestisce la visualizzazione e l'interazione con i dettagli di un singolo task,
+ * inclusi i sotto-task, la foto del task, e le operazioni di completamento o eliminazione.
+ *
+ * Funzionalità principali:
+ * - Visualizza titolo, descrizione, scadenza e assegnatario del task.
+ * - Integra il `SottoTaskFragment` per mostrare ed interagire con i sotto-task associati.
+ * - Carica e gestisce l'immagine del task (scattata dall'utente e visibile anche dal caregiver).
+ * - Consente all'utente di scattare una foto tramite fotocamera (con permessi gestiti dinamicamente).
+ * - Permette al caregiver di eliminare un task o all’utente di contrassegnarlo come "finito", previa verifica dei sotto-task.
+ * - Utilizza `SessionManager` per mantenere lo stato corrente del task e dell'utente tra le schermate.
+ * - Implementa un flusso asincrono per il caricamento dati e l’upload delle immagini con `lifecycleScope` e callback.
+ *
+ * Flusso utente differenziato:
+ * - **Caregiver**:
+ *   - Vede chi è l’utente assegnatario e la sua foto profilo.
+ *   - Può eliminare il task.
+ * - **Utente**:
+ *   - Può scattare o aggiornare la foto del task.
+ *   - Può segnare il task come "finito" solo se tutti i sotto-task sono confermati.
+ *
+ * Permessi richiesti:
+ * - Fotocamera: `Manifest.permission.CAMERA`
+ * - Scrittura su storage (solo sotto Android 13): `Manifest.permission.WRITE_EXTERNAL_STORAGE`
+ *
+ * Gestione immagini:
+ * - Usa `ContentValues` e `MediaStore` per creare un URI di destinazione per la foto.
+ * - Upload su Firebase (via `Tasks().uploadTaskImage()`).
+ * - Glide per visualizzare l'immagine nella UI.
+ *
+ * Classi e moduli coinvolti:
+ * - `Tasks`, `Chat`, `SottoTasks`, `Statistiche`: gestiscono le operazioni di backend.
+ * - `SessionManager`: mantiene lo stato utente e task.
+ * - `SottoTaskFragment`: mostra i sotto-task relativi.
+ *
+ * Considerazioni UX:
+ * - Feedback tramite Toast e AlertDialog.
+ * - Gestione degli stati UI basata sul tipo utente.
+ * - Navigazione gestita per pulire il contesto e tornare alla `MainActivity`.
+ */
+
 class TaskActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var ts : Tasks

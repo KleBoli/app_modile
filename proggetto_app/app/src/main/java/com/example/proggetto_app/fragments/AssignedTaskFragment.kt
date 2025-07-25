@@ -22,6 +22,17 @@ import com.google.firebase.firestore.ListenerRegistration
 import java.text.SimpleDateFormat
 import java.util.*
 
+/**
+ * Fragment che mostra una lista di task assegnati all'utente o di cui è caregiver,
+ * filtrando solo quelli con status "In attesa" o "Iniziato".
+ * Utilizza listener in tempo reale su Firestore per aggiornare dinamicamente la lista
+ * quando i task cambiano, gestendo sia i task dell'utente che quelli del caregiver (se applicabile).
+ * Permette di avviare un task (cambiandone lo status da "In attesa" a "Iniziato") e di modificare i task tramite un fragment dedicato.
+ * La lista dei task viene mostrata in un RecyclerView tramite AssignedTaskAdapter.
+ * I listener vengono rimossi correttamente nel metodo onDestroyView per evitare memory leak.
+ */
+
+
 class AssignedTaskFragment : Fragment(R.layout.view_task_fragment) {
     private lateinit var recyclerView: RecyclerView
     private lateinit var assignedTaskAdapter: AssignedTaskAdapter

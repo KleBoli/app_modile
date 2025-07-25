@@ -19,6 +19,24 @@ import com.example.proggetto_app.models.db.Chat
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+/**
+ * Adapter per la visualizzazione di statistiche utente in una RecyclerView.
+ *
+ * @param userStats Lista mutabile di oggetti Statistica da mostrare.
+ * @param onUserStatClickListener Interfaccia per gestire il click sul profilo utente.
+ * @param modifyStatClick Interfaccia per gestire il click sull'icona di modifica delle statistiche.
+ * @param context Contesto dell'applicazione per operazioni UI e risorse.
+ *
+ * Funzionalità principali:
+ * - Inflaziona il layout item_score_box per ogni statistica utente.
+ * - Visualizza nome utente, punteggio calcolato (10 punti per task finiti, 5 per iniziati, -2 per scaduti),
+ *   immagine profilo utente (con caricamento asincrono tramite Glide e Chat.getUserPfpUri).
+ * - Se l'utente è di tipo "Utente", mostra "You" al posto del nome e nasconde l'icona di modifica.
+ * - Gestisce il click sulla card per notificare la selezione di uno stat.
+ * - Gestisce il click sull'icona di modifica per notificare l'intento di modifica dello stat.
+ */
+
+
 class UserStatAdapter(
     private val userStats: MutableList<Statistica>,
     private val onUserStatClickListener: OnUserStatClickListener,

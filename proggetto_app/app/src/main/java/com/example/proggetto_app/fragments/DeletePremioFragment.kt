@@ -16,6 +16,21 @@ import com.example.proggetto_app.adapters.DeletePremioAdapter
 import com.example.proggetto_app.models.Statistica
 import com.example.proggetto_app.models.db.Premi
 
+/**
+ * DeletePremioFragment è un Fragment che mostra la lista dei premi associati a un determinato utente
+ * e consente di gestirli (ad esempio cancellarli).
+ *
+ * La visualizzazione include un RecyclerView per elencare i premi, una ProgressBar per indicare il caricamento
+ * e un layout contenitore principale che viene mostrato o nascosto a seconda dello stato.
+ *
+ * L'username dell'utente viene passato come argomento al fragment e mostrato in alto.
+ *
+ * Funzionalità principali:
+ * - Recupera i premi dal database tramite la classe Premi, filtrando per username.
+ * - Gestisce lo stato di caricamento e mostra messaggi di errore o assenza premi.
+ * - Permette di tornare indietro con un pulsante "back".
+ */
+
 class DeletePremioFragment : Fragment(R.layout.fragment_delete_premi) {
 
     private lateinit var recyclerView: RecyclerView

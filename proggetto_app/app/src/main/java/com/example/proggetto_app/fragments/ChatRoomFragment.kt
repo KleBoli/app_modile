@@ -16,6 +16,14 @@ import com.example.proggetto_app.adapters.MessageListAdapter
 import com.example.proggetto_app.models.MessageSent
 import java.util.Date
 
+/**
+ * Fragment che gestisce la visualizzazione di una chat in tempo reale.
+ * Mostra una lista di messaggi tramite un RecyclerView e l'adapter ChatRoomAdapter.
+ * Fornisce metodi per aggiungere nuovi messaggi alla lista e scrollare automaticamente alla fine della chat.
+ * Permette anche di svuotare la lista dei messaggi.
+ */
+
+
 class ChatRoomFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView

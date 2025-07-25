@@ -17,6 +17,36 @@ import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageException
 import com.google.firebase.storage.StorageMetadata
 
+/**
+ * Classe SendFriendReq
+ *
+ * Questa classe gestisce l'intero ciclo delle richieste di amicizia all'interno dell'applicazione,
+ * sia per gli utenti che per i caregiver. Le principali funzionalità includono:
+ *
+ * - Inviare una richiesta di amicizia a un altro utente
+ * - Verificare se il destinatario è un caregiver (nel caso un caregiver stia inviando una richiesta)
+ * - Impedire che un utente abbia più di un caregiver assegnato
+ * - Scrivere la richiesta di amicizia su Firestore, evitando duplicati
+ * - Recuperare le richieste di amicizia ricevute da un utente
+ * - Accettare o rifiutare una richiesta di amicizia, aggiornando le liste amici
+ * - Rimuovere un amico dalla propria lista
+ * - Gestire l'invio di notifiche (FCM) sia per nuove richieste che per accettazioni
+ * - Mostrare notifiche locali se un amico accetta la richiesta
+ *
+ * La classe utilizza Firebase Firestore come database per gestire le collezioni:
+ * - `users` → dove si trovano i dati degli utenti e delle loro sottocollezioni `listaAmici`
+ * - `richiesteAmicizia` → collezione centrale per le richieste di amicizia inviate
+ * - `notification` → utilizzata per ascoltare eventuali nuove notifiche
+ *
+ * Sono gestite le seguenti regole:
+ * - I caregiver possono inviare richieste solo a utenti (non ad altri caregiver)
+ * - Gli utenti possono avere solo un caregiver alla volta
+ * - Non è possibile inviare richieste duplicate
+ *
+ * La classe utilizza callback per operazioni asincrone e garantisce feedback all'utente tramite Toast o log.
+ */
+
+
 class SottoTasks {
 
 

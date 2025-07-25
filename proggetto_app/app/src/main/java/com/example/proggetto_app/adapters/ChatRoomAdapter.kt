@@ -13,6 +13,25 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+/**
+ * Adapter per il RecyclerView che gestisce la visualizzazione di una chat.
+ *
+ * Mostra una lista di messaggi (MessageSent) con allineamento a sinistra o destra
+ * in base a chi ha inviato il messaggio (utente corrente o altro).
+ *
+ * Ogni messaggio visualizza il testo e un timestamp formattato in modo leggibile:
+ * - Se il messaggio è stato inviato nelle ultime 24 ore, mostra solo l’ora (HH:mm).
+ * - Se è più vecchio, mostra la data completa (yyyy-MM-dd).
+ *
+ * Funzionalità principali:
+ * - Aggiunta di un nuovo messaggio con controllo di duplicati (testo + timestamp).
+ * - Ordinamento automatico della lista dei messaggi per timestamp.
+ * - Visualizzazione distinta per messaggi dell’utente corrente e degli altri.
+ *
+ * @param messages lista modificabile dei messaggi da visualizzare nella chat
+ */
+
+
 class ChatRoomAdapter(private val messages: MutableList<MessageSent>) : RecyclerView.Adapter<ChatRoomAdapter.ChatViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ChatViewHolder {

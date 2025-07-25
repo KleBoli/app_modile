@@ -23,6 +23,22 @@ import com.example.proggetto_app.models.db.SottoTasks
 import com.example.proggetto_app.models.db.Tasks
 import com.google.android.play.core.integrity.ba
 
+/**
+ * Fragment che mostra la lista delle task già concluse (finite) per l'utente corrente.
+ *
+ * Funzionalità principali:
+ * - Visualizza le task finite in una RecyclerView tramite TaskFiniteAdapter.
+ * - Recupera le task finite dal database tramite la classe Tasks.
+ * - Permette all'utente di selezionare una task finita per aprire la relativa attività dettagliata (TaskFinitaActivity).
+ * - Gestisce il bottone "Indietro" per tornare alla vista principale dell'utente nel MainActivity,
+ *   ripristinando la UI principale e chiudendo il fragment attuale.
+ *
+ * Dipendenze:
+ * - SessionManager per ottenere username e dati di sessione.
+ * - MainActivity per interagire con la UI globale (es. drawer, toolbar).
+ */
+
+
 class TaskFiniteFragment : Fragment(R.layout.fragment_task_finite) {
     private lateinit var recyclerView: RecyclerView
     private lateinit var assignedTaskAdapter: TaskFiniteAdapter

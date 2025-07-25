@@ -6,6 +6,35 @@ import com.example.proggetto_app.models.Statistica
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
+/**
+ * Classe Statistiche
+ *
+ * Questa classe gestisce tutte le operazioni relative alla raccolta, scrittura, lettura e aggiornamento
+ * delle statistiche utente in Firebase Firestore per l'applicazione.
+ *
+ * Ogni utente ha un documento nella collezione "statistiche" identificato dal proprio `username`.
+ * I dati tracciati includono:
+ * - task iniziate (`taskIniziate`)
+ * - task completate (`taskFinite`)
+ * - task scadute (`taskScadute`)
+ * - tempo medio di completamento dei task (`tempoMedio`)
+ *
+ * Funzionalità principali:
+ * - **scriviStatisticaSuFirestore**: Scrive o sovrascrive le statistiche di un utente, calcolando anche il tempo medio.
+ * - **calcolaTempoMedioCompletamento**: Calcola il tempo medio di completamento dei task assegnati a un utente.
+ * - **incrementaTaskFinite / incrementaTaskScadute**: Incrementano dinamicamente i contatori su Firestore.
+ * - **aggiornaEContaTaskIniziate**: Conta i task in stato "Iniziato" e aggiorna il relativo campo.
+ * - **leggiStatistica**: Legge le statistiche di un utente. Se il documento non esiste, ritorna statistiche "vuote".
+ * - **getStatisticheUtenti**: Recupera le statistiche di una lista di amici (oggetti `Amico`).
+ * - **aggiornaTempoMedioStatistiche**: Ricalcola e aggiorna solo il tempo medio.
+ * - **leggiTempoMedioEFormatta**: Recupera il tempo medio e lo converte in formato leggibile `hh:mm:ss`.
+ *
+ * La classe utilizza operazioni asincrone di Firestore e callback (`onSuccess`, `onFailure`, `onResult`) per gestire i flussi.
+ * Viene inoltre gestito il fallimento delle operazioni tramite log e fallback di valori di default.
+ *
+ * La funzione `formatMillisToReadable()` converte millisecondi in una stringa tempo leggibile.
+ */
+
 
 class Statistiche {
     fun scriviStatisticaSuFirestore(stat: Statistica) {

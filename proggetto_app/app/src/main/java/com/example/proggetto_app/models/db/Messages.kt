@@ -6,6 +6,22 @@ import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.models.MessageContact
 import com.google.firebase.firestore.FirebaseFirestore
 
+/**
+ * Classe che gestisce il recupero degli utenti con cui è possibile avviare una conversazione.
+ *
+ * La funzione principale `userToMessageList` accede alla sottocollezione "listaAmici"
+ * del documento utente corrente (recuperato tramite SessionManager) e costruisce una lista
+ * di oggetti `MessageContact` contenenti username e tipo di relazione.
+ *
+ * La lista ottenuta viene restituita tramite callback per un uso asincrono.
+ *
+ * Struttura Firestore utilizzata:
+ * - Collection "users" → Documento utente (username) → Collection "listaAmici"
+ *   → Documenti contenenti campi "username" e "tipo"
+ *
+ * In caso di errore durante la lettura, viene restituita una lista vuota.
+ */
+
 
 class Messages {
     private lateinit var db: FirebaseFirestore

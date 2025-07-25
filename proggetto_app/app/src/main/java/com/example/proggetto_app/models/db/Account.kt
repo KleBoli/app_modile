@@ -16,6 +16,11 @@ class Account {
     private lateinit var db : FirebaseFirestore
     private lateinit var sessionManager: SessionManager
 
+    /**
+     * Recupera i dati del profilo utente dal Firestore tramite username.
+     * Chiama il callback con il profilo ottenuto.
+     * Se il documento non esiste o c'è un errore, logga il problema.
+     */
     fun getProfileData(username: String, callback: (Profile) -> Unit) {
         db = FirebaseFirestore.getInstance()
         db.collection("users")
@@ -54,6 +59,11 @@ class Account {
             }
     }
 
+    /**
+     * Modifica i dati del profilo utente nel database Firestore.
+     * Aggiorna i campi nel documento 'users/username'.
+     * Mostra un Toast per confermare l'esito dell'operazione.
+     */
     fun modifiyData(context: Context, profile: Profile, username: String) {
         val db = FirebaseFirestore.getInstance()
         sessionManager = SessionManager(context)
@@ -80,7 +90,10 @@ class Account {
     }
 
 
-
+    /**
+     * Recupera l'username di un amico dalla lista amici di un utente specifico.
+     * Usa due callback: uno per il successo (con l'username dell'amico) e uno per il fallimento.
+     */
     fun getAmicoUsername(
         username: String,
         onSuccess: (String) -> Unit,

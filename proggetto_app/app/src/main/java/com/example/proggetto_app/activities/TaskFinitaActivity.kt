@@ -25,6 +25,31 @@ import com.example.proggetto_app.models.db.Tasks
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/**
+ * TaskFinitaActivity mostra i dettagli di una task completata.
+ *
+ * Funzionalità principali:
+ * - Visualizza titolo, descrizione e data di scadenza della task completata.
+ * - Mostra a chi è assegnata la task (se l’utente è un Caregiver), inclusa l’immagine profilo.
+ * - Inserisce dinamicamente il fragment `SottoTaskFragment` per mostrare i sotto-task relativi.
+ * - Gestisce il bottone di ritorno, che pulisce vari flag di sessione e riporta alla MainActivity.
+ *
+ * Componenti chiave:
+ * - TextView per titolo, descrizione, scadenza e assegnatario.
+ * - ImageView per l’immagine del caregiver a cui è assegnata la task.
+ * - ImageButton per tornare indietro.
+ *
+ * Gestione dati:
+ * - Recupera i dati della task tramite `SessionManager`.
+ * - Utilizza le classi modello `Tasks`, `Chat`, `SottoTasks`, `Statistiche` per ottenere dati e funzionalità.
+ * - Carica l’immagine profilo assegnatario da URI ottenuti da `Chat`.
+ *
+ * Note:
+ * - Se non è presente alcuna task valida, mostra un Toast e chiude l’activity.
+ * - Gestisce la visibilità degli elementi UI in base al tipo utente.
+ */
+
+
 class TaskFinitaActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var ts : Tasks

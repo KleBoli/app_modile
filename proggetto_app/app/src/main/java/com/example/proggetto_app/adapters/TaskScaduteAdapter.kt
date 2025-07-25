@@ -15,6 +15,24 @@ import com.example.proggetto_app.models.AssignedTask
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+/**
+ * Adapter per la gestione e visualizzazione di una lista di task scaduti (AssignedTask) in un RecyclerView.
+ *
+ * @param assignedTasks Lista mutabile di task scaduti da mostrare.
+ * @param onTaskClickListener Interfaccia per gestire il click su un task scaduto.
+ * @param context Contesto dell'applicazione, utilizzato per operazioni legate alla UI e gestione sessione.
+ *
+ * Funzionalità principali:
+ * - Inflaziona il layout item_task_box per ogni task scaduto.
+ * - Popola le viste con i dati del task: titolo, descrizione, data di scadenza, stato e utente assegnato.
+ * - Cambia il colore dello stato in base al valore (es. "scaduto" mostra uno sfondo rosso).
+ * - Nasconde o mostra elementi UI a seconda del tipo di utente (Caregiver o altro).
+ * - Nasconde il campo "tempo svolto" perché non rilevante per task scaduti.
+ * - Gestisce il click su ogni card, salva il task corrente nel SessionManager e notifica l'interfaccia di callback.
+ * - Include un metodo privato per formattare la data da "yyyy-MM-dd" a formato più leggibile "MMM dd".
+ */
+
+
 class TaskScaduteAdapter (
     private val assignedTasks: MutableList<AssignedTask>,
     private val onTaskClickListener: OnScadutaTaskClickListener,

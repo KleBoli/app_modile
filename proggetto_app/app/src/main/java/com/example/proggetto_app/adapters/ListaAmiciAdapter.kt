@@ -9,6 +9,23 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.proggetto_app.models.Amico
 
+/**
+ * Adapter per RecyclerView che gestisce e visualizza una lista di amici.
+ *
+ * Ogni elemento mostra il nome dell’amico, il tipo e la sua immagine profilo (o un'immagine di default).
+ * È possibile rimuovere un amico tramite un pulsante che apre un dialogo di conferma.
+ *
+ * La lista interna di amici è mantenuta internamente e può essere modificata tramite il metodo `removeItem`.
+ * La rimozione effettiva avviene solo dopo la conferma dell’utente nel dialogo.
+ *
+ * Implementa l’interfaccia `OnDeleteFriendClickListener` per notificare l’attività o il fragment chiamante
+ * quando un amico viene rimosso.
+ *
+ * @param lista lista mutabile di oggetti Amico da visualizzare
+ * @param onDeleteFriendClickListener listener per gestire la rimozione di un amico
+ */
+
+
 class ListaAmiciAdapter(
     private val lista: MutableList<Amico>,
     private val onDeleteFriendClickListener: OnDeleteFriendClickListener

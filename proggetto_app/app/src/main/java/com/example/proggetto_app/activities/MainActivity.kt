@@ -144,12 +144,12 @@ class MainActivity : AppCompatActivity() {
         val adapter = PageAdapter(supportFragmentManager, this)
         viewPager.adapter = adapter
 
-        // Load saved page index from SessionManager
+        // Carica indice pagina
         sessionManager = SessionManager(this)
         val savedPage = sessionManager.getPageIndex()
         viewPager.currentItem = savedPage
 
-        // Save page index on change
+        // Salva nuovo indice
         viewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
 
@@ -162,7 +162,7 @@ class MainActivity : AppCompatActivity() {
 
         if (sessionManager.getUserType() == "Utente"){
 
-            Premi().rimuoviPremiScaduti(sessionManager.getUsername().toString() , Date(),
+                Premi().rimuoviPremiScaduti(sessionManager.getUsername().toString() , Date(),
                 onComplete = { count ->
                     Log.d("Premi", "Rimossi $count premi scaduti.")
                 },
@@ -206,7 +206,7 @@ class MainActivity : AppCompatActivity() {
         val tabLayout = findViewById<TabLayout>(R.id.tabLayout)
         tabLayout.setupWithViewPager(viewPager)
 
-        // Find the DrawerLayout and the ImageButton
+
         drawerLayout = findViewById(R.id.drawer_layout)
         burgerMenu = findViewById(R.id.burgerMenu)
         buttonNotfication = findViewById(R.id.notificationOn)
@@ -253,14 +253,9 @@ class MainActivity : AppCompatActivity() {
         )
 
 
-
-
-        // Set up the burger menu to open the drawer
         burgerMenu.setOnClickListener {
             val navigationView: NavigationView = findViewById(R.id.nav_view)
-            // Open the drawer when the burger menu is clicked
             drawerLayout.openDrawer(GravityCompat.START)
-            // Initialize email and username only once
             if (!isBurgerMenuInitialized) {
                 setEmailUsernameBurgerMenu(this)
                 isBurgerMenuInitialized = true
@@ -449,6 +444,7 @@ class MainActivity : AppCompatActivity() {
 
 
 
+    //apre menu di lato
     fun openBurgerMenu(navigationView: NavigationView) {
         navigationView.setNavigationItemSelectedListener { menuItem ->
             when (menuItem.itemId) {
@@ -501,6 +497,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    //apre il fragment selezionato
     fun openFragment(fragment: Fragment, hideActivityLayout: Boolean = false) {
         val fragmentContainer = findViewById<FrameLayout>(R.id.fragment_container)
         val viewPager = findViewById<ViewPager>(R.id.viewPager)
@@ -524,6 +521,7 @@ class MainActivity : AppCompatActivity() {
             .commit()
     }
 
+    //nasconda la visibilta dopo apertura fragment
     fun setVisibility(hideMainLayout: Boolean) {
         val texviewTitle = findViewById<TextView>(R.id.textView_nome_app)
         val tableRow = findViewById<TableRow>(R.id.tableRow)
@@ -584,6 +582,7 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+    //mette i dati nelle label del burger menu
     fun setEmailUsernameBurgerMenu(context: Context) {
         profilePic = findViewById(R.id.imageProfilePic)
         labelUsernameBurger = findViewById(R.id.usernameBurgerMenu)
@@ -610,6 +609,7 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+    //apre fragment degli utenti a cui messagioare
     fun selectUserToMsg(){
         val messageListFragment = MessageListFragment()
         sessionManager.setloadChat(false)
@@ -657,6 +657,7 @@ class MainActivity : AppCompatActivity() {
         addUserDialog.show()
     }
 
+    //token per le notifihcw
     fun getFCMToken() {
         FirebaseMessaging.getInstance().token
             .addOnSuccessListener { token ->
@@ -707,6 +708,7 @@ class MainActivity : AppCompatActivity() {
     }
 
 
+    //apre la chatorrm
     fun createChatRoom(user1: String, user2: String) {
         val ch = Chat()
         ch.createChatRoomDb(user1, user2, this) { chatRoomId ->

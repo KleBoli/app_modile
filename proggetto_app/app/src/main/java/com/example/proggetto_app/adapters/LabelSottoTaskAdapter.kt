@@ -14,6 +14,22 @@ import com.example.proggetto_app.models.SottoTask
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+/**
+ * Adapter per RecyclerView che gestisce e visualizza una lista di sottotask etichettati.
+ *
+ * Ogni elemento mostra il nome del sottotask con un pulsante di cancellazione per rimuoverlo dalla lista.
+ *
+ * La lista interna di sottotask è gestita internamente all'adapter e può essere aggiornata
+ * tramite il metodo `updateList`.
+ *
+ * Implementa un'interfaccia `OnSottoTaskClickListener` per notificare la cancellazione di un sottotask.
+ *
+ * Quando si clicca sul pulsante di cancellazione, l’elemento viene rimosso dalla lista e viene chiamato il listener.
+ *
+ * @param onSottoTaskListener listener per gestire la cancellazione dei sottotask
+ */
+
+
 class LabelSottoTaskAdapter(private val onSottoTaskListener: OnSottoTaskClickListener) : RecyclerView.Adapter<LabelSottoTaskAdapter.LabelSottoTaskViewHolder>() {
 
     private val labelSottoTask = mutableListOf<SottoTask>()  // Gestito internamente

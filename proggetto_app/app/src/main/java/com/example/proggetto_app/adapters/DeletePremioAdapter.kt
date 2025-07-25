@@ -8,6 +8,21 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.proggetto_app.models.Premio
 import com.example.proggetto_app.R
 
+/**
+ * Adapter per RecyclerView che mostra una lista di premi con la possibilità di eliminarli.
+ *
+ * Ogni elemento della lista mostra il titolo del premio, la data di scadenza e un pulsante per
+ * cancellare il premio dalla lista.
+ *
+ * L'interfaccia `OnPremioDeleteClickListener` permette di gestire il click sul pulsante di cancellazione,
+ * fornendo il premio selezionato e la sua posizione.
+ *
+ * @param premiList lista mutabile di oggetti Premio da visualizzare
+ * @param listener listener per gestire l'evento di cancellazione del premio
+ */
+
+
+
 class DeletePremioAdapter(
     private val premiList: MutableList<Premio>,
     private val listener: OnPremioDeleteClickListener

@@ -12,6 +12,31 @@ import com.example.proggetto_app.activities.SessionManager
 import com.example.proggetto_app.adapters.MessageListAdapter.OnMessageClickListener
 import com.example.proggetto_app.models.MessageOpenChatBox
 
+/**
+ * Adapter per RecyclerView che gestisce la lista delle chat aperte.
+ *
+ * Mostra per ogni chat:
+ * - il nome utente della chat,
+ * - l’ultimo messaggio inviato,
+ * - l’orario dell’ultimo messaggio,
+ * - un badge per i messaggi non letti,
+ * - l’immagine del profilo utente (caricata con Glide),
+ * - un pulsante per chiudere la chat (rimuovere dalla lista).
+ *
+ * Permette di:
+ * - cliccare su una chat per aprirla (tramite callback OnOpenChatClickListener),
+ * - cancellare una chat dalla lista (tramite callback OnChatDeleteClickListener).
+ *
+ * L’adapter gestisce internamente una lista mutabile di MessageOpenChatBox,
+ * aggiorna la UI notificando la RecyclerView.
+ *
+ * @param openChats lista mutabile delle chat aperte
+ * @param onOpenClickListener callback per apertura chat
+ * @param onDeleteChatListener callback per cancellazione chat
+ * @param context contesto usato per SessionManager per memorizzare l’utente con cui chattare
+ */
+
+
 class OpenedChatAdapter(private val openChats: MutableList<MessageOpenChatBox>,
                         private val onOpenClickListener: OnOpenChatClickListener,
                         private val onDeleteChatListener: OnChatDeleteClickListener,

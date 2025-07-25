@@ -18,6 +18,21 @@ import com.example.proggetto_app.models.SottoTask
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+/**
+ * Adapter per visualizzare una lista di sotto-task (SottoTask) in un RecyclerView.
+ *
+ * @param sottoTasks Lista mutabile di oggetti SottoTask da mostrare.
+ * @param onSottoTaskClickListener Interfaccia per gestire il click su un sotto-task.
+ * @param context Contesto dell'applicazione, necessario per operazioni legate alla UI.
+ *
+ * Funzionalità principali:
+ * - Inflaziona il layout item_sotto_task_box per ogni sotto-task.
+ * - Popola le view con i dati del sotto-task, inclusi nome e stato di conferma da parte del caregiver.
+ * - Gestisce la visibilità di un indicatore (checkStatusDone) che mostra se il sotto-task è stato confermato.
+ * - Permette di intercettare il click su ogni sotto-task tramite l'interfaccia OnSottoTaskClickListener.
+ */
+
+
 class SottoTaskAdapter (
     private val sottoTasks: MutableList<SottoTask>,
     private val onSottoTaskClickListener: OnSottoTaskClickListener,

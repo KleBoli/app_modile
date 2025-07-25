@@ -20,6 +20,27 @@ import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageException
 import com.google.firebase.storage.StorageMetadata
 
+
+/**
+ * Classe Tasks
+ *
+ * Gestisce tutte le operazioni CRUD e logiche relative ai task all'interno dell'applicazione,
+ * utilizzando Firebase Firestore come database e Firebase Storage per il caricamento immagini.
+ *
+ * Funzionalità principali:
+ * - Scrittura, modifica e cancellazione di task nel database Firestore.
+ * - Lettura e filtraggio di task per stato (in attesa, iniziato, scaduto, finito) per utente e caregiver.
+ * - Aggiornamento dinamico dello stato dei task basato sulle date di scadenza.
+ * - Gestione del tempo di esecuzione dei task (calcolo e salvataggio del tempo di inizio e fine).
+ * - Upload sicuro di immagini associate ai task su Firebase Storage, con gestione di progressi, errori e metadata.
+ * - Recupero e aggiornamento degli URL delle immagini associate ai task.
+ * - Funzioni di supporto per il parsing flessibile delle date e gestione batch per cancellazione sotto-task.
+ *
+ * Utilizza callback asincrone per restituire i dati e notificare il completamento delle operazioni.
+ * In caso di errori logga dettagli utili per il debug e mostra messaggi all'utente tramite Toast.
+ */
+
+
 class Tasks {
 
 
