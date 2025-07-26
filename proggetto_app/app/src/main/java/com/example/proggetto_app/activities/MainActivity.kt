@@ -465,10 +465,6 @@ class MainActivity : AppCompatActivity() {
                     // Torna alla vista principale
                     restoreMainView()
                 }
-                R.id.menu_settings -> {
-                    Log.d("MenuDebug", "Settings Clicked")
-                    Toast.makeText(this, "Settings Clicked", Toast.LENGTH_SHORT).show()
-                }
                 R.id.menu_logout -> {
                     Toast.makeText(this, "Logout Clicked", Toast.LENGTH_SHORT).show()
                     logout()
