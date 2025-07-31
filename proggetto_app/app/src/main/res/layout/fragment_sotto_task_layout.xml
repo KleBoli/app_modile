@@ -150,6 +150,17 @@
                 android:backgroundTint="@color/white"
                 android:layout_marginTop="30dp"
                 android:background="@drawable/cardview_pink_outline"/>
+
+            <TextView
+                android:id="@+id/tempo_fine_sotto_task"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tempo di fine: --"
+                android:textSize="16sp"
+                android:textColor="@color/black"
+                android:layout_marginTop="16dp"
+                android:layout_gravity="center_horizontal"/>
+
         </LinearLayout>
 
     </ScrollView>

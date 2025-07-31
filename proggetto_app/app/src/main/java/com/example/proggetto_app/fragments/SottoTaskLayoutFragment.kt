@@ -56,6 +56,7 @@ class SottoTaskLayoutFragment : Fragment() {
     private lateinit var iconComment : ImageView
     private lateinit var task : AssignedTask
     private lateinit var sottoTask : SottoTask
+    private lateinit var tempoFineTextView: TextView
 
     private lateinit var st: SottoTasks
     private var imageUri: Uri? = null
@@ -118,10 +119,40 @@ class SottoTaskLayoutFragment : Fragment() {
         viewFotoSottoTask = view.findViewById(R.id.image_foto_sottoTask_viewFoto)
         btnCommentaSottoTask = view.findViewById(R.id.button_commenta_sotto_task)
         iconComment = view.findViewById(R.id.visualizza_commenti)
+        tempoFineTextView = view.findViewById(R.id.tempo_fine_sotto_task)
 
         val sottoTask = sessionManager.getSingleSottoTask()
         desrcizioneSottoTask.text = sottoTask?.nome
+
+        sottoTask?.tempoFine?.let {
+            tempoFineTextView.text = "Tempo di fine: ${formatTempoFine(it)}"
+        }
     }
+
+
+    fun formatTempoFine(raw: String): String {
+        val timePart = raw.substringAfter(", ").removeSuffix(")")
+        val parts = timePart.split(":").map { it.toIntOrNull() ?: 0 }
+
+        val ore = parts.getOrNull(0) ?: 0
+        val minuti = parts.getOrNull(1) ?: 0
+        val secondi = parts.getOrNull(2) ?: 0
+
+        val builder = StringBuilder()
+
+        if (ore > 0) builder.append("$ore ${if (ore == 1) "ora" else "ore"}")
+        if (minuti > 0) {
+            if (builder.isNotEmpty()) builder.append(", ")
+            builder.append("$minuti ${if (minuti == 1) "minuto" else "minuti"}")
+        }
+        if (secondi > 0) {
+            if (builder.isNotEmpty()) builder.append(" e ")
+            builder.append("$secondi ${if (secondi == 1) "secondo" else "secondi"}")
+        }
+
+        return builder.toString().ifEmpty { "non completato" }
+    }
+
 
     private fun setupClickListeners() {
         takePicture.setOnClickListener {
