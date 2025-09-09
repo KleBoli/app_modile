@@ -286,11 +286,14 @@ class SottoTasks {
             .addOnSuccessListener { snapshot ->
                 val matchingDoc = snapshot.documents.find { doc ->
                     val task = doc.toObject(SottoTask::class.java)
+
+                    Log.d("DEBUG_SOTTO_TASK", "Firestore doc -> nome: ${task?.nome}, tempoInvio: ${task?.tempoInvio}")
+                    Log.d("DEBUG_SOTTO_TASK", "Ricerca     -> nome: ${sottoTask?.nome}, tempoInvio: ${sottoTask?.tempoInvio}")
+
                     task?.nome == sottoTask?.nome &&
-                            task?.tempoInvio == sottoTask?.tempoInvio &&
-                            task?.tempoInizio == sottoTask?.tempoInizio &&
-                            task?.tempoFine == sottoTask?.tempoFine
+                            task?.tempoInvio == sottoTask?.tempoInvio
                 }
+
 
                 if (matchingDoc != null) {
                     val docId = matchingDoc.id
@@ -591,9 +594,7 @@ class SottoTasks {
                 val matchingDoc = snapshot.documents.find { doc ->
                     val task = doc.toObject(SottoTask::class.java)
                     task?.nome == sottoTask?.nome &&
-                            task?.tempoInvio == sottoTask?.tempoInvio &&
-                            task?.tempoInizio == sottoTask?.tempoInizio &&
-                            task?.tempoFine == sottoTask?.tempoFine
+                            task?.tempoInvio == sottoTask?.tempoInvio
                 }
 
                 onResult(matchingDoc?.id)
@@ -613,21 +614,27 @@ class SottoTasks {
         val db = FirebaseFirestore.getInstance()
         val currentTime = System.currentTimeMillis()
 
+        Log.d("DEBUG_SOTTO_TASK", "Chiamata updateTempoInvioFotoSottoTask con taskId: $taskId, sottoTask: $sottoTask, currentTime: $currentTime")
+
         findSottoTaskDocumentId(
             taskId = taskId,
             sottoTask = sottoTask,
             onResult = { docId ->
                 if (docId != null) {
+                    Log.d("DEBUG_SOTTO_TASK", "Documento sottoTask trovato. docId: $docId")
+
                     db.collection("tasks")
                         .document(taskId)
                         .collection("sottoTasks")
                         .document(docId)
                         .update("tempoInvioFotoSottoTask", currentTime)
                         .addOnSuccessListener {
+                            Log.d("DEBUG_SOTTO_TASK", "tempoInvioFotoSottoTask aggiornato con successo per docId: $docId")
                             Toast.makeText(context, "tempoInvioFotoSottoTask aggiornato", Toast.LENGTH_SHORT).show()
                             onResult(true)
                         }
                         .addOnFailureListener { e ->
+                            Log.e("DEBUG_SOTTO_TASK", "Errore aggiornamento tempoInvioFotoSottoTask: ${e.message}", e)
                             Toast.makeText(context, "Errore aggiornamento tempoInvioFotoSottoTask: ${e.message}", Toast.LENGTH_SHORT).show()
                             onResult(null)
                         }
@@ -637,6 +644,7 @@ class SottoTasks {
                 }
             },
             onError = { e ->
+                Log.e("DEBUG_SOTTO_TASK", "Errore recupero sottoTasks: ${e.message}", e)
                 Toast.makeText(context, "Errore recupero sottoTasks: ${e.message}", Toast.LENGTH_SHORT).show()
                 onResult(null)
             }

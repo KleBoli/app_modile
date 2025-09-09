@@ -211,27 +211,63 @@ class SottoTaskLayoutFragment : Fragment() {
         imageUri?.let { uri ->
             val task = sessionManager.getTask()
             val sottoTask = sessionManager.getSingleSottoTask()
-            st.uploadSottoTaskImage(requireContext(), uri, task?.id.toString(), sottoTask,
+
+            Log.d("ProcessImage", "Uploading image for taskId: ${task?.id}, sottoTask: $sottoTask, uri: $uri")
+
+            st.uploadSottoTaskImage(
+                requireContext(),
+                uri,
+                task?.id.toString(),
+                sottoTask,
                 onSuccess = { imageUrl ->
-                    st.writeSottoTaskImageUrl(task?.id.toString(), sottoTask, imageUrl, requireContext()) { resultUrl ->
+                    Log.d("ProcessImage", "Image uploaded successfully. Image URL: $imageUrl")
+
+                    st.writeSottoTaskImageUrl(
+                        task?.id.toString(),
+                        sottoTask,
+                        imageUrl,
+                        requireContext()
+                    ) { resultUrl ->
+                        Log.d("ProcessImage", "writeSottoTaskImageUrl result: $resultUrl")
+
                         if (resultUrl != null) {
-                            st.updateTempoInvioFotoSottoTask(task?.id.toString(), sottoTask, requireContext()) { success ->
+                            st.updateTempoInvioFotoSottoTask(
+                                task?.id.toString(),
+                                sottoTask,
+                                requireContext()
+                            ) { success ->
+                                Log.d("ProcessImage", "updateTempoInvioFotoSottoTask success: $success")
+
                                 if (success == true) {
                                     sessionManager.setImageUrlSottoTask(resultUrl)
+                                    Log.d("ProcessImage", "Image URL saved in session: $resultUrl")
                                     showImageSottoTask(resultUrl)
+                                } else {
+                                    Log.d("ProcessImage", "Failed to update tempoInvioFoto")
                                 }
                             }
                         } else {
-                            Toast.makeText(requireContext(), "Errore nel salvataggio dell'immagine", Toast.LENGTH_SHORT).show()
+                            Log.e("ProcessImage", "Result URL is null. Failed to save image URL.")
+                            Toast.makeText(
+                                requireContext(),
+                                "Errore nel salvataggio dell'immagine",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     }
                 },
                 onFailure = {
-                    Toast.makeText(requireContext(), "Errore durante l'upload dell'immagine", Toast.LENGTH_SHORT).show()
+                    Log.e("ProcessImage", "Errore durante l'upload dell'immagine", it)
+                    Toast.makeText(
+                        requireContext(),
+                        "Errore durante l'upload dell'immagine",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             )
         }
     }
+
 
     private fun showImageSottoTask(imageUri: String) {
         takePicture.visibility = View.GONE
